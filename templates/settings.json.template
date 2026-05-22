@@ -1,0 +1,89 @@
+{
+  "model": "{{DEFAULT_MODEL}}",
+  "permissions": {
+    "allow": [
+      "read",
+      "edit",
+      "glob",
+      "grep",
+      "bash",
+      "write",
+      "notebook_edit"
+    ],
+    "deny": [],
+    "custom": {
+      "bash": {
+        "allow_patterns": [
+          "{{PROJECT_NAME}}",
+          "npm",
+          "node",
+          "git",
+          "curl",
+          "docker"
+        ],
+        "deny_patterns": [
+          "rm -rf /",
+          "rm -rf ~",
+          "> /dev/sda",
+          "mkfs.*",
+          "dd.*"
+        ]
+      }
+    }
+  },
+  "hooks": {
+    "pre-commit": {
+      "description": "Run linting and tests before committing changes for {{PROJECT_NAME}}",
+      "command": "{{PRE_COMMIT_HOOK}}",
+      "timeout": 60000
+    },
+    "post-deploy": {
+      "description": "Run post-deployment smoke tests for {{PROJECT_NAME}}",
+      "command": "{{POST_DEPLOY_HOOK}}",
+      "timeout": 120000
+    },
+    "on-error": {
+      "description": "Capture error context when a tool call fails",
+      "command": "echo \"Error in {{PROJECT_NAME}} at $(date)\" >> .claude/error.log",
+      "timeout": 5000
+    }
+  },
+  "env": {
+    "NODE_ENV": "{{NODE_ENV}}",
+    "LOG_LEVEL": "{{LOG_LEVEL}}",
+    "APP_PORT": "{{APP_PORT}}",
+    "API_BASE_URL": "{{API_BASE_URL}}",
+    "DATABASE_URL": "{{DATABASE_URL}}",
+    "REDIS_URL": "{{REDIS_URL}}",
+    "JWT_SECRET": "{{JWT_SECRET}}"
+  },
+  "agent_settings": {
+    "max_tokens_per_response": 8192,
+    "temperature": 0.3,
+    "enable_caching": true,
+    "team_defaults": {
+      "max_teammates": 4,
+      "timeout_minutes": 30,
+      "auto_terminate": true
+    }
+  },
+  "slash_commands": {
+    "review": {
+      "description": "Review staged changes for {{PROJECT_NAME}}",
+      "file": ".claude/commands/review.md"
+    },
+    "test": {
+      "description": "Run tests and report results",
+      "file": ".claude/commands/test.md"
+    },
+    "deploy": {
+      "description": "Deploy {{PROJECT_NAME}} to the target environment",
+      "file": ".claude/commands/deploy.md"
+    }
+  },
+  "agents": {
+    "enabled": true,
+    "directory": ".claude/agents",
+    "autoload": true
+  }
+}

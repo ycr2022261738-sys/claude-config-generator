@@ -1,0 +1,110 @@
+# {{PROJECT_NAME}}
+
+{{PROJECT_DESCRIPTION}}
+
+## Tech Stack
+
+{{TECH_STACK}}
+
+## Project Structure
+
+```
+{{PROJECT_STRUCTURE}}
+```
+
+## Coding Conventions
+
+- {{CONVENTION_1}}
+- {{CONVENTION_2}}
+- {{CONVENTION_3}}
+- {{CONVENTION_4}}
+- {{CONVENTION_5}}
+
+## Development Commands
+
+- **Build**: `{{BUILD_COMMAND}}`
+- **Test**: `{{TEST_COMMAND}}`
+- **Lint**: `{{LINT_COMMAND}}`
+- **Run**: `{{RUN_COMMAND}}`
+
+## Environment
+
+- **Node version**: {{NODE_VERSION}}
+- **Package manager**: {{PACKAGE_MANAGER}}
+- **Port**: {{DEV_PORT}}
+
+## Agent Teams Usage Guide
+
+### Overview
+
+Agent Teams allow you to spawn specialized AI sub-agents that work together on complex tasks. Each team member has a defined role, tools, and responsibilities. Use teams for large refactors, multi-file changes, debugging sessions, or any task that benefits from parallel specialized work.
+
+### Available Team Roles
+
+| Role | Responsibility |
+|------|---------------|
+| **Architect** | Designs system architecture, component structure, and data flow |
+| **Code Reviewer** | Reviews code for quality, bugs, and security issues |
+| **Debugger** | Diagnoses and fixes bugs systematically |
+| **Tester** | Writes and runs tests with edge case coverage |
+
+### Best Practices for Team Collaboration
+
+1. **Define clear objectives** — Before spawning a team, write a clear goal. Ambiguous goals produce ambiguous results.
+2. **Use Shared Task Lists** — Track what each teammate is working on via the TodoWrite tool. This prevents duplicate work and keeps everyone aligned.
+3. **Assign work by role** — Match tasks to the appropriate role. Don't ask the Code Reviewer to write tests or the Architect to debug.
+4. **Communicate through SendMessage** — Use the SendMessage tool to relay information between teammates. The team lead coordinates all communication.
+5. **Keep teammates focused** — Each agent works best on a single task at a time. Avoid overloading a teammate with multiple unrelated tasks.
+6. **Review before merging** — Always have the Code Reviewer inspect changes before merging to the main branch.
+
+### How to Spawn Teammates
+
+Use the `Agent` tool with the `subagent_type` parameter set to the desired role. Pass a clear prompt describing the task:
+
+```
+Agent tool:
+  subagent_type: debugger
+  prompt: "Investigate the auth token refresh bug in src/auth/token.ts"
+```
+
+Available subagent types: `Explore`, `Plan`, `AskQuestion`, `Debug`.
+
+For custom agent definitions (like code-reviewer, debugger, architect, tester), define them in `.claude/agents/` as markdown files with YAML frontmatter.
+
+### Shared Task Lists
+
+Use TodoWrite across teammates to maintain visibility:
+
+- The team lead creates the master task list
+- Each teammate updates their assigned tasks as they work
+- Task states: `pending` -> `in_progress` -> `completed`
+- Check the task list before asking a teammate for status
+
+### Example Team Configuration
+
+```yaml
+# .claude/agents/team-config.yml
+team:
+  - role: architect
+    file: agents/architect.md
+  - role: code-reviewer
+    file: agents/code-reviewer.md
+  - role: tester
+    file: agents/tester.md
+```
+
+### Communication Protocol
+
+1. The **team lead** initiates all communication and delegates work.
+2. Teammates report results back to the team lead via `SendMessage`.
+3. Use `SendMessage` with `to` field specifying the recipient name.
+4. For status updates, teammates update the Shared Task List.
+5. If blocked, a teammate should message the team lead immediately.
+6. Use `shutdown_request` protocol to terminate agent processes when work is complete.
+
+### When to Use Agent Teams
+
+- **Large refactors** — Split across Architect (design) and multiple implementers
+- **Bug investigations** — Debugger investigates while Tester writes regression tests
+- **Feature development** — Architect designs, implementers build, Code Reviewer inspects, Tester validates
+- **Code review sessions** — Multiple reviewers on large PRs

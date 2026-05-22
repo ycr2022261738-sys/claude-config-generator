@@ -1,0 +1,55 @@
+{
+  "name": "claude-config-generator",
+  "version": "1.0.0",
+  "description": "Interactive CLI tool to generate .claude/ configuration directory for Claude Code projects",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "claude-config-generator": "bin/cli.cjs"
+  },
+  "scripts": {
+    "start": "node bin/cli.mjs",
+    "test": "node tests/run.cjs",
+    "build:exe": "node scripts/build-exe.cjs",
+    "build:exe:win": "node scripts/build-exe.cjs win",
+    "build:exe:mac": "node scripts/build-exe.cjs mac",
+    "build:exe:linux": "node scripts/build-exe.cjs linux",
+    "build:exe:all": "node scripts/build-exe.cjs all"
+  },
+  "keywords": [
+    "claude",
+    "config",
+    "generator",
+    "cli",
+    "claude-code",
+    "scaffold"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "fs-extra": "^11.2.0",
+    "inquirer": "^8.2.7"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "pkg": "^5.8.1"
+  },
+  "pkg": {
+    "scripts": [
+      "src/**/*.js",
+      "templates/**/*"
+    ],
+    "assets": [
+      "templates/**/*"
+    ],
+    "targets": [
+      "node18-win-x64",
+      "node18-macos-x64",
+      "node18-linux-x64"
+    ],
+    "outputPath": "dist"
+  },
+  "license": "MIT"
+}

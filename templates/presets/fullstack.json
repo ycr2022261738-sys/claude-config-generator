@@ -1,0 +1,54 @@
+{
+  "preset_name": "fullstack",
+  "description": "Full configuration for fullstack web projects (frontend + backend + database)",
+  "agents": [
+    "code-reviewer",
+    "debugger",
+    "architect",
+    "tester"
+  ],
+  "commands": [
+    "review",
+    "test",
+    "deploy"
+  ],
+  "settings": {
+    "model": "{{DEFAULT_MODEL}}",
+    "permissions": {
+      "allow": [
+        "read",
+        "edit",
+        "glob",
+        "grep",
+        "bash",
+        "write",
+        "notebook_edit"
+      ],
+      "deny": []
+    },
+    "hooks": {
+      "pre-commit": {
+        "command": "npm run lint && npm test",
+        "timeout": 60000
+      },
+      "post-deploy": {
+        "command": "curl -f http://localhost:{{APP_PORT}}/health",
+        "timeout": 120000
+      }
+    },
+    "env": {
+      "NODE_ENV": "development",
+      "LOG_LEVEL": "debug",
+      "APP_PORT": "3000",
+      "API_BASE_URL": "http://localhost:3000/api"
+    },
+    "agent_settings": {
+      "max_tokens_per_response": 8192,
+      "temperature": 0.3,
+      "team_defaults": {
+        "max_teammates": 4,
+        "timeout_minutes": 30
+      }
+    }
+  }
+}
