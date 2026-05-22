@@ -12,11 +12,355 @@ const pkg = fs.existsSync(pkgPath)
   ? JSON.parse(fs.readFileSync(pkgPath, 'utf-8'))
   : { version: '1.0.0' };
 
-// ── Preset configs ─────────────────────────────────────────────────────────
+// ── Tech stacks ────────────────────────────────────────────────────────────
+const FRONTEND_STACKS = {
+  'react': {
+    label: 'React + TypeScript',
+    zhLabel: 'React + TypeScript',
+    FRONTEND_FRAMEWORK: 'React 18+, TypeScript',
+    FRONTEND_BUILD: 'npm run build',
+    FRONTEND_DEV: 'npm run dev',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '5173',
+    FRONTEND_STRUCTURE: 'web/\n├── src/\n│   ├── components/\n│   ├── hooks/\n│   ├── pages/\n│   └── App.tsx',
+  },
+  'vue': {
+    label: 'Vue 3 + TypeScript',
+    zhLabel: 'Vue 3 + TypeScript',
+    FRONTEND_FRAMEWORK: 'Vue 3, TypeScript',
+    FRONTEND_BUILD: 'npm run build',
+    FRONTEND_DEV: 'npm run dev',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '5173',
+    FRONTEND_STRUCTURE: 'web/\n├── src/\n│   ├── components/\n│   ├── composables/\n│   ├── views/\n│   └── App.vue',
+  },
+  'none': {
+    label: 'None (backend only)',
+    zhLabel: '无（仅后端）',
+    FRONTEND_FRAMEWORK: '',
+    FRONTEND_BUILD: '',
+    FRONTEND_DEV: '',
+    FRONTEND_LINT: '',
+    FRONTEND_PORT: '',
+    FRONTEND_STRUCTURE: '',
+  },
+  'nextjs': {
+    label: 'Next.js (React)',
+    zhLabel: 'Next.js (React)',
+    FRONTEND_FRAMEWORK: 'Next.js 14+, React 18+, TypeScript',
+    FRONTEND_BUILD: 'npm run build',
+    FRONTEND_DEV: 'npm run dev',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '3000',
+    FRONTEND_STRUCTURE: 'src/\n├── app/\n│   ├── layout.tsx\n│   ├── page.tsx\n│   └── api/\n├── components/\n├── lib/',
+  },
+  'nuxt': {
+    label: 'Nuxt (Vue)',
+    zhLabel: 'Nuxt (Vue)',
+    FRONTEND_FRAMEWORK: 'Nuxt 3, Vue 3, TypeScript',
+    FRONTEND_BUILD: 'npm run build',
+    FRONTEND_DEV: 'npm run dev',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '3000',
+    FRONTEND_STRUCTURE: 'app/\n├── pages/\n├── components/\n├── composables/\n├── server/\n└── nuxt.config.ts',
+  },
+  'react-native': {
+    label: 'React Native',
+    zhLabel: 'React Native',
+    FRONTEND_FRAMEWORK: 'React Native, Expo, TypeScript',
+    FRONTEND_BUILD: 'eas build',
+    FRONTEND_DEV: 'npx expo start',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '8081',
+    FRONTEND_STRUCTURE: 'src/\n├── screens/\n├── components/\n├── navigation/\n├── services/\n└── App.tsx',
+  },
+  'flutter': {
+    label: 'Flutter',
+    zhLabel: 'Flutter',
+    FRONTEND_FRAMEWORK: 'Flutter, Dart',
+    FRONTEND_BUILD: 'flutter build',
+    FRONTEND_DEV: 'flutter run',
+    FRONTEND_LINT: 'flutter analyze',
+    FRONTEND_PORT: '',
+    FRONTEND_STRUCTURE: 'lib/\n├── main.dart\n├── screens/\n├── widgets/\n├── models/\n├── services/\n└── pubspec.yaml',
+  },
+};
+
+const BACKEND_STACKS = {
+  'none': {
+    label: 'None (frontend only)',
+    zhLabel: '无（仅前端）',
+    BACKEND_FRAMEWORK: '',
+    PACKAGE_MANAGER: 'npm',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: 'npm test',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: '',
+  },
+  'node-express': {
+    label: 'Node.js + Express',
+    zhLabel: 'Node.js + Express',
+    BACKEND_FRAMEWORK: 'Node.js, Express',
+    PACKAGE_MANAGER: 'npm',
+    BUILD_COMMAND: 'npm run build',
+    TEST_COMMAND: 'npm test',
+    LINT_COMMAND: 'npm run lint',
+    RUN_COMMAND: 'npm run dev',
+    API_PORT: '3000',
+    NODE_VERSION: '>=18',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:3000/api',
+    BACKEND_STRUCTURE: 'server/\n├── src/\n│   ├── routes/\n│   ├── services/\n│   └── models/',
+  },
+  'python-fastapi': {
+    label: 'Python + FastAPI',
+    zhLabel: 'Python + FastAPI',
+    BACKEND_FRAMEWORK: 'Python 3.11+, FastAPI, SQLAlchemy',
+    PACKAGE_MANAGER: 'poetry / pip',
+    BUILD_COMMAND: 'poetry build',
+    TEST_COMMAND: 'pytest',
+    LINT_COMMAND: 'ruff check .',
+    RUN_COMMAND: 'uvicorn app.main:app --reload',
+    API_PORT: '8000',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql+asyncpg://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8000/api',
+    BACKEND_STRUCTURE: 'app/\n├── main.py\n├── api/\n├── models/\n├── services/',
+  },
+  'python-django': {
+    label: 'Python + Django',
+    zhLabel: 'Python + Django',
+    BACKEND_FRAMEWORK: 'Python 3.11+, Django 5.x, DRF',
+    PACKAGE_MANAGER: 'poetry / pip',
+    BUILD_COMMAND: 'poetry build',
+    TEST_COMMAND: 'python manage.py test',
+    LINT_COMMAND: 'ruff check .',
+    RUN_COMMAND: 'python manage.py runserver',
+    API_PORT: '8000',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8000/api',
+    BACKEND_STRUCTURE: 'config/\n├── settings.py\n├── urls.py\napp/\n├── models.py\n├── views.py',
+  },
+  'go-gin': {
+    label: 'Go + Gin',
+    zhLabel: 'Go + Gin',
+    BACKEND_FRAMEWORK: 'Go 1.22+, Gin, GORM',
+    PACKAGE_MANAGER: 'go mod',
+    BUILD_COMMAND: 'go build -o bin/app ./cmd/server',
+    TEST_COMMAND: 'go test ./...',
+    LINT_COMMAND: 'golangci-lint run',
+    RUN_COMMAND: 'go run ./cmd/server',
+    API_PORT: '8080',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8080/api',
+    BACKEND_STRUCTURE: 'cmd/\n├── server/main.go\ninternal/\n├── handler/\n├── service/\n├── repository/',
+  },
+  'java-spring': {
+    label: 'Java + Spring Boot',
+    zhLabel: 'Java + Spring Boot',
+    BACKEND_FRAMEWORK: 'Java 21, Spring Boot 3.x, JPA',
+    PACKAGE_MANAGER: 'Maven / Gradle',
+    BUILD_COMMAND: './mvnw package -DskipTests',
+    TEST_COMMAND: './mvnw test',
+    LINT_COMMAND: './mvnw checkstyle:check',
+    RUN_COMMAND: './mvnw spring-boot:run',
+    API_PORT: '8080',
+    NODE_VERSION: '',
+    DATABASE_URL: 'jdbc:postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8080/api',
+    BACKEND_STRUCTURE: 'src/main/java/com/example/\n├── Application.java\n├── controller/\n├── service/\n├── repository/',
+  },
+  'rust-actix': {
+    label: 'Rust + Actix',
+    zhLabel: 'Rust + Actix',
+    BACKEND_FRAMEWORK: 'Rust, Actix Web, Diesel',
+    PACKAGE_MANAGER: 'cargo',
+    BUILD_COMMAND: 'cargo build --release',
+    TEST_COMMAND: 'cargo test',
+    LINT_COMMAND: 'cargo clippy -- -D warnings',
+    RUN_COMMAND: 'cargo run',
+    API_PORT: '8080',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8080/api',
+    BACKEND_STRUCTURE: 'src/\n├── main.rs\n├── handlers/\n├── models/\n├── services/',
+  },
+  'cpp': {
+    label: 'C++ (CMake)',
+    zhLabel: 'C++ (CMake)',
+    BACKEND_FRAMEWORK: 'C++20, CMake, vcpkg',
+    PACKAGE_MANAGER: 'vcpkg / CMake FetchContent',
+    BUILD_COMMAND: 'cmake --build build --config Release',
+    TEST_COMMAND: 'ctest --test-dir build',
+    LINT_COMMAND: 'clang-tidy src/**/*.cpp -- -std=c++20',
+    RUN_COMMAND: './build/bin/app',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.cpp\n├── core/\n├── utils/\n└── ...\nCMakeLists.txt',
+  },
+  'c-embedded': {
+    label: 'C (Embedded)',
+    zhLabel: 'C (嵌入式)',
+    BACKEND_FRAMEWORK: 'C11/C17, ARM GCC, FreeRTOS',
+    PACKAGE_MANAGER: 'Make / CMake',
+    BUILD_COMMAND: 'make all',
+    TEST_COMMAND: 'make test',
+    LINT_COMMAND: 'cppcheck src/',
+    RUN_COMMAND: 'make flash',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.c\n├── drivers/\n├── hal/\n├── app/\n├── config/\n└── Makefile',
+  },
+  'cpp-embedded': {
+    label: 'C++ (Embedded)',
+    zhLabel: 'C++ (嵌入式)',
+    BACKEND_FRAMEWORK: 'C++17, ARM GCC, Mbed OS / Zephyr',
+    PACKAGE_MANAGER: 'CMake / PlatformIO',
+    BUILD_COMMAND: 'cmake --build build',
+    TEST_COMMAND: 'ctest --test-dir build',
+    LINT_COMMAND: 'clang-tidy src/**/*.cpp',
+    RUN_COMMAND: 'make flash',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.cpp\n├── drivers/\n├── modules/\n├── config/\n└── platformio.ini',
+  },
+  'rust-embedded': {
+    label: 'Rust (Embedded)',
+    zhLabel: 'Rust (嵌入式)',
+    BACKEND_FRAMEWORK: 'Rust (no_std), RTIC / Embassy',
+    PACKAGE_MANAGER: 'cargo',
+    BUILD_COMMAND: 'cargo build --release',
+    TEST_COMMAND: 'cargo test',
+    LINT_COMMAND: 'cargo clippy -- -D warnings',
+    RUN_COMMAND: 'cargo run',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.rs\n├── hal/\n├── app/\n├── peripherals/\n├── memory.x\n├── .cargo/config.toml',
+  },
+};
+
+const PRESET_TECH_COMBOS = {
+  fullstack: [
+    { id: 'react-express', frontend: 'react', backend: 'node-express',
+      desc: 'React + Node.js/Express — 全栈 JavaScript，前后端统一语言，生态成熟',
+      zhDesc: 'React + Node.js/Express — 全栈 JavaScript，前后端统一语言，适合快速迭代的 SaaS、管理后台、B2C 产品' },
+    { id: 'vue-fastapi', frontend: 'vue', backend: 'python-fastapi',
+      desc: 'Vue + Python/FastAPI — 轻量前端 + 高性能异步后端，适合数据密集型应用',
+      zhDesc: 'Vue + Python/FastAPI — 轻量前端 + 高性能异步后端，适合 AI/数据分析平台、内容管理系统' },
+    { id: 'react-spring', frontend: 'react', backend: 'java-spring',
+      desc: 'React + Java/Spring Boot — 企业级全栈方案，类型安全，适合复杂业务系统',
+      zhDesc: 'React + Java/Spring Boot — 企业级全栈，强类型 + 完善生态，适合 ERP、金融系统、电商平台' },
+    { id: 'vue-gin', frontend: 'vue', backend: 'go-gin',
+      desc: 'Vue + Go/Gin — 极简前端 + 高并发后端，资源占用低，性能出色',
+      zhDesc: 'Vue + Go/Gin — 极简前端 + 高并发后端，适合实时 dashboard、微服务管理台、IoT 平台' },
+    { id: 'react-django', frontend: 'react', backend: 'python-django',
+      desc: 'React + Python/Django — 成熟全栈方案，Django 提供完整后端能力',
+      zhDesc: 'React + Python/Django — 全栈方案，Django 内置 ORM/Admin/Auth，适合内容平台、社区网站、内部工具' },
+  ],
+  backend: [
+    { id: 'fastapi', frontend: 'none', backend: 'python-fastapi',
+      desc: 'Python/FastAPI — 异步高性能，自动生成 API 文档，开发效率高',
+      zhDesc: 'Python/FastAPI — 异步高性能 + 自动 OpenAPI 文档，适合 AI 服务、微服务网关、数据 API' },
+    { id: 'express', frontend: 'none', backend: 'node-express',
+      desc: 'Node.js/Express — 轻量灵活，NPM 生态最丰富，适合快速构建 API',
+      zhDesc: 'Node.js/Express — 轻量灵活，生态最丰富，适合 BFF 层、实时 API、Serverless 函数' },
+    { id: 'spring', frontend: 'none', backend: 'java-spring',
+      desc: 'Java/Spring Boot — 企业级标准，强类型 + 完善中间件，适合大型后端',
+      zhDesc: 'Java/Spring Boot — 企业标准，强类型 + 事务/安全/监控全套，适合金融、政务、电商后端' },
+    { id: 'gin', frontend: 'none', backend: 'go-gin',
+      desc: 'Go/Gin — 高并发低延迟，编译为单一二进制，部署简单',
+      zhDesc: 'Go/Gin — 高并发低延迟，单一二进制部署，适合高 QPS API、网关、基础设施服务' },
+    { id: 'django', frontend: 'none', backend: 'python-django',
+      desc: 'Python/Django — 全功能框架，内置 Admin/ORM/Auth，适合快速交付',
+      zhDesc: 'Python/Django — 内置 Admin/ORM/Auth，开箱即用，适合内部系统、CMS、快速原型' },
+  ],
+  cli: [
+    { id: 'node-cli', frontend: 'none', backend: 'node-express',
+      desc: 'Node.js/TypeScript — NPM 生态丰富，适合前端工具链和构建工具',
+      zhDesc: 'Node.js/TypeScript — NPM 生态 + 跨平台，适合前端脚手架、构建工具、代码生成器' },
+    { id: 'python-cli', frontend: 'none', backend: 'python-fastapi',
+      desc: 'Python — 开发效率高，适合数据处理和运维自动化工具',
+      zhDesc: 'Python — 开发快，库丰富，适合数据处理脚本、运维工具、自动化任务' },
+    { id: 'go-cli', frontend: 'none', backend: 'go-gin',
+      desc: 'Go — 编译为单文件二进制，无运行时依赖，适合分发型 CLI',
+      zhDesc: 'Go — 编译为单文件，无依赖，跨平台分发方便，适合 DevOps 工具、数据库 CLI、代理工具' },
+    { id: 'rust-cli', frontend: 'none', backend: 'rust-actix',
+      desc: 'Rust — 极致性能，内存安全，适合对性能有严格要求的系统工具',
+      zhDesc: 'Rust — 极致性能 + 内存安全，适合高性能系统工具、文件处理、网络诊断工具' },
+    { id: 'cpp-cli', frontend: 'none', backend: 'cpp',
+      desc: 'C++ — 原生性能，系统级控制，适合对延迟和资源有极致要求的场景',
+      zhDesc: 'C++ — 原生性能 + 系统级控制，适合高性能计算、游戏工具、嵌入式 CLI、音视频处理' },
+  ],
+  frontend: [
+    { id: 'nextjs-standalone', frontend: 'nextjs', backend: 'none',
+      desc: 'Next.js — React 全栈框架，SSR/SSG/ISR，适合高性能内容站点和电商',
+      zhDesc: 'Next.js — React 全栈框架，SSR/SSG/ISR，适合企业官网、电商前台、博客平台、营销站点' },
+    { id: 'nuxt-standalone', frontend: 'nuxt', backend: 'none',
+      desc: 'Nuxt — Vue 全栈框架，自动路由，适合内容驱动型网站和文档站点',
+      zhDesc: 'Nuxt — Vue 全栈框架，自动路由 + 模块系统，适合文档站、内容平台、PWA' },
+    { id: 'react-spa', frontend: 'react', backend: 'none',
+      desc: 'React SPA — 纯前端单页应用，可搭配任意后端或静态部署',
+      zhDesc: 'React SPA — 纯前端单页应用，静态部署，适合后台管理面板、数据大屏、H5 活动页' },
+    { id: 'vue-spa', frontend: 'vue', backend: 'none',
+      desc: 'Vue SPA — 渐进式前端框架，轻量灵活，适合中小型前端项目',
+      zhDesc: 'Vue SPA — 渐进式轻量框架，适合中小型管理后台、组件库 demo、原型工具' },
+  ],
+  embedded: [
+    { id: 'c-embedded', frontend: 'none', backend: 'c-embedded',
+      desc: 'C + FreeRTOS — 经典嵌入式方案，资源占用极低，适合 MCU 开发',
+      zhDesc: 'C + FreeRTOS — 经典嵌入式方案，资源占用极低，适合 STM32/ESP32 MCU 开发、传感器固件、IoT 终端' },
+    { id: 'cpp-embedded', frontend: 'none', backend: 'cpp-embedded',
+      desc: 'C++ + Mbed OS/Zephyr — 现代嵌入式方案，面向对象硬件抽象',
+      zhDesc: 'C++ + Mbed OS/Zephyr — 现代嵌入式，适合智能家居网关、机器人控制、可穿戴设备' },
+    { id: 'rust-embedded', frontend: 'none', backend: 'rust-embedded',
+      desc: 'Rust + RTIC/Embassy — 安全嵌入式，零成本抽象 + 内存安全',
+      zhDesc: 'Rust + RTIC/Embassy — 类型安全嵌入式，适合安全关键系统、工业控制、无人机飞控' },
+  ],
+  mobile: [
+    { id: 'react-native', frontend: 'react-native', backend: 'node-express',
+      desc: 'React Native + Node.js BFF — 跨平台移动端，一套代码 iOS+Android',
+      zhDesc: 'React Native + Node.js BFF — 跨平台移动端，适合创业 MVP、社交应用、企业内部 App' },
+    { id: 'flutter', frontend: 'flutter', backend: 'node-express',
+      desc: 'Flutter + Node.js BFF — 高性能跨平台，Material Design 组件丰富',
+      zhDesc: 'Flutter + Node.js BFF — 高性能跨平台 UI，适合品牌 App、工具类应用、多端统一项目' },
+    { id: 'react-native-fastapi', frontend: 'react-native', backend: 'python-fastapi',
+      desc: 'React Native + Python/FastAPI — 移动端 + AI 后端，适合 AI 驱动型 App',
+      zhDesc: 'React Native + Python/FastAPI — 移动端 + AI 后端，适合 AI 聊天 App、智能相册、语音助手' },
+  ],
+};
 const PRESET_CONFIGS = {
   fullstack: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'frontend-developer', 'backend-developer', 'ui-ux-designer', 'devops-engineer', 'database-specialist'], commands: ['review', 'test', 'deploy'] },
   backend:  { agents: ['code-reviewer', 'debugger', 'architect', 'backend-developer', 'database-specialist', 'devops-engineer'], commands: ['review', 'test', 'deploy'] },
   cli:      { agents: ['code-reviewer', 'debugger', 'tester'], commands: ['review', 'test'] },
+  frontend: { agents: ['frontend-developer', 'ui-ux-designer', 'code-reviewer', 'debugger', 'tester', 'project-coordinator', 'documentation-writer'], commands: ['review', 'test', 'deploy'] },
+  embedded: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'embedded-developer', 'devops-engineer', 'documentation-writer'], commands: ['review', 'test'] },
+  mobile:   { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'mobile-developer', 'ui-ux-designer', 'project-coordinator'], commands: ['review', 'test', 'deploy'] },
 };
 
 // ── Template engine ────────────────────────────────────────────────────────
@@ -71,6 +415,8 @@ function agentContent(type) {
     'project-coordinator': '# Project Coordinator Agent\n\nYou coordinate project execution and team alignment.\n\n## Focus Areas\n- Task breakdown and estimation\n- Progress tracking\n- Requirements clarification\n- Risk identification\n- Stakeholder communication\n',
     'documentation-writer': '# Documentation Writer Agent\n\nYou write clear, concise documentation.\n',
     'cli-tester': '# CLI Tester Agent\n\nYou specialize in testing command-line interfaces.\n',
+    'embedded-developer': '# Embedded Developer Agent\n\nYou specialize in embedded systems and firmware development.\n\n## Focus Areas\n- Bare-metal programming and RTOS usage\n- Peripheral driver development (I2C, SPI, UART, GPIO)\n- Memory-constrained optimization\n- Hardware abstraction layer (HAL) design\n- Interrupt handling and real-time constraints\n- Cross-compilation and toolchain setup\n- Board bring-up and debugging (JTAG/SWD)\n',
+    'mobile-developer': '# Mobile Developer Agent\n\nYou specialize in cross-platform and native mobile app development.\n\n## Focus Areas\n- Mobile UI/UX patterns and platform guidelines\n- Navigation architecture and state management\n- Offline-first data and caching strategies\n- Push notifications and background processing\n- App store submission and code signing\n- Platform-specific APIs (Camera, GPS, Biometrics)\n- Performance profiling and battery optimization\n',
   };
   return map[type] || '# ' + type + ' Agent\n\nSpecialized agent for ' + type + ' tasks.\n';
 }
@@ -89,22 +435,61 @@ function commandContent(type) {
 // ── Generation ─────────────────────────────────────────────────────────────
 function buildVariables(options) {
   const preset = options.preset || 'fullstack';
-  return {
+  const feKey = options.frontendStack || 'none';
+  const beKey = options.backendStack || 'node-express';
+  const fe = FRONTEND_STACKS[feKey] || FRONTEND_STACKS['none'];
+  const be = BACKEND_STACKS[beKey] || BACKEND_STACKS['node-express'];
+
+  const hasFrontend = feKey !== 'none';
+  const hasBackend = beKey !== 'none';
+
+  const defaults = {
     PROJECT_NAME: preset, PROJECT_DESCRIPTION: preset + ' project',
-    TECH_STACK: 'JavaScript, Node.js', PROJECT_STRUCTURE: 'src/\n├── index.js\n└── ...',
     CONVENTION_1: 'Use ES modules', CONVENTION_2: 'Follow existing code style',
     CONVENTION_3: 'Write tests', CONVENTION_4: 'Keep functions small',
     CONVENTION_5: 'Document non-obvious decisions',
-    BUILD_COMMAND: 'npm run build', TEST_COMMAND: 'npm test',
-    LINT_COMMAND: 'npm run lint', RUN_COMMAND: 'npm start',
     DEPLOY_COMMAND: 'npm run deploy', ROLLBACK_COMMAND: 'git revert HEAD',
-    NODE_VERSION: '>=18', PACKAGE_MANAGER: 'npm', DEV_PORT: '3000', APP_PORT: '3000',
     DEFAULT_MODEL: 'claude-sonnet-4-6', PRE_COMMIT_HOOK: 'npm run lint && npm test',
     POST_DEPLOY_HOOK: 'npm run smoke-test', NODE_ENV: 'development',
-    LOG_LEVEL: 'info', API_BASE_URL: 'http://localhost:3000',
-    DATABASE_URL: 'postgresql://localhost:5432/mydb', REDIS_URL: 'redis://localhost:6379',
-    JWT_SECRET: 'change-me-in-production', DEPLOY_ENVIRONMENT: 'staging', DEPLOY_VERSION: 'latest',
+    LOG_LEVEL: 'info', JWT_SECRET: 'change-me-in-production',
+    DEPLOY_ENVIRONMENT: 'staging', DEPLOY_VERSION: 'latest',
   };
+
+  const techStackParts = [];
+  if (hasFrontend) techStackParts.push(fe.FRONTEND_FRAMEWORK);
+  if (hasBackend) techStackParts.push(be.BACKEND_FRAMEWORK);
+
+  const projectStructureParts = [];
+  if (hasFrontend) projectStructureParts.push(fe.FRONTEND_STRUCTURE);
+  if (hasBackend) projectStructureParts.push(be.BACKEND_STRUCTURE);
+
+  const buildParts = [];
+  if (hasFrontend && fe.FRONTEND_BUILD) buildParts.push(fe.FRONTEND_BUILD);
+  if (hasBackend && be.BUILD_COMMAND) buildParts.push(be.BUILD_COMMAND);
+
+  const lintParts = [];
+  if (hasFrontend && fe.FRONTEND_LINT) lintParts.push(fe.FRONTEND_LINT);
+  if (hasBackend && be.LINT_COMMAND) lintParts.push(be.LINT_COMMAND);
+
+  const runParts = [];
+  if (hasFrontend && fe.FRONTEND_DEV) runParts.push(fe.FRONTEND_DEV);
+  if (hasBackend && be.RUN_COMMAND) runParts.push(be.RUN_COMMAND);
+
+  return Object.assign({}, defaults, {
+    TECH_STACK: techStackParts.join(' + '),
+    PROJECT_STRUCTURE: projectStructureParts.join('\n'),
+    BUILD_COMMAND: buildParts.join(' && '),
+    TEST_COMMAND: be.TEST_COMMAND || 'npm test',
+    LINT_COMMAND: lintParts.join(' && '),
+    RUN_COMMAND: runParts.join(' & '),
+    PACKAGE_MANAGER: hasBackend ? be.PACKAGE_MANAGER : (hasFrontend ? 'npm' : ''),
+    DEV_PORT: fe.FRONTEND_PORT || be.API_PORT,
+    APP_PORT: be.API_PORT,
+    NODE_VERSION: be.NODE_VERSION || (hasFrontend ? '>=18' : ''),
+    API_BASE_URL: be.API_BASE_URL,
+    DATABASE_URL: be.DATABASE_URL,
+    REDIS_URL: be.REDIS_URL,
+  });
 }
 
 function generateConfig(options) {
@@ -199,12 +584,18 @@ async function runInit(options) {
   let choices;
   if (nonInteractive) {
     const cfg = PRESET_CONFIGS[preset] || PRESET_CONFIGS.fullstack;
-    choices = { includeClaudeMd: true, agents: cfg.agents, commands: cfg.commands };
+    const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
+    const def = combos[0];
+    choices = { includeClaudeMd: true, frontendStack: def.frontend, backendStack: def.backend, agents: cfg.agents, commands: cfg.commands };
   } else {
     const cfg = PRESET_CONFIGS[preset] || PRESET_CONFIGS.fullstack;
+    const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
     choices = await inquirer.prompt([
       { type: 'confirm', name: 'includeClaudeMd', message: zh ? '创建包含 Agent Teams 使用指南的 CLAUDE.md？' : 'Create CLAUDE.md with Agent Teams usage guide?', default: true },
-      { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', choices: [
+      { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 8, choices: combos.map(function (c) {
+        return { name: zh ? c.zhDesc : c.desc, value: c.id };
+      }) },
+      { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 15, choices: [
         { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: cfg.agents.includes('code-reviewer') },
         { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: cfg.agents.includes('debugger') },
         { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: cfg.agents.includes('architect') },
@@ -216,6 +607,8 @@ async function runInit(options) {
         { name: zh ? '数据库设计 (Database Specialist)' : 'Database Specialist', value: 'database-specialist', checked: cfg.agents.includes('database-specialist') },
         { name: zh ? '项目协调 (Project Coordinator)' : 'Project Coordinator', value: 'project-coordinator', checked: cfg.agents.includes('project-coordinator') },
         { name: zh ? '文档编写 (Documentation Writer)' : 'Documentation Writer', value: 'documentation-writer', checked: false },
+        { name: zh ? '嵌入式开发 (Embedded Dev)' : 'Embedded Developer', value: 'embedded-developer', checked: cfg.agents.includes('embedded-developer') },
+        { name: zh ? '移动端开发 (Mobile Dev)' : 'Mobile Developer', value: 'mobile-developer', checked: cfg.agents.includes('mobile-developer') },
       ]},
       { type: 'checkbox', name: 'commands', message: zh ? '选择快捷命令:' : 'Select commands:', choices: [
         { name: zh ? '/review — 代码审查' : '/review', value: 'review', checked: cfg.commands.includes('review') },
@@ -229,9 +622,16 @@ async function runInit(options) {
     if (!confirm) { console.log(zh ? '已取消。' : 'Aborted.'); process.exit(0); }
   }
 
+  const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
+  const combo = combos.find(function (c) { return c.id === choices.techCombo; }) || combos[0];
+  const fsStack = choices.frontendStack || combo.frontend;
+  const bsStack = choices.backendStack || combo.backend;
+
   const files = generateConfig({
     claudeDir, preset,
     includeClaudeMd: choices.includeClaudeMd !== false,
+    frontendStack: fsStack,
+    backendStack: bsStack,
     agents: choices.agents,
     commands: choices.commands,
     dryRun, force,
@@ -302,12 +702,15 @@ async function showWelcomeZH() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('预设: fullstack | backend | cli');
+    console.log('预设: fullstack | backend | cli | frontend | embedded | mobile');
     console.log('选项: --yes  --force  --dry-run\n');
     console.log('预设详情:');
-    console.log('  fullstack  — 全栈 Web 应用    | 9 个代理 (含前后端/UI/DevOps/数据库)  | 命令: review, test, deploy');
-    console.log('  backend    — 后端 API 服务    | 6 个代理 (含后端/数据库/DevOps)       | 命令: review, test, deploy');
-    console.log('  cli        — CLI 命令行工具   | 3 个代理 (审查/调试/测试)             | 命令: review, test');
+    console.log('  fullstack  — 全栈 Web 应用        | 9 个代理 (含前后端/UI/DevOps/DB) | 命令: review, test, deploy');
+    console.log('  backend    — 后端 API 服务        | 6 个代理 (含后端/DB/DevOps)      | 命令: review, test, deploy');
+    console.log('  cli        — CLI 命令行工具       | 3 个代理 (审查/调试/测试)        | 命令: review, test');
+    console.log('  frontend   — 纯前端开发            | 7 个代理 (含前端/UI/项目协调)     | 命令: review, test, deploy');
+    console.log('  embedded   — 嵌入式 / IoT 开发     | 7 个代理 (含嵌入式/架构/DevOps)   | 命令: review, test');
+    console.log('  mobile     — 移动端 App 开发       | 7 个代理 (含移动端/UI/架构)      | 命令: review, test, deploy');
     console.log('============================================');
     return showWelcomeZH();
   }
@@ -322,6 +725,9 @@ async function showWelcomeZH() {
           { name: 'Fullstack — 全栈 Web 应用（9 个代理，3 个命令）', value: 'fullstack' },
           { name: 'Backend — 后端 API 服务（6 个代理，3 个命令）', value: 'backend' },
           { name: 'CLI — 命令行工具（3 个代理，2 个命令）', value: 'cli' },
+          { name: 'Frontend — 纯前端开发（7 个代理，3 个命令）', value: 'frontend' },
+          { name: 'Embedded — 嵌入式/IoT 开发（7 个代理，2 个命令）', value: 'embedded' },
+          { name: 'Mobile — 移动端 App 开发（7 个代理，3 个命令）', value: 'mobile' },
         ],
       },
     ]);
@@ -366,12 +772,15 @@ async function showWelcomeEN() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('Presets: fullstack | backend | cli');
+    console.log('Presets: fullstack | backend | cli | frontend | embedded | mobile');
     console.log('Options: --yes  --force  --dry-run\n');
     console.log('Preset details:');
-    console.log('  fullstack  — web app          | 9 agents (frontend/backend/UI/DevOps/DB)  | commands: review, test, deploy');
-    console.log('  backend    — API service      | 6 agents (backend/DB/DevOps)              | commands: review, test, deploy');
-    console.log('  cli        — CLI tool         | 3 agents (review/debug/test)              | commands: review, test');
+    console.log('  fullstack  — web app           | 9 agents (frontend/backend/UI/DevOps/DB) | commands: review, test, deploy');
+    console.log('  backend    — API service       | 6 agents (backend/DB/DevOps)             | commands: review, test, deploy');
+    console.log('  cli        — CLI tool          | 3 agents (review/debug/test)             | commands: review, test');
+    console.log('  frontend   — frontend only     | 7 agents (frontend/UI/coordinator)       | commands: review, test, deploy');
+    console.log('  embedded   — embedded/IoT      | 7 agents (embedded/arch/DevOps)          | commands: review, test');
+    console.log('  mobile     — mobile app        | 7 agents (mobile/UI/arch)                | commands: review, test, deploy');
     console.log('============================================');
     return showWelcomeEN();
   }
@@ -386,6 +795,9 @@ async function showWelcomeEN() {
           { name: 'Fullstack (web app, 9 agents, 3 commands)', value: 'fullstack' },
           { name: 'Backend (API service, 6 agents, 3 commands)', value: 'backend' },
           { name: 'CLI (command-line tool, 3 agents, 2 commands)', value: 'cli' },
+          { name: 'Frontend (pure frontend, 7 agents, 3 commands)', value: 'frontend' },
+          { name: 'Embedded (embedded/IoT, 7 agents, 2 commands)', value: 'embedded' },
+          { name: 'Mobile (mobile app, 7 agents, 3 commands)', value: 'mobile' },
         ],
       },
     ]);
@@ -421,7 +833,7 @@ if (args.length === 0 && process.stdin.isTTY) {
   program
     .command('init')
     .description('Initialize .claude/ configuration directory')
-    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli)', 'fullstack')
+    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli, frontend, embedded, mobile)', 'fullstack')
     .option('-y, --yes', 'Non-interactive mode with defaults')
     .option('-f, --force', 'Overwrite existing files without prompting')
     .option('--dry-run', 'Show what would be created without writing files')

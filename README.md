@@ -54,7 +54,7 @@ claude-config-generator.exe init --dry-run
 | 选项 | 说明 |
 |------|------|
 | `init` | 初始化 `.claude/` 配置目录 |
-| `--preset <name>` | 选择预设模板：`fullstack`（默认）、`backend`、`cli` |
+| `--preset <name>` | 选择预设模板：`fullstack`（默认）、`backend`、`cli`、`frontend`、`embedded`、`mobile` |
 | `-y, --yes` | 非交互模式，使用预设默认值，跳过所有问答 |
 | `-f, --force` | 强制覆盖已有文件（自动备份旧文件为 `.bak`） |
 | `--dry-run` | 预览模式：只显示会创建哪些文件，不实际写入 |
@@ -68,8 +68,11 @@ claude-config-generator.exe init --dry-run
 | `fullstack` | 全栈 Web 应用 | 9 个（审查/调试/架构/测试/前后端/UI/DevOps/数据库） | review, test, deploy |
 | `backend` | 后端 API 服务 | 6 个（审查/调试/架构/后端/数据库/DevOps） | review, test, deploy |
 | `cli` | CLI 命令行工具 | 3 个（审查/调试/测试） | review, test |
+| `frontend` | 纯前端开发 | 7 个（前端/UI/审查/调试/测试/项目协调/文档） | review, test, deploy |
+| `embedded` | 嵌入式 / IoT 开发 | 7 个（审查/调试/架构/测试/嵌入式/DevOps/文档） | review, test |
+| `mobile` | 移动端 App 开发 | 7 个（审查/调试/架构/测试/移动端/UI/项目协调） | review, test, deploy |
 
-可选额外代理（交互模式下可勾选）：项目协调、文档编写
+可选额外代理（交互模式下可勾选）：项目协调、文档编写、嵌入式开发、移动端开发
 
 ## 生成后的目录结构
 
@@ -88,7 +91,9 @@ claude-config-generator.exe init --dry-run
 │   ├── devops-engineer.md    # DevOps 工程师
 │   ├── database-specialist.md # 数据库设计
 │   ├── project-coordinator.md # 项目协调（可选）
-│   └── documentation-writer.md # 文档编写（可选）
+│   ├── documentation-writer.md # 文档编写（可选）
+│   ├── embedded-developer.md  # 嵌入式开发（可选）
+│   └── mobile-developer.md    # 移动端开发（可选）
 └── commands/
     ├── review.md             # /review 命令
     ├── test.md               # /test 命令
@@ -148,7 +153,7 @@ claude-config-generator/
 │   ├── generators/                   # 生成器模块
 │   ├── prompts/                      # 交互问答定义
 │   └── utils/                        # 工具函数（模板引擎、备份、合并）
-├── templates/                        # 12 个模板文件（{{占位符}} 语法）
+├── templates/                        # 14+ 个模板文件（{{占位符}} 语法）
 ├── tests/                            # 74 个测试用例
 ├── scripts/build-exe.cjs             # exe 构建脚本
 └── package.json
