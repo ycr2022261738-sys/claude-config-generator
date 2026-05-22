@@ -71,6 +71,7 @@ claude-config-generator.exe init --dry-run
 | `frontend` | 纯前端开发 | 7 个（前端/UI/审查/调试/测试/项目协调/文档） | review, test, deploy |
 | `embedded` | 嵌入式 / IoT 开发 | 7 个（审查/调试/架构/测试/嵌入式/DevOps/文档） | review, test |
 | `mobile` | 移动端 App 开发 | 7 个（审查/调试/架构/测试/移动端/UI/项目协调） | review, test, deploy |
+| `refactor` | 代码重构 | 6 个（审查/调试/架构/测试/项目协调/文档） | review, test |
 
 可选额外代理（交互模式下可勾选）：项目协调、文档编写、嵌入式开发、移动端开发
 

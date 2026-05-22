@@ -353,6 +353,26 @@ const PRESET_TECH_COMBOS = {
       desc: 'React Native + Python/FastAPI — 移动端 + AI 后端，适合 AI 驱动型 App',
       zhDesc: 'React Native + Python/FastAPI — 移动端 + AI 后端，适合 AI 聊天 App、智能相册、语音助手' },
   ],
+  refactor: [
+    { id: 'general-refactor', frontend: 'none', backend: 'none',
+      desc: 'Universal — No specific tech stack. Use existing project setup. Focus on content & structure refactoring with documentation output.',
+      zhDesc: '通用 — 不指定技术栈，使用项目现有技术栈。专注于代码内容和结构重构，重构后输出文档。' },
+    { id: 'js-ts-refactor', frontend: 'none', backend: 'node-express',
+      desc: 'JavaScript/TypeScript — 前端/后端统一语言，适合大型单体拆解、遗留代码现代化',
+      zhDesc: 'JavaScript/TypeScript — 前后端统一语言，适合大型单体拆解、遗留代码现代化、代码规范统一' },
+    { id: 'python-refactor', frontend: 'none', backend: 'python-fastapi',
+      desc: 'Python — 适合数据管道重构、脚本整理、API 版本升级迁移',
+      zhDesc: 'Python — 适合数据处理管线重构、脚本工程化、FastAPI/Django 版本迁移' },
+    { id: 'java-refactor', frontend: 'none', backend: 'java-spring',
+      desc: 'Java/Spring Boot — 适合企业级系统重构、微服务拆分、遗留 J2EE 迁移',
+      zhDesc: 'Java/Spring Boot — 适合企业系统现代化、微服务拆分、遗留 J2EE → Spring Boot 迁移' },
+    { id: 'go-refactor', frontend: 'none', backend: 'go-gin',
+      desc: 'Go — 适合高性能服务重构、并发模型优化、基础设施工具重写',
+      zhDesc: 'Go — 适合高并发服务重写、并发模型优化、基础设施工具重构' },
+    { id: 'rust-refactor', frontend: 'none', backend: 'rust-actix',
+      desc: 'Rust — 适合关键路径 C/C++ 重写、内存安全提升、性能敏感模块替换',
+      zhDesc: 'Rust — 适合 C/C++ 关键路径重写、内存安全提升、性能瓶颈模块替换' },
+  ],
 };
 const PRESET_CONFIGS = {
   fullstack: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'frontend-developer', 'backend-developer', 'ui-ux-designer', 'devops-engineer', 'database-specialist'], commands: ['review', 'test', 'deploy'] },
@@ -361,6 +381,7 @@ const PRESET_CONFIGS = {
   frontend: { agents: ['frontend-developer', 'ui-ux-designer', 'code-reviewer', 'debugger', 'tester', 'project-coordinator', 'documentation-writer'], commands: ['review', 'test', 'deploy'] },
   embedded: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'embedded-developer', 'devops-engineer', 'documentation-writer'], commands: ['review', 'test'] },
   mobile:   { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'mobile-developer', 'ui-ux-designer', 'project-coordinator'], commands: ['review', 'test', 'deploy'] },
+  refactor: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'project-coordinator', 'documentation-writer'], commands: ['review', 'test'] },
 };
 
 // ── Template engine ────────────────────────────────────────────────────────
@@ -483,22 +504,23 @@ function buildVariables(options) {
 
   const hasFrontend = feKey !== 'none';
   const hasBackend = beKey !== 'none';
+  const noTechStack = !hasFrontend && !hasBackend;
 
   const defaults = zh ? {
-    PROJECT_NAME: preset, PROJECT_DESCRIPTION: preset + ' 项目',
+    PROJECT_NAME: preset, PROJECT_DESCRIPTION: preset === 'refactor' ? '代码重构项目 — 对现有代码进行内容和结构重构，重构后需输出重构文档' : preset + ' 项目',
     CONVENTION_1: '使用 ES 模块', CONVENTION_2: '遵循现有代码风格',
     CONVENTION_3: '编写测试', CONVENTION_4: '保持函数短小',
-    CONVENTION_5: '记录非显而易见的决策',
+    CONVENTION_5: preset === 'refactor' ? '重构完成后编写详细的重构文档' : '记录非显而易见的决策',
     DEPLOY_COMMAND: 'npm run deploy', ROLLBACK_COMMAND: 'git revert HEAD',
     DEFAULT_MODEL: 'claude-sonnet-4-6', PRE_COMMIT_HOOK: 'npm run lint && npm test',
     POST_DEPLOY_HOOK: 'npm run smoke-test', NODE_ENV: 'development',
     LOG_LEVEL: 'info', JWT_SECRET: 'change-me-in-production',
     DEPLOY_ENVIRONMENT: 'staging', DEPLOY_VERSION: 'latest',
   } : {
-    PROJECT_NAME: preset, PROJECT_DESCRIPTION: preset + ' project',
+    PROJECT_NAME: preset, PROJECT_DESCRIPTION: preset === 'refactor' ? 'Code refactoring project — Refactor existing code content & structure, produce documentation after completion' : preset + ' project',
     CONVENTION_1: 'Use ES modules', CONVENTION_2: 'Follow existing code style',
     CONVENTION_3: 'Write tests', CONVENTION_4: 'Keep functions small',
-    CONVENTION_5: 'Document non-obvious decisions',
+    CONVENTION_5: preset === 'refactor' ? 'Write detailed refactoring documentation after completion' : 'Document non-obvious decisions',
     DEPLOY_COMMAND: 'npm run deploy', ROLLBACK_COMMAND: 'git revert HEAD',
     DEFAULT_MODEL: 'claude-sonnet-4-6', PRE_COMMIT_HOOK: 'npm run lint && npm test',
     POST_DEPLOY_HOOK: 'npm run smoke-test', NODE_ENV: 'development',
@@ -526,20 +548,26 @@ function buildVariables(options) {
   if (hasFrontend && fe.FRONTEND_DEV) runParts.push(fe.FRONTEND_DEV);
   if (hasBackend && be.RUN_COMMAND) runParts.push(be.RUN_COMMAND);
 
+  var noTechRef = zh ? '参考项目现有配置' : 'Refer to existing project configuration';
+  var noTechDesc = zh ? '使用项目现有技术栈' : 'Use existing project tech stack';
+  var noTechStruct = zh ? '保持原有项目结构' : 'Keep existing project structure';
+
   return Object.assign({}, defaults, {
-    TECH_STACK: techStackParts.join(' + '),
-    PROJECT_STRUCTURE: projectStructureParts.join('\n'),
-    BUILD_COMMAND: buildParts.join(' && '),
-    TEST_COMMAND: be.TEST_COMMAND || 'npm test',
-    LINT_COMMAND: lintParts.join(' && '),
-    RUN_COMMAND: runParts.join(' & '),
-    PACKAGE_MANAGER: hasBackend ? be.PACKAGE_MANAGER : (hasFrontend ? 'npm' : ''),
-    DEV_PORT: fe.FRONTEND_PORT || be.API_PORT,
-    APP_PORT: be.API_PORT,
-    NODE_VERSION: be.NODE_VERSION || (hasFrontend ? '>=18' : ''),
-    API_BASE_URL: be.API_BASE_URL,
-    DATABASE_URL: be.DATABASE_URL,
-    REDIS_URL: be.REDIS_URL,
+    TECH_STACK: noTechStack ? noTechDesc : techStackParts.join(' + '),
+    PROJECT_STRUCTURE: noTechStack ? noTechStruct : projectStructureParts.join('\n'),
+    BUILD_COMMAND: noTechStack ? noTechRef : buildParts.join(' && '),
+    TEST_COMMAND: noTechStack ? noTechRef : (be.TEST_COMMAND || 'npm test'),
+    LINT_COMMAND: noTechStack ? noTechRef : lintParts.join(' && '),
+    RUN_COMMAND: noTechStack ? noTechRef : runParts.join(' & '),
+    PACKAGE_MANAGER: noTechStack ? noTechRef : (hasBackend ? be.PACKAGE_MANAGER : (hasFrontend ? 'npm' : '')),
+    DEV_PORT: noTechStack ? noTechRef : (fe.FRONTEND_PORT || be.API_PORT),
+    APP_PORT: noTechStack ? noTechRef : be.API_PORT,
+    NODE_VERSION: noTechStack ? noTechRef : (be.NODE_VERSION || (hasFrontend ? '>=18' : '')),
+    API_BASE_URL: noTechStack ? noTechRef : be.API_BASE_URL,
+    DATABASE_URL: noTechStack ? noTechRef : be.DATABASE_URL,
+    REDIS_URL: noTechStack ? noTechRef : be.REDIS_URL,
+    IS_REFACTOR: preset === 'refactor' ? '1' : '',
+    NO_TECH_STACK: noTechStack ? '1' : '',
   });
 }
 
@@ -783,7 +811,7 @@ async function showWelcomeZH() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('预设: fullstack | backend | cli | frontend | embedded | mobile');
+    console.log('预设: fullstack | backend | cli | frontend | embedded | mobile | refactor');
     console.log('选项: --yes  --force  --dry-run\n');
     console.log('预设详情:');
     console.log('  fullstack  — 全栈 Web 应用        | 9 个代理 (含前后端/UI/DevOps/DB) | 命令: review, test, deploy');
@@ -792,6 +820,7 @@ async function showWelcomeZH() {
     console.log('  frontend   — 纯前端开发            | 7 个代理 (含前端/UI/项目协调)     | 命令: review, test, deploy');
     console.log('  embedded   — 嵌入式 / IoT 开发     | 7 个代理 (含嵌入式/架构/DevOps)   | 命令: review, test');
     console.log('  mobile     — 移动端 App 开发       | 7 个代理 (含移动端/UI/架构)      | 命令: review, test, deploy');
+    console.log('  refactor   — 代码重构              | 6 个代理 (审查/调试/架构/测试)    | 命令: review, test');
     console.log('============================================');
     return showWelcomeZH();
   }
@@ -809,6 +838,7 @@ async function showWelcomeZH() {
           { name: 'Frontend — 纯前端开发（7 个代理，3 个命令）', value: 'frontend' },
           { name: 'Embedded — 嵌入式/IoT 开发（7 个代理，2 个命令）', value: 'embedded' },
           { name: 'Mobile — 移动端 App 开发（7 个代理，3 个命令）', value: 'mobile' },
+          { name: 'Refactor — 代码重构（6 个代理，2 个命令）', value: 'refactor' },
         ],
       },
     ]);
@@ -853,7 +883,7 @@ async function showWelcomeEN() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('Presets: fullstack | backend | cli | frontend | embedded | mobile');
+    console.log('Presets: fullstack | backend | cli | frontend | embedded | mobile | refactor');
     console.log('Options: --yes  --force  --dry-run\n');
     console.log('Preset details:');
     console.log('  fullstack  — web app           | 9 agents (frontend/backend/UI/DevOps/DB) | commands: review, test, deploy');
@@ -862,6 +892,7 @@ async function showWelcomeEN() {
     console.log('  frontend   — frontend only     | 7 agents (frontend/UI/coordinator)       | commands: review, test, deploy');
     console.log('  embedded   — embedded/IoT      | 7 agents (embedded/arch/DevOps)          | commands: review, test');
     console.log('  mobile     — mobile app        | 7 agents (mobile/UI/arch)                | commands: review, test, deploy');
+    console.log('  refactor   — code refactoring  | 6 agents (review/debug/arch/test)        | commands: review, test');
     console.log('============================================');
     return showWelcomeEN();
   }
@@ -879,6 +910,7 @@ async function showWelcomeEN() {
           { name: 'Frontend (pure frontend, 7 agents, 3 commands)', value: 'frontend' },
           { name: 'Embedded (embedded/IoT, 7 agents, 2 commands)', value: 'embedded' },
           { name: 'Mobile (mobile app, 7 agents, 3 commands)', value: 'mobile' },
+          { name: 'Refactor (code refactoring, 6 agents, 2 commands)', value: 'refactor' },
         ],
       },
     ]);
@@ -914,7 +946,7 @@ if (args.length === 0 && process.stdin.isTTY) {
   program
     .command('init')
     .description('Initialize .claude/ configuration directory')
-    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli, frontend, embedded, mobile)', 'fullstack')
+    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli, frontend, embedded, mobile, refactor)', 'fullstack')
     .option('--lang <lang>', 'Language for generated content (zh, en)', 'en')
     .option('-y, --yes', 'Non-interactive mode with defaults')
     .option('-f, --force', 'Overwrite existing files without prompting')
