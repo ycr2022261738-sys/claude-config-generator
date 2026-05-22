@@ -32,21 +32,42 @@
     }
   },
   "hooks": {
-    "pre-commit": {
-      "description": "Run linting and tests before committing changes for {{PROJECT_NAME}}",
-      "command": "{{PRE_COMMIT_HOOK}}",
-      "timeout": 60000
-    },
-    "post-deploy": {
-      "description": "Run post-deployment smoke tests for {{PROJECT_NAME}}",
-      "command": "{{POST_DEPLOY_HOOK}}",
-      "timeout": 120000
-    },
-    "on-error": {
-      "description": "Capture error context when a tool call fails",
-      "command": "echo \"Error in {{PROJECT_NAME}} at $(date)\" >> .claude/error.log",
-      "timeout": 5000
-    }
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PRE_COMMIT_HOOK}}",
+            "timeout": 60000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{POST_DEPLOY_HOOK}}",
+            "timeout": 120000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"Error in {{PROJECT_NAME}} at $(date)\" >> .claude/error.log",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
   },
   "env": {
     "NODE_ENV": "{{NODE_ENV}}",

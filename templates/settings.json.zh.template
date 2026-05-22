@@ -1,0 +1,110 @@
+{
+  "model": "{{DEFAULT_MODEL}}",
+  "permissions": {
+    "allow": [
+      "read",
+      "edit",
+      "glob",
+      "grep",
+      "bash",
+      "write",
+      "notebook_edit"
+    ],
+    "deny": [],
+    "custom": {
+      "bash": {
+        "allow_patterns": [
+          "{{PROJECT_NAME}}",
+          "npm",
+          "node",
+          "git",
+          "curl",
+          "docker"
+        ],
+        "deny_patterns": [
+          "rm -rf /",
+          "rm -rf ~",
+          "> /dev/sda",
+          "mkfs.*",
+          "dd.*"
+        ]
+      }
+    }
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{PRE_COMMIT_HOOK}}",
+            "timeout": 60000
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{POST_DEPLOY_HOOK}}",
+            "timeout": 120000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"错误发生 - {{PROJECT_NAME}} at $(date)\" >> .claude/error.log",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "NODE_ENV": "{{NODE_ENV}}",
+    "LOG_LEVEL": "{{LOG_LEVEL}}",
+    "APP_PORT": "{{APP_PORT}}",
+    "API_BASE_URL": "{{API_BASE_URL}}",
+    "DATABASE_URL": "{{DATABASE_URL}}",
+    "REDIS_URL": "{{REDIS_URL}}",
+    "JWT_SECRET": "{{JWT_SECRET}}"
+  },
+  "agent_settings": {
+    "max_tokens_per_response": 8192,
+    "temperature": 0.3,
+    "enable_caching": true,
+    "team_defaults": {
+      "max_teammates": 4,
+      "timeout_minutes": 30,
+      "auto_terminate": true
+    }
+  },
+  "slash_commands": {
+    "review": {
+      "description": "审查 {{PROJECT_NAME}} 暂存的变更",
+      "file": ".claude/commands/review.md"
+    },
+    "test": {
+      "description": "运行测试并报告结果",
+      "file": ".claude/commands/test.md"
+    },
+    "deploy": {
+      "description": "将 {{PROJECT_NAME}} 部署到目标环境",
+      "file": ".claude/commands/deploy.md"
+    }
+  },
+  "agents": {
+    "enabled": true,
+    "directory": ".claude/agents",
+    "autoload": true
+  }
+}

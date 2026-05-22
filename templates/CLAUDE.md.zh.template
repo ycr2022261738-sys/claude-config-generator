@@ -1,0 +1,110 @@
+# {{PROJECT_NAME}}
+
+{{PROJECT_DESCRIPTION}}
+
+## 技术栈
+
+{{TECH_STACK}}
+
+## 项目结构
+
+```
+{{PROJECT_STRUCTURE}}
+```
+
+## 编码规范
+
+- {{CONVENTION_1}}
+- {{CONVENTION_2}}
+- {{CONVENTION_3}}
+- {{CONVENTION_4}}
+- {{CONVENTION_5}}
+
+## 开发命令
+
+- **构建**: `{{BUILD_COMMAND}}`
+- **测试**: `{{TEST_COMMAND}}`
+- **检查**: `{{LINT_COMMAND}}`
+- **运行**: `{{RUN_COMMAND}}`
+
+## 环境
+
+- **Node 版本**: {{NODE_VERSION}}
+- **包管理器**: {{PACKAGE_MANAGER}}
+- **端口**: {{DEV_PORT}}
+
+## Agent Teams 使用指南
+
+### 概述
+
+Agent Teams 允许你创建专门的 AI 子代理来协作完成复杂任务。每个团队成员都有明确的角色、工具和职责。适用于大型重构、多文件修改、调试会话，或任何需要多专业并行协作的任务。
+
+### 可用团队角色
+
+| 角色 | 职责 |
+|------|------|
+| **架构师 (Architect)** | 设计系统架构、组件结构和数据流 |
+| **代码审查员 (Code Reviewer)** | 审查代码质量、错误和安全问题 |
+| **调试员 (Debugger)** | 系统化诊断和修复 bug |
+| **测试员 (Tester)** | 编写和运行测试，覆盖边界情况 |
+
+### 团队协作最佳实践
+
+1. **明确目标** — 在启动团队之前，写下清晰的目标。模糊的目标产生模糊的结果。
+2. **使用共享任务列表** — 通过 TodoWrite 工具跟踪每个成员的工作。这可以防止重复工作，保持团队一致。
+3. **按角色分配工作** — 将任务匹配到合适的角色。不要让代码审查员写测试，也不要让架构师调试。
+4. **通过 SendMessage 沟通** — 使用 SendMessage 工具在团队成员之间传递信息。团队负责人协调所有沟通。
+5. **保持成员专注** — 每个代理一次只处理一个任务效果最好。避免让一个成员承担多个不相关的任务。
+6. **合并前审查** — 在合并到主分支之前，始终让代码审查员检查变更。
+
+### 如何创建团队成员
+
+使用 `Agent` 工具，将 `subagent_type` 参数设置为期望的角色。传递清晰的任务描述：
+
+```
+Agent 工具:
+  subagent_type: debugger
+  prompt: "调查 src/auth/token.ts 中的 token 刷新 bug"
+```
+
+可用的子代理类型: `Explore`、`Plan`、`AskQuestion`、`Debug`。
+
+对于自定义代理定义（如 code-reviewer、debugger、architect、tester），在 `.claude/agents/` 中定义为带 YAML frontmatter 的 markdown 文件。
+
+### 共享任务列表
+
+在团队成员之间使用 TodoWrite 保持可见性：
+
+- 团队负责人创建主任务列表
+- 每个成员在工作时更新分配的任务
+- 任务状态: `pending` -> `in_progress` -> `completed`
+- 在向成员询问状态之前，先检查任务列表
+
+### 团队配置示例
+
+```yaml
+# .claude/agents/team-config.yml
+team:
+  - role: architect
+    file: agents/architect.md
+  - role: code-reviewer
+    file: agents/code-reviewer.md
+  - role: tester
+    file: agents/tester.md
+```
+
+### 沟通协议
+
+1. **团队负责人**发起所有沟通并分配工作。
+2. 成员通过 `SendMessage` 将结果报告给团队负责人。
+3. 使用 `SendMessage` 时，`to` 字段指定接收者名称。
+4. 对于状态更新，成员更新共享任务列表。
+5. 如果被阻塞，成员应立即通知团队负责人。
+6. 工作完成后使用 `shutdown_request` 协议终止代理进程。
+
+### 何时使用 Agent Teams
+
+- **大型重构** — 拆分给架构师（设计）和多个实施者
+- **Bug 调查** — 调试员调查，同时测试员编写回归测试
+- **功能开发** — 架构师设计，实施者构建，代码审查员检查，测试员验证
+- **代码审查会话** — 大型 PR 使用多个审查员
