@@ -6,59 +6,56 @@ import { renderTemplateFile, ensureWrite } from '../utils/template.js';
  * Preset-specific overrides applied on top of the rendered settings.
  */
 const PRESET_OVERRIDES = {
-  fullstack: {
-    permissionLevel: 'default',
-  },
-  backend: {
-    permissionLevel: 'default',
-  },
-  'cli-tool': {
-    permissionLevel: 'full',
-  },
-  embedded: {
-    permissionLevel: 'full',
-  },
-  mobile: {
-    permissionLevel: 'default',
-  },
-  refactor: {
-    permissionLevel: 'default',
-  },
+  fullstack: { permissionLevel: 'default' },
+  backend: { permissionLevel: 'default' },
+  'cli-tool': { permissionLevel: 'full' },
+  embedded: { permissionLevel: 'full' },
+  mobile: { permissionLevel: 'default' },
+  refactor: { permissionLevel: 'default' },
 };
 
 /**
- * Generates .claude/settings.local.json from the settings template.
+ * Generates .claude/settings.json and .claude/settings.local.json.
  *
- * @param {Object} variables - Template variables (must include projectType, defaultModel, etc.)
+ * @param {Object} variables - Template variables
  * @param {string} templatesDir - Path to the package templates directory
  * @param {string} outputDir - Target project output directory
  * @param {string} [lang='en'] - Language code for template selection
- * @returns {Promise<string>} Path to the written file
+ * @returns {Promise<string[]>} Paths to the written files
  */
 export async function generateSettings(variables, templatesDir, outputDir, lang = 'en') {
-  // Try language-specific template first
+  const claudeDir = path.join(outputDir, '.claude');
+  const results = [];
+
+  // ── settings.json (committed) ──
   const candidates = lang === 'zh'
     ? ['settings.json.zh.template', 'settings.json.template']
     : ['settings.json.template'];
 
   let settings = {};
-  let rendered = null;
 
   for (const candidate of candidates) {
     const templatePath = path.join(templatesDir, candidate);
     if (await fs.pathExists(templatePath)) {
-      rendered = await renderTemplateFile(templatePath, variables);
+      const rendered = await renderTemplateFile(templatePath, variables);
+      settings = JSON.parse(rendered);
       break;
     }
   }
 
-  if (rendered) {
-    settings = JSON.parse(rendered);
-  } else {
-    // Default settings when no template exists
+  if (Object.keys(settings).length === 0) {
     settings = {
       model: variables.defaultModel || 'claude-sonnet-4-6',
-      projectType: variables.projectType || 'library',
+      permissions: {
+        allow: ['Read', 'Edit', 'Glob', 'Grep', 'Bash', 'Write', 'NotebookEdit'],
+        deny: [],
+        custom: {
+          bash: {
+            allow_patterns: ['npm', 'node', 'git', 'curl', 'docker'],
+            deny_patterns: ['rm -rf /', 'rm -rf ~', '> /dev/sda', 'mkfs.*', 'dd.*'],
+          },
+        },
+      },
     };
   }
 
@@ -68,7 +65,26 @@ export async function generateSettings(variables, templatesDir, outputDir, lang 
     settings = { ...settings, ...PRESET_OVERRIDES[preset] };
   }
 
-  const outputPath = path.join(outputDir, '.claude', 'settings.local.json');
-  await ensureWrite(outputPath, JSON.stringify(settings, null, 2) + '\n');
-  return outputPath;
+  await ensureWrite(path.join(claudeDir, 'settings.json'), JSON.stringify(settings, null, 2) + '\n');
+  results.push('.claude/settings.json');
+
+  // ── settings.local.json (personal, gitignored) ──
+  let localSettings = {};
+  const localCandidates = ['settings.local.json.template'];
+
+  for (const candidate of localCandidates) {
+    const templatePath = path.join(templatesDir, candidate);
+    if (await fs.pathExists(templatePath)) {
+      const rendered = await renderTemplateFile(templatePath, variables);
+      localSettings = JSON.parse(rendered);
+      break;
+    }
+  }
+
+  if (Object.keys(localSettings).length > 0) {
+    await ensureWrite(path.join(claudeDir, 'settings.local.json'), JSON.stringify(localSettings, null, 2) + '\n');
+    results.push('.claude/settings.local.json');
+  }
+
+  return results;
 }

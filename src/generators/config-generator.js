@@ -1195,6 +1195,10 @@ Thumbs.db
 *.pem
 *.key
 credentials.*
+
+# Claude Code personal overrides (gitignored)
+CLAUDE.local.md
+.claude/settings.local.json
 `;
 }
 
@@ -1393,6 +1397,186 @@ This project is a code refactoring project. Follow the workflow below.
 `;
 }
 
+function getBuiltinClaudeLocalMd() {
+  return `# CLAUDE.local.md — Personal Overrides
+
+<!--
+  This file is for personal overrides to the shared CLAUDE.md.
+  It is gitignored and NOT committed to the repository.
+  Any instructions here are merged with CLAUDE.md at runtime.
+-->
+
+## My Preferences
+
+<!-- Add personal coding preferences below -->
+
+- Prefer verbose variable names
+- Add JSDoc comments for public APIs
+
+## My Shortcuts
+
+<!-- Add personal slash commands or aliases -->
+`;
+}
+
+function getBuiltinRule(name) {
+  const rules = {
+    'code-style': `# Code Style Rules
+
+## Language-Specific
+
+- Follow the project's established code style.
+- Use consistent indentation (spaces or tabs as configured).
+- Keep lines under 120 characters where practical.
+
+## Naming
+
+- Use descriptive, pronounceable names.
+- Avoid single-letter variables except in loop counters.
+- Prefix boolean variables with \`is\`, \`has\`, or \`should\`.
+
+## Functions
+
+- Each function should do one thing well.
+- Keep functions under 40 lines where possible.
+- Extract complex conditions into named variables or functions.
+
+## Comments
+
+- Comment WHY, not WHAT.
+- Remove commented-out code before committing.
+- Keep comments up to date with code changes.
+`,
+    'testing': `# Testing Rules
+
+## General
+
+- Write tests alongside implementation code.
+- Tests should be deterministic and isolated.
+- Mock external dependencies; don't mock domain logic.
+
+## Coverage
+
+- Aim for meaningful coverage, not 100% metrics.
+- Critical paths and edge cases must have tests.
+- Bug fixes should include a regression test.
+
+## Test Structure
+
+- Follow Arrange / Act / Assert pattern.
+- One assertion per test is ideal, but not a hard rule.
+- Test names should describe the scenario and expected outcome.
+
+## Running Tests
+
+- Run the full suite before committing.
+- Run affected tests during development.
+- Don't skip tests without documenting the reason.
+`,
+    'api-conventions': `# API Conventions
+
+## REST
+
+- Use plural nouns for resource endpoints (\`/users\`, \`/orders\`).
+- Use HTTP status codes consistently (200, 201, 400, 404, 500).
+- Return camelCase JSON properties.
+
+## Naming
+
+- Endpoints: kebab-case (\`/api/user-settings\`).
+- Query params: camelCase (\`?pageSize=20\`).
+- Error codes: UPPER_SNAKE_CASE (\`INVALID_INPUT\`).
+
+## Versioning
+
+- Prefix with \`/api/v1/\` for breaking changes.
+- Deprecate old versions with \`Sunset\` header.
+- Maintain backward compatibility for at least one release cycle.
+
+## Errors
+
+- Always return structured error responses.
+- Never leak stack traces in production responses.
+- Log errors server-side with correlation IDs.
+`,
+  };
+  return rules[name] || '';
+}
+
+function getBuiltinSkill(name) {
+  const skills = {
+    'security-review': `---
+name: security-review
+description: Complete a security review of the pending changes on the current branch
+---
+
+You are a security reviewer. Perform a thorough security audit of the changes.
+
+## Review Checklist
+
+1. **Injection risks**: SQL, command, template injection
+2. **Authentication & Authorization**: Bypass risks, missing checks
+3. **Data exposure**: Secrets in logs/errors, PII leaks
+4. **Dependency risks**: New or updated dependencies with known CVEs
+5. **OWASP Top 10**: Cross-reference against current OWASP list
+
+## Process
+
+1. Read the diff of pending changes
+2. For each finding, classify severity: CRITICAL / HIGH / MEDIUM / LOW
+3. Provide a fix recommendation for each finding
+4. Re-review after fixes are applied
+
+## Output Format
+
+\`\`\`
+## Security Review
+
+**Branch**: <branch-name>
+**Reviewed**: <file-count> files, <diff-lines> changes
+
+### Findings
+
+- **<severity>**: <description> — <file:line>
+  - **Fix**: <recommendation>
+\`\`\`
+`,
+    'deploy': `---
+name: deploy
+description: Build, deploy, smoke test, and rollback
+---
+
+You manage the deployment workflow for this project.
+
+## Process
+
+1. **Pre-flight**: Check branch, verify tests, confirm no uncommitted changes
+2. **Build**: Run build command, verify artifacts
+3. **Deploy**: Execute deployment, monitor for errors
+4. **Smoke Test**: Verify app responds, check key endpoints, confirm health
+5. **Rollback** (if needed): Identify last good version, execute rollback, verify
+
+## Output Format
+
+\`\`\`
+## Deployment Report
+
+**Status**: SUCCESS / FAILED / ROLLED BACK
+**Version**: <version>
+**Duration**: <duration>
+**Environment**: <env>
+
+### Smoke Tests
+- <test-name>: PASS / FAIL
+
+### Issues (if any)
+- <description> — <resolution>
+\`\`\`
+`,
+  };
+  return skills[name] || '';
+}
+
 export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeGeneralPrompt = true, includeTeamGuidelines = true, includeRefactorWorkflow = false }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
@@ -1446,7 +1630,8 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
   const files = [];
 
   if (dryRun) {
-    if (includeClaudeMd) files.push('.claude/CLAUDE.md');
+    if (includeClaudeMd) files.push('CLAUDE.md');
+    files.push('.claude/settings.json');
     files.push('.claude/settings.local.json');
     for (const a of agents) files.push(`.claude/agents/${a}.md`);
     for (const c of commands) files.push(`.claude/commands/${c}.md`);
@@ -1458,6 +1643,13 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     if (includeGeneralPrompt) files.push('.claude/通用prompt.md');
     if (includeTeamGuidelines) files.push('.claude/team-guidelines.md');
     if (includeRefactorWorkflow) files.push('.claude/refactor-workflow.md');
+    // Always generated
+    files.push('CLAUDE.local.md');
+    files.push('.claude/rules/code-style.md');
+    files.push('.claude/rules/testing.md');
+    files.push('.claude/rules/api-conventions.md');
+    files.push('.claude/skills/security-review/SKILL.md');
+    files.push('.claude/skills/deploy/SKILL.md');
     return files;
   }
 
@@ -1465,12 +1657,12 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
 
   if (includeClaudeMd) {
     const content = buildClaudeMd(variables, lang);
-    fs.writeFileSync(join(claudeDir, 'CLAUDE.md'), content, 'utf-8');
-    files.push('.claude/CLAUDE.md');
+    fs.writeFileSync(join(targetDir, 'CLAUDE.md'), content, 'utf-8');
+    files.push('CLAUDE.md');
   }
 
-  await generateSettings(variables, resolveTemplatesDir(), targetDir, lang);
-  files.push('.claude/settings.local.json');
+  const settingsFiles = await generateSettings(variables, resolveTemplatesDir(), targetDir, lang);
+  files.push(...settingsFiles);
 
   if (agents.length > 0) {
     const agentsDir = join(claudeDir, 'agents');
@@ -1548,6 +1740,34 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     const content = tpl ? renderTemplate(tpl, variables) : getBuiltinRefactorWorkflow(lang);
     fs.writeFileSync(join(claudeDir, 'refactor-workflow.md'), content, 'utf-8');
     files.push('.claude/refactor-workflow.md');
+  }
+
+  // CLAUDE.local.md — personal overrides (gitignored)
+  {
+    const tpl = loadTemplate('CLAUDE.local.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinClaudeLocalMd();
+    fs.writeFileSync(join(targetDir, 'CLAUDE.local.md'), content, 'utf-8');
+    files.push('CLAUDE.local.md');
+  }
+
+  // rules/ — modular instruction files
+  const rulesDir = join(claudeDir, 'rules');
+  fs.ensureDirSync(rulesDir);
+  for (const rule of ['code-style', 'testing', 'api-conventions']) {
+    const tpl = loadTemplate(`rules/${rule}.md`, lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinRule(rule);
+    fs.writeFileSync(join(rulesDir, `${rule}.md`), content, 'utf-8');
+    files.push(`.claude/rules/${rule}.md`);
+  }
+
+  // skills/ — skill workflows
+  for (const skill of ['security-review', 'deploy']) {
+    const skillDir = join(claudeDir, 'skills', skill);
+    fs.ensureDirSync(skillDir);
+    const tpl = loadTemplate(`skills/${skill}/SKILL.md`, lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinSkill(skill);
+    fs.writeFileSync(join(skillDir, 'SKILL.md'), content, 'utf-8');
+    files.push(`.claude/skills/${skill}/SKILL.md`);
   }
 
   return files;

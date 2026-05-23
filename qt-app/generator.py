@@ -896,6 +896,10 @@ Thumbs.db
 *.pem
 *.key
 credentials.*
+
+# Claude Code personal overrides (gitignored)
+CLAUDE.local.md
+.claude/settings.local.json
 """
 
 
@@ -1243,6 +1247,200 @@ def build_settings(variables: dict) -> dict:
     }
 
 
+def build_local_settings(variables: dict) -> dict:
+    """Return settings.local.json content — personal overrides, gitignored."""
+    return {
+        "env": {
+            "NODE_ENV": variables.get("NODE_ENV", "development"),
+            "LOG_LEVEL": variables.get("LOG_LEVEL", "info"),
+            "APP_PORT": variables.get("APP_PORT", "3000"),
+            "API_BASE_URL": variables.get("API_BASE_URL", "http://localhost:3000"),
+            "DATABASE_URL": variables.get("DATABASE_URL", "postgresql://localhost:5432/mydb"),
+            "REDIS_URL": variables.get("REDIS_URL", "redis://localhost:6379"),
+            "JWT_SECRET": variables.get("JWT_SECRET", "change-me-in-production"),
+        },
+    }
+
+
+def build_claude_local_md() -> str:
+    return """# CLAUDE.local.md — Personal Overrides
+
+<!--
+  This file is for personal overrides to the shared CLAUDE.md.
+  It is gitignored and NOT committed to the repository.
+-->
+
+## My Preferences
+
+<!-- Add personal coding preferences below -->
+
+- Prefer verbose variable names
+- Add JSDoc comments for public APIs
+
+## My Shortcuts
+
+<!-- Add personal slash commands or aliases -->
+"""
+
+
+def build_rule(name: str) -> str:
+    rules = {
+        "code-style": """# Code Style Rules
+
+## Language-Specific
+
+- Follow the project's established code style.
+- Use consistent indentation (spaces or tabs as configured).
+- Keep lines under 120 characters where practical.
+
+## Naming
+
+- Use descriptive, pronounceable names.
+- Avoid single-letter variables except in loop counters.
+- Prefix boolean variables with `is`, `has`, or `should`.
+
+## Functions
+
+- Each function should do one thing well.
+- Keep functions under 40 lines where possible.
+- Extract complex conditions into named variables or functions.
+
+## Comments
+
+- Comment WHY, not WHAT.
+- Remove commented-out code before committing.
+- Keep comments up to date with code changes.
+""",
+        "testing": """# Testing Rules
+
+## General
+
+- Write tests alongside implementation code.
+- Tests should be deterministic and isolated.
+- Mock external dependencies; don't mock domain logic.
+
+## Coverage
+
+- Aim for meaningful coverage, not 100% metrics.
+- Critical paths and edge cases must have tests.
+- Bug fixes should include a regression test.
+
+## Test Structure
+
+- Follow Arrange / Act / Assert pattern.
+- One assertion per test is ideal, but not a hard rule.
+- Test names should describe the scenario and expected outcome.
+
+## Running Tests
+
+- Run the full suite before committing.
+- Run affected tests during development.
+- Don't skip tests without documenting the reason.
+""",
+        "api-conventions": """# API Conventions
+
+## REST
+
+- Use plural nouns for resource endpoints (`/users`, `/orders`).
+- Use HTTP status codes consistently (200, 201, 400, 404, 500).
+- Return camelCase JSON properties.
+
+## Naming
+
+- Endpoints: kebab-case (`/api/user-settings`).
+- Query params: camelCase (`?pageSize=20`).
+- Error codes: UPPER_SNAKE_CASE (`INVALID_INPUT`).
+
+## Versioning
+
+- Prefix with `/api/v1/` for breaking changes.
+- Deprecate old versions with `Sunset` header.
+- Maintain backward compatibility for at least one release cycle.
+
+## Errors
+
+- Always return structured error responses.
+- Never leak stack traces in production responses.
+- Log errors server-side with correlation IDs.
+""",
+    }
+    return rules.get(name, "")
+
+
+def build_skill(name: str) -> str:
+    skills = {
+        "security-review": """---
+name: security-review
+description: Complete a security review of the pending changes on the current branch
+---
+
+You are a security reviewer. Perform a thorough security audit of the changes.
+
+## Review Checklist
+
+1. **Injection risks**: SQL, command, template injection
+2. **Authentication & Authorization**: Bypass risks, missing checks
+3. **Data exposure**: Secrets in logs/errors, PII leaks
+4. **Dependency risks**: New or updated dependencies with known CVEs
+5. **OWASP Top 10**: Cross-reference against current OWASP list
+
+## Process
+
+1. Read the diff of pending changes
+2. For each finding, classify severity: CRITICAL / HIGH / MEDIUM / LOW
+3. Provide a fix recommendation for each finding
+4. Re-review after fixes are applied
+
+## Output Format
+
+```
+## Security Review
+
+**Branch**: <branch-name>
+**Reviewed**: <file-count> files, <diff-lines> changes
+
+### Findings
+
+- **<severity>**: <description> — <file:line>
+  - **Fix**: <recommendation>
+```
+""",
+        "deploy": """---
+name: deploy
+description: Build, deploy, smoke test, and rollback
+---
+
+You manage the deployment workflow for this project.
+
+## Process
+
+1. **Pre-flight**: Check branch, verify tests, confirm no uncommitted changes
+2. **Build**: Run build command, verify artifacts
+3. **Deploy**: Execute deployment, monitor for errors
+4. **Smoke Test**: Verify app responds, check key endpoints, confirm health
+5. **Rollback** (if needed): Identify last good version, execute rollback, verify
+
+## Output Format
+
+```
+## Deployment Report
+
+**Status**: SUCCESS / FAILED / ROLLED BACK
+**Version**: <version>
+**Duration**: <duration>
+**Environment**: <env>
+
+### Smoke Tests
+- <test-name>: PASS / FAIL
+
+### Issues (if any)
+- <description> — <resolution>
+```
+""",
+    }
+    return skills.get(name, "")
+
+
 def generate_config(
     target_dir: str,
     preset: str = "",
@@ -1313,13 +1511,20 @@ def generate_config(
 
     if include_claude_md:
         content = build_claude_md(variables)
-        (claude_dir / "CLAUDE.md").write_text(content, encoding="utf-8")
-        created_files.append(".claude/CLAUDE.md")
+        (target / "CLAUDE.md").write_text(content, encoding="utf-8")
+        created_files.append("CLAUDE.md")
 
+    # settings.json (committed) + settings.local.json (gitignored)
     settings = build_settings(variables)
-    settings_path = claude_dir / "settings.local.json"
-    settings_path.write_text(
+    (claude_dir / "settings.json").write_text(
         json.dumps(settings, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    created_files.append(".claude/settings.json")
+
+    local_settings = build_local_settings(variables)
+    (claude_dir / "settings.local.json").write_text(
+        json.dumps(local_settings, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     created_files.append(".claude/settings.local.json")
@@ -1371,5 +1576,23 @@ def generate_config(
     if include_refactor_workflow:
         (claude_dir / "refactor-workflow.md").write_text(build_refactor_workflow(), encoding="utf-8")
         created_files.append(".claude/refactor-workflow.md")
+
+    # CLAUDE.local.md — personal overrides (gitignored)
+    (target / "CLAUDE.local.md").write_text(build_claude_local_md(), encoding="utf-8")
+    created_files.append("CLAUDE.local.md")
+
+    # rules/ — modular instruction files
+    rules_dir = claude_dir / "rules"
+    rules_dir.mkdir(exist_ok=True)
+    for rule in ["code-style", "testing", "api-conventions"]:
+        (rules_dir / f"{rule}.md").write_text(build_rule(rule), encoding="utf-8")
+        created_files.append(f".claude/rules/{rule}.md")
+
+    # skills/ — skill workflows
+    for skill in ["security-review", "deploy"]:
+        skill_dir = claude_dir / "skills" / skill
+        skill_dir.mkdir(parents=True, exist_ok=True)
+        (skill_dir / "SKILL.md").write_text(build_skill(skill), encoding="utf-8")
+        created_files.append(f".claude/skills/{skill}/SKILL.md")
 
     return created_files
