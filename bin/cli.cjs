@@ -1107,7 +1107,7 @@ async function runInit(options) {
     if (preset === 'custom') {
       // ── Custom flow: select all agents, then select all tech stacks ──
       var agentResult = await inquirer.prompt([
-        { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 50, choices: [
+        { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 13, choices: [
           { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: false },
           { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: false },
           { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: false },
@@ -1161,7 +1161,7 @@ async function runInit(options) {
           var { techStacks } = await inquirer.prompt([
             { type: 'checkbox', name: 'techStacks',
               message: zh ? '选择技术栈（括号内为建议使用的子代理）:' : 'Select tech stacks (suggested agents in parentheses):',
-              pageSize: 50, choices: stackChoices },
+              pageSize: stackChoices.length, choices: stackChoices },
           ]);
           // Echo clean stack names (without hints)
           if (techStacks && techStacks.length > 0) {
@@ -1193,7 +1193,7 @@ async function runInit(options) {
         selectedAgents = cfg.agents;
       } else {
         var agentResult = await inquirer.prompt([
-          { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 50, choices: [
+          { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 13, choices: [
             { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: cfg.agents.includes('code-reviewer') },
             { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: cfg.agents.includes('debugger') },
             { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: cfg.agents.includes('architect') },
@@ -1215,7 +1215,7 @@ async function runInit(options) {
       // Step 3: Tech stack combo
       if (combos.length > 0) {
         var comboResult = await inquirer.prompt([
-          { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 50, choices: combos.map(function (c) {
+          { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: combos.length, choices: combos.map(function (c) {
             return { name: zh ? c.zhDesc : c.desc, value: c.id };
           }) },
         ]);
@@ -1393,7 +1393,7 @@ async function showWelcomeZH() {
         type: 'list',
         name: 'preset',
         message: '选择预设模板:',
-        pageSize: 50,
+        pageSize: 9,
         choices: [
           { name: 'Fullstack — 全栈 Web 应用（9 个代理，3 个命令）', value: 'fullstack' },
           { name: 'Backend — 后端 API 服务（6 个代理，3 个命令）', value: 'backend' },
@@ -1470,7 +1470,7 @@ async function showWelcomeEN() {
         type: 'list',
         name: 'preset',
         message: 'Select a preset template:',
-        pageSize: 50,
+        pageSize: 9,
         choices: [
           { name: 'Fullstack (web app, 9 agents, 3 commands)', value: 'fullstack' },
           { name: 'Backend (API service, 6 agents, 3 commands)', value: 'backend' },
@@ -1499,6 +1499,19 @@ async function showWelcomeEN() {
 }
 
 // ── CLI setup ──────────────────────────────────────────────────────────────
+// Maximize console window on Windows
+function maximizeWindow() {
+  if (process.platform !== 'win32') return;
+  if (!process.stdin.isTTY) return;
+  try {
+    require('child_process').execSync(
+      'powershell -NoProfile -Command "Add-Type -Name W -Namespace C -MemberDefinition \'[DllImport(\\"Kernel32.dll\\")]public static extern IntPtr GetConsoleWindow();[DllImport(\\"User32.dll\\")]public static extern bool ShowWindow(IntPtr hWnd,Int32 nCmdShow);\'; [C.W]::ShowWindow([C.W]::GetConsoleWindow(), 3)"',
+      { stdio: 'ignore', timeout: 3000 }
+    );
+  } catch (_) {}
+}
+maximizeWindow();
+
 // Detect double-click: no meaningful CLI arguments provided
 const args = process.argv.slice(1).filter(function (a) { return !a.includes('snapshot') && !a.includes('cli.cjs') && !a.includes('cli.mjs'); });
 
