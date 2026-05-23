@@ -1202,27 +1202,6 @@ CLAUDE.local.md
 `;
 }
 
-function getBuiltinGeneralPrompt() {
-  return `请基于当前项目的 \`.claude/\` 配置创建一个 Agent Team。
-
-要求：
-1. 自动读取现有配置（agents、commands、settings、CLAUDE.md、决策记录、项目边界等）
-2. 不要假设不存在的角色
-3. 根据已有配置组建最合适的 Team
-4. 为每个 Agent 明确：
-   - Role
-   - Responsibility
-   - Trigger Conditions
-   - Collaboration Rules
-5. 输出 Team 拓扑与工作流
-6. 优先复用已有 agent，而不是创建新 agent
-7. 缺失能力时说明建议新增什么 agent，而不是直接虚构
-
-目标：
-让团队能协同完成当前项目的开发、测试、review 与调试工作。
-`;
-}
-
 function getBuiltinTeamGuidelines(lang = 'en') {
   const zh = lang === 'zh';
   if (zh) {
@@ -1577,7 +1556,7 @@ You manage the deployment workflow for this project.
   return skills[name] || '';
 }
 
-export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeGeneralPrompt = true, includeTeamGuidelines = true, includeRefactorWorkflow = false }) {
+export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeTeamGuidelines = true, includeRefactorWorkflow = false }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
     PROJECT_DESCRIPTION: `${preset} project`,
@@ -1622,8 +1601,6 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     INCLUDE_QUALITY_PROFILE: includeQualityProfile,
     QUALITY_PROFILE: qualityProfile,
     INCLUDE_IGNORE_RULES: includeIgnoreRules,
-    INCLUDE_GENERAL_PROMPT: includeGeneralPrompt,
-    INCLUDE_TEAM_GUIDELINES: includeTeamGuidelines,
     INCLUDE_REFACTOR_WORKFLOW: includeRefactorWorkflow,
   };
 
@@ -1640,7 +1617,6 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     if (includeSafetyRules) files.push('.claude/safety-rules.md');
     if (includeQualityProfile) files.push('.claude/quality-profile.yaml');
     if (includeIgnoreRules) files.push('.claudeignore');
-    if (includeGeneralPrompt) files.push('.claude/通用prompt.md');
     if (includeTeamGuidelines) files.push('.claude/team-guidelines.md');
     if (includeRefactorWorkflow) files.push('.claude/refactor-workflow.md');
     // Always generated
@@ -1719,13 +1695,6 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     const content = tpl ? renderTemplate(tpl, variables) : getBuiltinClaudeIgnore();
     fs.writeFileSync(join(targetDir, '.claudeignore'), content, 'utf-8');
     files.push('.claudeignore');
-  }
-
-  if (includeGeneralPrompt) {
-    const tpl = loadTemplate('通用prompt.md', lang);
-    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinGeneralPrompt();
-    fs.writeFileSync(join(claudeDir, '通用prompt.md'), content, 'utf-8');
-    files.push('.claude/通用prompt.md');
   }
 
   if (includeTeamGuidelines) {

@@ -123,7 +123,6 @@ export async function runInit(options) {
       includeQualityProfile: true,
       qualityProfile: 'standard',
       includeIgnoreRules: true,
-      includeGeneralPrompt: true,
       includeTeamGuidelines: true,
       includeRefactorWorkflow: preset === 'refactor',
     };
@@ -134,7 +133,6 @@ export async function runInit(options) {
     choices.includeDecisionLog = enhancementSet.has('decisionLog');
     choices.includeProjectBoundaries = enhancementSet.has('projectBoundaries');
     choices.includeSafetyRules = enhancementSet.has('safetyRules');
-    choices.includeGeneralPrompt = enhancementSet.has('generalPrompt');
     choices.includeTeamGuidelines = enhancementSet.has('teamGuidelines');
     choices.includeRefactorWorkflow = enhancementSet.has('refactorWorkflow');
 
@@ -157,7 +155,6 @@ export async function runInit(options) {
     includeQualityProfile: choices.includeQualityProfile !== false,
     qualityProfile: choices.qualityProfile || 'standard',
     includeIgnoreRules: choices.includeIgnoreRules !== false,
-    includeGeneralPrompt: choices.includeGeneralPrompt !== false,
     includeTeamGuidelines: choices.includeTeamGuidelines !== false,
     includeRefactorWorkflow: choices.includeRefactorWorkflow === true,
   });

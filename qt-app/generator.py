@@ -903,27 +903,6 @@ CLAUDE.local.md
 """
 
 
-def build_general_prompt() -> str:
-    return """请基于当前项目的 `.claude/` 配置创建一个 Agent Team。
-
-要求：
-1. 自动读取现有配置（agents、commands、settings、CLAUDE.md、决策记录、项目边界等）
-2. 不要假设不存在的角色
-3. 根据已有配置组建最合适的 Team
-4. 为每个 Agent 明确：
-   - Role
-   - Responsibility
-   - Trigger Conditions
-   - Collaboration Rules
-5. 输出 Team 拓扑与工作流
-6. 优先复用已有 agent，而不是创建新 agent
-7. 缺失能力时说明建议新增什么 agent，而不是直接虚构
-
-目标：
-让团队能协同完成当前项目的开发、测试、review 与调试工作。
-"""
-
-
 def build_team_guidelines() -> str:
     return """# Agent Team 协作指南
 
@@ -1036,7 +1015,6 @@ def build_claude_md(variables: dict) -> str:
     is_refactor = (preset == "refactor")
     include_team_guidelines = variables.get("includeTeamGuidelines", True)
     include_refactor_workflow = variables.get("includeRefactorWorkflow", False)
-    include_general_prompt = variables.get("includeGeneralPrompt", True)
 
     lines = [
         f"# {project_name}",
@@ -1461,7 +1439,6 @@ def generate_config(
     include_quality_profile: bool = True,
     quality_profile: str = "standard",
     include_ignore_rules: bool = True,
-    include_general_prompt: bool = True,
     include_team_guidelines: bool = True,
     include_refactor_workflow: bool = False,
 ) -> list[str]:
@@ -1501,7 +1478,6 @@ def generate_config(
         "includeQualityProfile": include_quality_profile,
         "qualityProfile": quality_profile,
         "includeIgnoreRules": include_ignore_rules,
-        "includeGeneralPrompt": include_general_prompt,
         "includeTeamGuidelines": include_team_guidelines,
         "includeRefactorWorkflow": include_refactor_workflow,
     }
@@ -1564,10 +1540,6 @@ def generate_config(
     if include_ignore_rules:
         (target / ".claudeignore").write_text(build_claude_ignore(), encoding="utf-8")
         created_files.append(".claudeignore")
-
-    if include_general_prompt:
-        (claude_dir / "通用prompt.md").write_text(build_general_prompt(), encoding="utf-8")
-        created_files.append(".claude/通用prompt.md")
 
     if include_team_guidelines:
         (claude_dir / "team-guidelines.md").write_text(build_team_guidelines(), encoding="utf-8")
