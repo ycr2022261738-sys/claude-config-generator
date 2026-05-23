@@ -84,6 +84,46 @@ const FRONTEND_STACKS = {
     FRONTEND_PORT: '',
     FRONTEND_STRUCTURE: 'lib/\n├── main.dart\n├── screens/\n├── widgets/\n├── models/\n├── services/\n└── pubspec.yaml',
   },
+  'angular': {
+    label: 'Angular',
+    zhLabel: 'Angular',
+    FRONTEND_FRAMEWORK: 'Angular 17+, TypeScript, RxJS',
+    FRONTEND_BUILD: 'ng build',
+    FRONTEND_DEV: 'ng serve',
+    FRONTEND_LINT: 'ng lint',
+    FRONTEND_PORT: '4200',
+    FRONTEND_STRUCTURE: 'src/\n├── app/\n│   ├── components/\n│   ├── services/\n│   ├── models/\n│   └── app.module.ts\n├── environments/\n└── angular.json',
+  },
+  'svelte': {
+    label: 'Svelte + SvelteKit',
+    zhLabel: 'Svelte + SvelteKit',
+    FRONTEND_FRAMEWORK: 'Svelte 4+, SvelteKit, TypeScript',
+    FRONTEND_BUILD: 'npm run build',
+    FRONTEND_DEV: 'npm run dev',
+    FRONTEND_LINT: 'npm run lint',
+    FRONTEND_PORT: '5173',
+    FRONTEND_STRUCTURE: 'src/\n├── routes/\n├── lib/\n│   ├── components/\n│   ├── stores/\n│   └── utils/\n├── app.html\n└── svelte.config.js',
+  },
+  'swift-ios': {
+    label: 'Swift / iOS',
+    zhLabel: 'Swift / iOS',
+    FRONTEND_FRAMEWORK: 'Swift 5.9+, SwiftUI, UIKit',
+    FRONTEND_BUILD: 'xcodebuild -scheme Release',
+    FRONTEND_DEV: 'xcodebuild -scheme Debug -destination',
+    FRONTEND_LINT: 'swiftlint',
+    FRONTEND_PORT: '',
+    FRONTEND_STRUCTURE: 'iOS/\n├── App/\n│   ├── Views/\n│   ├── Models/\n│   ├── Services/\n│   └── App.swift\n├── Resources/\n└── Project.xcodeproj',
+  },
+  'kotlin-android': {
+    label: 'Kotlin / Android',
+    zhLabel: 'Kotlin / Android',
+    FRONTEND_FRAMEWORK: 'Kotlin, Jetpack Compose, Android SDK',
+    FRONTEND_BUILD: './gradlew assembleRelease',
+    FRONTEND_DEV: './gradlew installDebug',
+    FRONTEND_LINT: './gradlew lint',
+    FRONTEND_PORT: '',
+    FRONTEND_STRUCTURE: 'app/\n├── src/main/\n│   ├── java/com/example/\n│   │   ├── ui/\n│   │   ├── data/\n│   │   └── MainActivity.kt\n│   ├── res/\n│   └── AndroidManifest.xml\n└── build.gradle.kts',
+  },
 };
 
 const BACKEND_STACKS = {
@@ -263,7 +303,302 @@ const BACKEND_STACKS = {
     API_BASE_URL: '',
     BACKEND_STRUCTURE: 'src/\n├── main.rs\n├── hal/\n├── app/\n├── peripherals/\n├── memory.x\n├── .cargo/config.toml',
   },
+  'csharp-dotnet': {
+    label: 'C# / .NET',
+    zhLabel: 'C# / .NET',
+    BACKEND_FRAMEWORK: 'C# 12, .NET 8, ASP.NET Core',
+    PACKAGE_MANAGER: 'dotnet / NuGet',
+    BUILD_COMMAND: 'dotnet build --configuration Release',
+    TEST_COMMAND: 'dotnet test',
+    LINT_COMMAND: 'dotnet format --verify-no-changes',
+    RUN_COMMAND: 'dotnet run',
+    API_PORT: '5000',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: 'http://localhost:5000/api',
+    BACKEND_STRUCTURE: 'src/\n├── Controllers/\n├── Services/\n├── Models/\n├── Data/\n├── Program.cs\n└── appsettings.json',
+  },
+  'ruby-rails': {
+    label: 'Ruby on Rails',
+    zhLabel: 'Ruby on Rails',
+    BACKEND_FRAMEWORK: 'Ruby 3.x, Rails 8.x',
+    PACKAGE_MANAGER: 'bundler',
+    BUILD_COMMAND: 'bundle install',
+    TEST_COMMAND: 'rails test',
+    LINT_COMMAND: 'rubocop',
+    RUN_COMMAND: 'rails server',
+    API_PORT: '3000',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:3000/api',
+    BACKEND_STRUCTURE: 'app/\n├── controllers/\n├── models/\n├── services/\n├── views/\n├── config/routes.rb\n└── Gemfile',
+  },
+  'php-laravel': {
+    label: 'PHP / Laravel',
+    zhLabel: 'PHP / Laravel',
+    BACKEND_FRAMEWORK: 'PHP 8.2+, Laravel 11.x',
+    PACKAGE_MANAGER: 'composer',
+    BUILD_COMMAND: 'composer install --no-dev',
+    TEST_COMMAND: 'php artisan test',
+    LINT_COMMAND: './vendor/bin/pint --test',
+    RUN_COMMAND: 'php artisan serve',
+    API_PORT: '8000',
+    NODE_VERSION: '',
+    DATABASE_URL: 'mysql://localhost:3306/mydb',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: 'http://localhost:8000/api',
+    BACKEND_STRUCTURE: 'app/\n├── Http/Controllers/\n├── Models/\n├── Services/\n├── routes/api.php\n├── database/migrations/\n└── composer.json',
+  },
+  'c-general': {
+    label: 'C (General)',
+    zhLabel: 'C (通用)',
+    BACKEND_FRAMEWORK: 'C11/C17, Make / CMake',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: 'make all',
+    TEST_COMMAND: 'make test',
+    LINT_COMMAND: 'cppcheck src/',
+    RUN_COMMAND: './build/bin/app',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.c\n├── core/\n├── utils/\n├── include/\n├── Makefile\n└── CMakeLists.txt',
+  },
+  'cpp-general': {
+    label: 'C++ (General)',
+    zhLabel: 'C++ (通用)',
+    BACKEND_FRAMEWORK: 'C++20, CMake, vcpkg / Conan',
+    PACKAGE_MANAGER: 'vcpkg / Conan',
+    BUILD_COMMAND: 'cmake --build build --config Release',
+    TEST_COMMAND: 'ctest --test-dir build',
+    LINT_COMMAND: 'clang-tidy src/**/*.cpp -- -std=c++20',
+    RUN_COMMAND: './build/bin/app',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.cpp\n├── core/\n├── utils/\n├── include/\n├── CMakeLists.txt\n└── vcpkg.json',
+  },
+  'zig-general': {
+    label: 'Zig (Systems)',
+    zhLabel: 'Zig (系统编程)',
+    BACKEND_FRAMEWORK: 'Zig, Zig Build System',
+    PACKAGE_MANAGER: 'zig build',
+    BUILD_COMMAND: 'zig build -Doptimize=ReleaseSafe',
+    TEST_COMMAND: 'zig build test',
+    LINT_COMMAND: 'zig fmt --check src/',
+    RUN_COMMAND: 'zig build run',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'src/\n├── main.zig\n├── root.zig\n├── core/\n├── utils/\n├── build.zig\n└── build.zig.zon',
+  },
+  'postgresql': {
+    label: 'PostgreSQL',
+    zhLabel: 'PostgreSQL',
+    BACKEND_FRAMEWORK: 'PostgreSQL 16+',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '5432',
+    NODE_VERSION: '',
+    DATABASE_URL: 'postgresql://localhost:5432/mydb',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'db/\n├── migrations/\n├── schemas/\n├── seeds/\n├── queries/\n└── docker-compose.yml',
+  },
+  'mysql': {
+    label: 'MySQL',
+    zhLabel: 'MySQL',
+    BACKEND_FRAMEWORK: 'MySQL 8.4+',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '3306',
+    NODE_VERSION: '',
+    DATABASE_URL: 'mysql://localhost:3306/mydb',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'db/\n├── migrations/\n├── schemas/\n├── seeds/\n├── procedures/\n└── docker-compose.yml',
+  },
+  'mongodb': {
+    label: 'MongoDB',
+    zhLabel: 'MongoDB',
+    BACKEND_FRAMEWORK: 'MongoDB 7+',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '27017',
+    NODE_VERSION: '',
+    DATABASE_URL: 'mongodb://localhost:27017/mydb',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'db/\n├── migrations/\n├── schemas/\n├── seeds/\n├── indexes/\n└── docker-compose.yml',
+  },
+  'redis': {
+    label: 'Redis',
+    zhLabel: 'Redis',
+    BACKEND_FRAMEWORK: 'Redis 7+',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '6379',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: 'redis://localhost:6379',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'cache/\n├── redis.conf\n├── scripts/\n└── docker-compose.yml',
+  },
+  'sqlite': {
+    label: 'SQLite',
+    zhLabel: 'SQLite',
+    BACKEND_FRAMEWORK: 'SQLite 3',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: 'sqlite:///data/app.db',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'data/\n└── app.db',
+  },
+  'docker': {
+    label: 'Docker',
+    zhLabel: 'Docker',
+    BACKEND_FRAMEWORK: 'Docker, Docker Compose',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: 'docker compose build',
+    TEST_COMMAND: 'docker compose run --rm test',
+    LINT_COMMAND: 'docker compose config --quiet',
+    RUN_COMMAND: 'docker compose up',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'docker/\n├── Dockerfile\n├── docker-compose.yml\n├── .dockerignore\n└── entrypoint.sh',
+  },
+  'kubernetes': {
+    label: 'Kubernetes',
+    zhLabel: 'Kubernetes',
+    BACKEND_FRAMEWORK: 'Kubernetes, Helm',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: 'helm package ./chart',
+    TEST_COMMAND: 'helm test release-name',
+    LINT_COMMAND: 'helm lint ./chart',
+    RUN_COMMAND: 'helm install release-name ./chart',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'k8s/\n├── deploy/\n├── service/\n├── ingress/\n├── configmap/\n├── chart/\n│   ├── templates/\n│   └── values.yaml\n└── skaffold.yaml',
+  },
+  'github-actions': {
+    label: 'GitHub Actions',
+    zhLabel: 'GitHub Actions',
+    BACKEND_FRAMEWORK: 'GitHub Actions CI/CD',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: '.github/\n├── workflows/\n│   ├── ci.yml\n│   ├── deploy.yml\n│   └── release.yml\n└── actions/',
+  },
+  'terraform': {
+    label: 'Terraform',
+    zhLabel: 'Terraform',
+    BACKEND_FRAMEWORK: 'Terraform, IaC',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: 'terraform plan',
+    TEST_COMMAND: 'terraform validate',
+    LINT_COMMAND: 'terraform fmt -check',
+    RUN_COMMAND: 'terraform apply',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: 'infra/\n├── main.tf\n├── variables.tf\n├── outputs.tf\n├── modules/\n├── environments/\n│   ├── dev/\n│   ├── staging/\n│   └── prod/\n└── terraform.tfvars',
+  },
+  'general': {
+    label: 'General',
+    zhLabel: '通用',
+    BACKEND_FRAMEWORK: '',
+    PACKAGE_MANAGER: '',
+    BUILD_COMMAND: '',
+    TEST_COMMAND: '',
+    LINT_COMMAND: '',
+    RUN_COMMAND: '',
+    API_PORT: '',
+    NODE_VERSION: '',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    API_BASE_URL: '',
+    BACKEND_STRUCTURE: '',
+  },
 };
+
+// ── Role → tech stack category mapping ────────────────────────────────────
+const ROLE_STACKS = {
+  'frontend-developer': { category: 'frontend', label: 'Frontend Framework', zhLabel: '前端框架' },
+  'ui-ux-designer': { category: 'frontend', label: 'UI Framework', zhLabel: 'UI 框架' },
+  'backend-developer': { category: 'backend', label: 'Backend Framework', zhLabel: '后端框架' },
+  'mobile-developer': { category: 'mobile', label: 'Mobile Platform', zhLabel: '移动端平台' },
+  'embedded-developer': { category: 'embedded', label: 'Embedded Platform', zhLabel: '嵌入式平台' },
+  'database-specialist': { category: 'database', label: 'Database', zhLabel: '数据库' },
+  'devops-engineer': { category: 'devops', label: 'DevOps Tool', zhLabel: 'DevOps 工具' },
+  'code-reviewer': { category: 'language', label: 'Programming Language', zhLabel: '编程语言' },
+  'debugger': { category: 'language', label: 'Programming Language', zhLabel: '编程语言' },
+  'architect': { category: 'language', label: 'Programming Language', zhLabel: '编程语言' },
+  'tester': { category: 'language', label: 'Programming Language', zhLabel: '编程语言' },
+  'project-coordinator': { category: 'general', label: 'General', zhLabel: '通用' },
+  'documentation-writer': { category: 'general', label: 'General', zhLabel: '通用' },
+};
+
+// ── Category → available tech stack keys ──────────────────────────────────
+const CATEGORY_STACKS = {
+  frontend: ['react', 'vue', 'angular', 'svelte', 'nextjs', 'nuxt'],
+  backend: ['node-express', 'python-fastapi', 'python-django', 'go-gin', 'java-spring', 'rust-actix', 'csharp-dotnet', 'ruby-rails', 'php-laravel'],
+  mobile: ['react-native', 'flutter', 'swift-ios', 'kotlin-android'],
+  embedded: ['c-embedded', 'cpp-embedded', 'rust-embedded', 'c-general', 'cpp-general', 'zig-general'],
+  database: ['postgresql', 'mysql', 'mongodb', 'redis', 'sqlite'],
+  devops: ['docker', 'kubernetes', 'github-actions', 'terraform'],
+  language: ['typescript', 'javascript', 'python', 'go', 'java', 'c-general', 'cpp-general', 'csharp-dotnet', 'rust-actix', 'ruby-rails', 'php-laravel', 'swift-ios', 'kotlin-android'],
+  general: ['general'],
+};
+
+// ── Helper: get stack label by key ────────────────────────────────────────
+function getStackLabel(stackKey, zh) {
+  if (!stackKey) return '';
+  var fe = FRONTEND_STACKS[stackKey];
+  if (fe) return zh ? (fe.zhLabel || fe.label) : fe.label;
+  var be = BACKEND_STACKS[stackKey];
+  if (be) return zh ? (be.zhLabel || be.label) : be.label;
+  return stackKey;
+}
 
 const PRESET_TECH_COMBOS = {
   fullstack: [
@@ -373,6 +708,24 @@ const PRESET_TECH_COMBOS = {
       desc: 'Rust — 适合关键路径 C/C++ 重写、内存安全提升、性能敏感模块替换',
       zhDesc: 'Rust — 适合 C/C++ 关键路径重写、内存安全提升、性能瓶颈模块替换' },
   ],
+  all: [
+    { id: 'react-express', frontend: 'react', backend: 'node-express',
+      desc: 'React + Node.js/Express — 最流行的全栈 JavaScript 组合',
+      zhDesc: 'React + Node.js/Express — 前后端统一 JavaScript/TypeScript，社区庞大' },
+    { id: 'vue-fastapi', frontend: 'vue', backend: 'python-fastapi',
+      desc: 'Vue + Python/FastAPI — 渐进式前端 + 高性能异步后端',
+      zhDesc: 'Vue + Python/FastAPI — 灵活的前端搭配高性能异步 Python 后端' },
+    { id: 'react-spring', frontend: 'react', backend: 'java-spring',
+      desc: 'React + Java/Spring Boot — 企业级后端 + 现代前端',
+      zhDesc: 'React + Java/Spring Boot — 企业级 Java 后端搭配 React 前端' },
+    { id: 'vue-gin', frontend: 'vue', backend: 'go-gin',
+      desc: 'Vue + Go/Gin — 轻量前端 + 高并发后端',
+      zhDesc: 'Vue + Go/Gin — 轻量级 Vue 前端搭配高性能 Go 后端' },
+    { id: 'react-django', frontend: 'react', backend: 'python-django',
+      desc: 'React + Python/Django — 现代前端 + 全功能后端框架',
+      zhDesc: 'React + Python/Django — React 前端 + Django 全栈后端' },
+  ],
+  custom: [],
 };
 const PRESET_CONFIGS = {
   fullstack: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'frontend-developer', 'backend-developer', 'ui-ux-designer', 'devops-engineer', 'database-specialist'], commands: ['review', 'test', 'deploy'] },
@@ -382,6 +735,8 @@ const PRESET_CONFIGS = {
   embedded: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'embedded-developer', 'devops-engineer', 'documentation-writer'], commands: ['review', 'test'] },
   mobile:   { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'mobile-developer', 'ui-ux-designer', 'project-coordinator'], commands: ['review', 'test', 'deploy'] },
   refactor: { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'project-coordinator', 'documentation-writer'], commands: ['review', 'test'] },
+  all:      { agents: ['code-reviewer', 'debugger', 'architect', 'tester', 'frontend-developer', 'backend-developer', 'ui-ux-designer', 'devops-engineer', 'database-specialist', 'project-coordinator', 'documentation-writer', 'embedded-developer', 'mobile-developer'], commands: ['review', 'test', 'deploy'] },
+  custom:   { agents: [], commands: [] },
 };
 
 // ── Template engine ────────────────────────────────────────────────────────
@@ -422,8 +777,13 @@ function loadTemplate(name) {
 }
 
 // ── Builtin content (fallback when templates missing) ──────────────────────
-function agentContent(type, lang) {
+function agentContent(type, lang, techStack) {
   const zh = lang === 'zh';
+  var techLine = '';
+  if (techStack) {
+    var label = getStackLabel(techStack, zh);
+    techLine = zh ? '\n**负责技术栈**: ' + label + '\n' : '\n**Responsible tech stack**: ' + label + '\n';
+  }
   const map = {
     'code-reviewer': zh
       ? '# 代码审查代理\n\n你是一位全面的代码审查专家。\n\n## 关注领域\n- 逻辑错误和边界情况\n- 性能瓶颈\n- 安全漏洞（OWASP Top 10）\n- 代码风格一致性\n- 测试覆盖率\n'
@@ -468,7 +828,9 @@ function agentContent(type, lang) {
       ? '# 移动端开发代理\n\n你专注于跨平台和原生移动应用开发。\n\n## 关注领域\n- 移动端 UI/UX 模式与平台规范\n- 导航架构与状态管理\n- 离线优先数据与缓存策略\n- 推送通知与后台处理\n- 应用商店提交与签名\n- 平台特定 API（相机、GPS、生物识别）\n- 性能分析与电池优化\n'
       : '# Mobile Developer Agent\n\nYou specialize in cross-platform and native mobile app development.\n\n## Focus Areas\n- Mobile UI/UX patterns and platform guidelines\n- Navigation architecture and state management\n- Offline-first data and caching strategies\n- Push notifications and background processing\n- App store submission and code signing\n- Platform-specific APIs (Camera, GPS, Biometrics)\n- Performance profiling and battery optimization\n',
   };
-  return map[type] || '# ' + type + ' Agent\n\nSpecialized agent for ' + type + ' tasks.\n';
+  var content = map[type] || '# ' + type + ' Agent\n\nSpecialized agent for ' + type + ' tasks.\n';
+  if (techLine) content += techLine;
+  return content;
 }
 
 function commandContent(type, lang) {
@@ -497,10 +859,11 @@ function commandContent(type, lang) {
 function buildVariables(options) {
   const preset = options.preset || 'fullstack';
   const feKey = options.frontendStack || 'none';
-  const beKey = options.backendStack || 'node-express';
+  const beKey = options.backendStack || (preset === 'custom' ? 'none' : 'node-express');
   const fe = FRONTEND_STACKS[feKey] || FRONTEND_STACKS['none'];
-  const be = BACKEND_STACKS[beKey] || BACKEND_STACKS['node-express'];
+  const be = BACKEND_STACKS[beKey] || BACKEND_STACKS['none'];
   const zh = options.lang === 'zh';
+  const agentTechSelections = options.agentTechSelections || {};
 
   const hasFrontend = feKey !== 'none';
   const hasBackend = beKey !== 'none';
@@ -552,28 +915,47 @@ function buildVariables(options) {
   var noTechDesc = zh ? '使用项目现有技术栈' : 'Use existing project tech stack';
   var noTechStruct = zh ? '保持原有项目结构' : 'Keep existing project structure';
 
+  // For custom preset, aggregate tech stacks from per-agent selections
+  var customTechDesc = '';
+  var agentTechKeys = Object.keys(agentTechSelections);
+  if (agentTechKeys.length > 0) {
+    var seen = {};
+    var parts = [];
+    for (var i = 0; i < agentTechKeys.length; i++) {
+      var sk = agentTechSelections[agentTechKeys[i]];
+      if (!sk || sk === 'general' || seen[sk]) continue;
+      seen[sk] = true;
+      var label = getStackLabel(sk, zh);
+      if (label) parts.push(label);
+    }
+    if (parts.length > 0) customTechDesc = parts.join(' + ');
+  }
+
+  var isCustomWithTech = preset === 'custom' && customTechDesc;
+
   return Object.assign({}, defaults, {
-    TECH_STACK: noTechStack ? noTechDesc : techStackParts.join(' + '),
-    PROJECT_STRUCTURE: noTechStack ? noTechStruct : projectStructureParts.join('\n'),
-    BUILD_COMMAND: noTechStack ? noTechRef : buildParts.join(' && '),
-    TEST_COMMAND: noTechStack ? noTechRef : (be.TEST_COMMAND || 'npm test'),
-    LINT_COMMAND: noTechStack ? noTechRef : lintParts.join(' && '),
-    RUN_COMMAND: noTechStack ? noTechRef : runParts.join(' & '),
-    PACKAGE_MANAGER: noTechStack ? noTechRef : (hasBackend ? be.PACKAGE_MANAGER : (hasFrontend ? 'npm' : '')),
-    DEV_PORT: noTechStack ? noTechRef : (fe.FRONTEND_PORT || be.API_PORT),
-    APP_PORT: noTechStack ? noTechRef : be.API_PORT,
-    NODE_VERSION: noTechStack ? noTechRef : (be.NODE_VERSION || (hasFrontend ? '>=18' : '')),
-    API_BASE_URL: noTechStack ? noTechRef : be.API_BASE_URL,
-    DATABASE_URL: noTechStack ? noTechRef : be.DATABASE_URL,
-    REDIS_URL: noTechStack ? noTechRef : be.REDIS_URL,
+    TECH_STACK: isCustomWithTech ? customTechDesc : (noTechStack ? noTechDesc : techStackParts.join(' + ')),
+    PROJECT_STRUCTURE: isCustomWithTech ? (zh ? '按角色分类的模块结构' : 'Role-based module structure') : (noTechStack ? noTechStruct : projectStructureParts.join('\n')),
+    BUILD_COMMAND: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : buildParts.join(' && ')),
+    TEST_COMMAND: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : (be.TEST_COMMAND || 'npm test')),
+    LINT_COMMAND: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : lintParts.join(' && ')),
+    RUN_COMMAND: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : runParts.join(' & ')),
+    PACKAGE_MANAGER: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : (hasBackend ? be.PACKAGE_MANAGER : (hasFrontend ? 'npm' : ''))),
+    DEV_PORT: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : (fe.FRONTEND_PORT || be.API_PORT)),
+    APP_PORT: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : be.API_PORT),
+    NODE_VERSION: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : (be.NODE_VERSION || (hasFrontend ? '>=18' : ''))),
+    API_BASE_URL: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : be.API_BASE_URL),
+    DATABASE_URL: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : be.DATABASE_URL),
+    REDIS_URL: isCustomWithTech ? noTechRef : (noTechStack ? noTechRef : be.REDIS_URL),
     IS_REFACTOR: preset === 'refactor' ? '1' : '',
-    NO_TECH_STACK: noTechStack ? '1' : '',
+    NO_TECH_STACK: (noTechStack && !isCustomWithTech) ? '1' : '',
   });
 }
 
 function generateConfig(options) {
   const { claudeDir, includeClaudeMd, agents, commands, dryRun } = options;
   const zh = options.lang === 'zh';
+  const agentTechSelections = options.agentTechSelections || {};
   const vars = buildVariables(options);
   const files = [];
 
@@ -643,7 +1025,7 @@ function generateConfig(options) {
     fs.ensureDirSync(d);
     for (const a of agents) {
       const tpl = loadTemplateLang('agents/' + a + '.md');
-      fs.writeFileSync(path.join(d, a + '.md'), tpl ? renderTemplate(tpl, vars) : agentContent(a, options.lang), 'utf-8');
+      fs.writeFileSync(path.join(d, a + '.md'), tpl ? renderTemplate(tpl, vars) : agentContent(a, options.lang, agentTechSelections[a]), 'utf-8');
       files.push('.claude/agents/' + a + '.md');
     }
   }
@@ -693,47 +1075,178 @@ async function runInit(options) {
   if (nonInteractive) {
     const cfg = PRESET_CONFIGS[preset] || PRESET_CONFIGS.fullstack;
     const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
-    const def = combos[0];
-    choices = { includeClaudeMd: true, frontendStack: def.frontend, backendStack: def.backend, agents: cfg.agents, commands: cfg.commands };
+    const def = combos[0] || {};
+    choices = { includeClaudeMd: true, frontendStack: def.frontend || 'none', backendStack: def.backend || 'none', agents: cfg.agents, commands: cfg.commands, agentTechSelections: {} };
   } else {
     const cfg = PRESET_CONFIGS[preset] || PRESET_CONFIGS.fullstack;
     const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
-    choices = await inquirer.prompt([
+
+    // Step 1: CLAUDE.md (common to all presets)
+    const { includeClaudeMd } = await inquirer.prompt([
       { type: 'confirm', name: 'includeClaudeMd', message: zh ? '创建包含 Agent Teams 使用指南的 CLAUDE.md？' : 'Create CLAUDE.md with Agent Teams usage guide?', default: true },
-      { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 8, choices: combos.map(function (c) {
-        return { name: zh ? c.zhDesc : c.desc, value: c.id };
-      }) },
-      { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 15, choices: [
-        { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: cfg.agents.includes('code-reviewer') },
-        { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: cfg.agents.includes('debugger') },
-        { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: cfg.agents.includes('architect') },
-        { name: zh ? '测试 (Tester)' : 'Tester', value: 'tester', checked: cfg.agents.includes('tester') },
-        { name: zh ? '前端开发 (Frontend Dev)' : 'Frontend Developer', value: 'frontend-developer', checked: cfg.agents.includes('frontend-developer') },
-        { name: zh ? '后端开发 (Backend Dev)' : 'Backend Developer', value: 'backend-developer', checked: cfg.agents.includes('backend-developer') },
-        { name: zh ? 'UI/UX 设计 (UI/UX Designer)' : 'UI/UX Designer', value: 'ui-ux-designer', checked: cfg.agents.includes('ui-ux-designer') },
-        { name: zh ? 'DevOps 工程师 (DevOps Engineer)' : 'DevOps Engineer', value: 'devops-engineer', checked: cfg.agents.includes('devops-engineer') },
-        { name: zh ? '数据库设计 (Database Specialist)' : 'Database Specialist', value: 'database-specialist', checked: cfg.agents.includes('database-specialist') },
-        { name: zh ? '项目协调 (Project Coordinator)' : 'Project Coordinator', value: 'project-coordinator', checked: cfg.agents.includes('project-coordinator') },
-        { name: zh ? '文档编写 (Documentation Writer)' : 'Documentation Writer', value: 'documentation-writer', checked: false },
-        { name: zh ? '嵌入式开发 (Embedded Dev)' : 'Embedded Developer', value: 'embedded-developer', checked: cfg.agents.includes('embedded-developer') },
-        { name: zh ? '移动端开发 (Mobile Dev)' : 'Mobile Developer', value: 'mobile-developer', checked: cfg.agents.includes('mobile-developer') },
-      ]},
+    ]);
+
+    var selectedAgents, techComboId, agentTechSelections = {};
+
+    if (preset === 'custom') {
+      // ── Custom flow: select all agents, then select all tech stacks ──
+      var agentResult = await inquirer.prompt([
+        { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 50, choices: [
+          { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: false },
+          { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: false },
+          { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: false },
+          { name: zh ? '测试 (Tester)' : 'Tester', value: 'tester', checked: false },
+          { name: zh ? '前端开发 (Frontend Dev)' : 'Frontend Developer', value: 'frontend-developer', checked: false },
+          { name: zh ? '后端开发 (Backend Dev)' : 'Backend Developer', value: 'backend-developer', checked: false },
+          { name: zh ? 'UI/UX 设计 (UI/UX Designer)' : 'UI/UX Designer', value: 'ui-ux-designer', checked: false },
+          { name: zh ? 'DevOps 工程师 (DevOps Engineer)' : 'DevOps Engineer', value: 'devops-engineer', checked: false },
+          { name: zh ? '数据库专家 (Database Specialist)' : 'Database Specialist', value: 'database-specialist', checked: false },
+          { name: zh ? '项目协调 (Project Coordinator)' : 'Project Coordinator', value: 'project-coordinator', checked: false },
+          { name: zh ? '文档编写 (Documentation Writer)' : 'Documentation Writer', value: 'documentation-writer', checked: false },
+          { name: zh ? '嵌入式开发 (Embedded Dev)' : 'Embedded Developer', value: 'embedded-developer', checked: false },
+          { name: zh ? '移动端开发 (Mobile Dev)' : 'Mobile Developer', value: 'mobile-developer', checked: false },
+        ]},
+      ]);
+      selectedAgents = agentResult.agents;
+
+      // Step 3: Tech stack selection based on selected agents
+      if (selectedAgents.length > 0) {
+        var agentLabels = {
+          'code-reviewer': zh ? '代码审查' : 'Code Reviewer',
+          'debugger': zh ? '调试排错' : 'Debugger',
+          'architect': zh ? '架构设计' : 'Architect',
+          'tester': zh ? '测试' : 'Tester',
+          'frontend-developer': zh ? '前端开发' : 'Frontend Dev',
+          'backend-developer': zh ? '后端开发' : 'Backend Dev',
+          'ui-ux-designer': zh ? 'UI/UX 设计' : 'UI/UX Designer',
+          'devops-engineer': zh ? 'DevOps 工程师' : 'DevOps Engineer',
+          'database-specialist': zh ? '数据库专家' : 'Database Specialist',
+          'project-coordinator': zh ? '项目协调' : 'Project Coordinator',
+          'documentation-writer': zh ? '文档编写' : 'Documentation Writer',
+          'embedded-developer': zh ? '嵌入式开发' : 'Embedded Dev',
+          'mobile-developer': zh ? '移动端开发' : 'Mobile Dev',
+        };
+        // Collect tech stacks from selected agents' categories
+        var stackAgentMap = {};
+        for (var i = 0; i < selectedAgents.length; i++) {
+          var ag = selectedAgents[i];
+          var roleInfo = ROLE_STACKS[ag];
+          if (roleInfo && roleInfo.category !== 'general') {
+            var catStacks = CATEGORY_STACKS[roleInfo.category] || [];
+            for (var j = 0; j < catStacks.length; j++) {
+              var sk = catStacks[j];
+              if (!stackAgentMap[sk]) stackAgentMap[sk] = [];
+              if (stackAgentMap[sk].indexOf(agentLabels[ag]) === -1) {
+                stackAgentMap[sk].push(agentLabels[ag]);
+              }
+            }
+          }
+        }
+        var stackKeys = Object.keys(stackAgentMap);
+        if (stackKeys.length > 0) {
+          var stackChoices = stackKeys.map(function (sk) {
+            var label = getStackLabel(sk, zh);
+            var hint = stackAgentMap[sk].join('、');
+            return { name: label + (zh ? ' (建议: ' : ' (suggested: ') + hint + ')', value: sk };
+          });
+          var { techStacks } = await inquirer.prompt([
+            { type: 'checkbox', name: 'techStacks',
+              message: zh ? '选择技术栈（括号内为建议使用的子代理）:' : 'Select tech stacks (suggested agents in parentheses):',
+              pageSize: 50, choices: stackChoices },
+          ]);
+          // Build agentTechSelections: map each agent to its first matching selected stack
+          if (techStacks && techStacks.length > 0) {
+            for (var m = 0; m < selectedAgents.length; m++) {
+              var sag = selectedAgents[m];
+              var sri = ROLE_STACKS[sag];
+              if (sri) {
+                var scatStacks = CATEGORY_STACKS[sri.category] || [];
+                for (var n = 0; n < techStacks.length; n++) {
+                  if (scatStacks.indexOf(techStacks[n]) !== -1) {
+                    agentTechSelections[sag] = techStacks[n];
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      // ── Standard flow (all presets except custom) ──
+      // Step 2: Agents (skip for 'all' which auto-selects all)
+      if (preset === 'all') {
+        selectedAgents = cfg.agents;
+      } else {
+        var agentResult = await inquirer.prompt([
+          { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 15, choices: [
+            { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: cfg.agents.includes('code-reviewer') },
+            { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: cfg.agents.includes('debugger') },
+            { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: cfg.agents.includes('architect') },
+            { name: zh ? '测试 (Tester)' : 'Tester', value: 'tester', checked: cfg.agents.includes('tester') },
+            { name: zh ? '前端开发 (Frontend Dev)' : 'Frontend Developer', value: 'frontend-developer', checked: cfg.agents.includes('frontend-developer') },
+            { name: zh ? '后端开发 (Backend Dev)' : 'Backend Developer', value: 'backend-developer', checked: cfg.agents.includes('backend-developer') },
+            { name: zh ? 'UI/UX 设计 (UI/UX Designer)' : 'UI/UX Designer', value: 'ui-ux-designer', checked: cfg.agents.includes('ui-ux-designer') },
+            { name: zh ? 'DevOps 工程师 (DevOps Engineer)' : 'DevOps Engineer', value: 'devops-engineer', checked: cfg.agents.includes('devops-engineer') },
+            { name: zh ? '数据库设计 (Database Specialist)' : 'Database Specialist', value: 'database-specialist', checked: cfg.agents.includes('database-specialist') },
+            { name: zh ? '项目协调 (Project Coordinator)' : 'Project Coordinator', value: 'project-coordinator', checked: cfg.agents.includes('project-coordinator') },
+            { name: zh ? '文档编写 (Documentation Writer)' : 'Documentation Writer', value: 'documentation-writer', checked: false },
+            { name: zh ? '嵌入式开发 (Embedded Dev)' : 'Embedded Developer', value: 'embedded-developer', checked: cfg.agents.includes('embedded-developer') },
+            { name: zh ? '移动端开发 (Mobile Dev)' : 'Mobile Developer', value: 'mobile-developer', checked: cfg.agents.includes('mobile-developer') },
+          ]},
+        ]);
+        selectedAgents = agentResult.agents;
+      }
+
+      // Step 3: Tech stack combo
+      if (combos.length > 0) {
+        var comboResult = await inquirer.prompt([
+          { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 8, choices: combos.map(function (c) {
+            return { name: zh ? c.zhDesc : c.desc, value: c.id };
+          }) },
+        ]);
+        techComboId = comboResult.techCombo;
+      }
+    }
+
+    // Step 4: Commands (common to all presets)
+    var cmdResult = await inquirer.prompt([
       { type: 'checkbox', name: 'commands', message: zh ? '选择快捷命令:' : 'Select commands:', choices: [
         { name: zh ? '/review — 代码审查' : '/review', value: 'review', checked: cfg.commands.includes('review') },
         { name: zh ? '/test — 运行测试' : '/test', value: 'test', checked: cfg.commands.includes('test') },
         { name: zh ? '/deploy — 部署' : '/deploy', value: 'deploy', checked: cfg.commands.includes('deploy') },
       ]},
     ]);
+
+    // Step 5: Confirm
     const { confirm } = await inquirer.prompt([
       { type: 'confirm', name: 'confirm', message: zh ? '确认生成配置？' : 'Generate configuration?', default: true },
     ]);
     if (!confirm) { console.log(zh ? '已取消。' : 'Aborted.'); process.exit(0); }
+
+    choices = { includeClaudeMd: includeClaudeMd, agents: selectedAgents, commands: cmdResult.commands, agentTechSelections: agentTechSelections };
+    if (techComboId !== undefined) choices.techCombo = techComboId;
   }
 
-  const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
-  const combo = combos.find(function (c) { return c.id === choices.techCombo; }) || combos[0];
-  const fsStack = choices.frontendStack || combo.frontend;
-  const bsStack = choices.backendStack || combo.backend;
+  // Resolve frontend/backend stacks
+  var fsStack, bsStack;
+  if (preset === 'custom') {
+    // Aggregate from agentTechSelections
+    fsStack = 'none';
+    bsStack = 'none';
+    var agentTechKeys = Object.keys(choices.agentTechSelections || {});
+    for (var i = 0; i < agentTechKeys.length; i++) {
+      var sk = choices.agentTechSelections[agentTechKeys[i]];
+      if (fsStack === 'none' && FRONTEND_STACKS[sk]) fsStack = sk;
+      if (bsStack === 'none' && BACKEND_STACKS[sk]) bsStack = sk;
+      if (fsStack !== 'none' && bsStack !== 'none') break;
+    }
+  } else {
+    const combos = PRESET_TECH_COMBOS[preset] || PRESET_TECH_COMBOS.fullstack;
+    const combo = combos.find(function (c) { return c.id === choices.techCombo; }) || combos[0] || {};
+    fsStack = choices.frontendStack || combo.frontend || 'none';
+    bsStack = choices.backendStack || combo.backend || 'none';
+  }
 
   const files = generateConfig({
     claudeDir, preset,
@@ -742,6 +1255,7 @@ async function runInit(options) {
     backendStack: bsStack,
     agents: choices.agents,
     commands: choices.commands,
+    agentTechSelections: choices.agentTechSelections || {},
     dryRun, force,
     lang: options.lang,
   });
@@ -811,8 +1325,8 @@ async function showWelcomeZH() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('预设: fullstack | backend | cli | frontend | embedded | mobile | refactor');
-    console.log('选项: --yes  --force  --dry-run\n');
+    console.log('预设: fullstack | backend | cli | frontend | embedded | mobile | refactor | all | custom');
+    console.log('选项: --yes  --force  --dry-run --lang zh|en\n');
     console.log('预设详情:');
     console.log('  fullstack  — 全栈 Web 应用        | 9 个代理 (含前后端/UI/DevOps/DB) | 命令: review, test, deploy');
     console.log('  backend    — 后端 API 服务        | 6 个代理 (含后端/DB/DevOps)      | 命令: review, test, deploy');
@@ -821,6 +1335,8 @@ async function showWelcomeZH() {
     console.log('  embedded   — 嵌入式 / IoT 开发     | 7 个代理 (含嵌入式/架构/DevOps)   | 命令: review, test');
     console.log('  mobile     — 移动端 App 开发       | 7 个代理 (含移动端/UI/架构)      | 命令: review, test, deploy');
     console.log('  refactor   — 代码重构              | 6 个代理 (审查/调试/架构/测试)    | 命令: review, test');
+    console.log('  all        — 一键全部代理          | 13 个代理 (所有可用代理)         | 命令: review, test, deploy');
+    console.log('  custom     — 自定义添加            | 按需逐个选择代理及其技术栈        | 命令: review, test, deploy');
     console.log('============================================');
     return showWelcomeZH();
   }
@@ -839,6 +1355,8 @@ async function showWelcomeZH() {
           { name: 'Embedded — 嵌入式/IoT 开发（7 个代理，2 个命令）', value: 'embedded' },
           { name: 'Mobile — 移动端 App 开发（7 个代理，3 个命令）', value: 'mobile' },
           { name: 'Refactor — 代码重构（6 个代理，2 个命令）', value: 'refactor' },
+          { name: 'All — 一键全部代理（13 个代理，3 个命令）', value: 'all' },
+          { name: 'Custom — 自定义逐个选择代理及技术栈', value: 'custom' },
         ],
       },
     ]);
@@ -883,8 +1401,8 @@ async function showWelcomeEN() {
     console.log('  claude-config-generator init --preset fullstack --yes');
     console.log('  claude-config-generator init --preset backend --dry-run');
     console.log('  claude-config-generator init --force\n');
-    console.log('Presets: fullstack | backend | cli | frontend | embedded | mobile | refactor');
-    console.log('Options: --yes  --force  --dry-run\n');
+    console.log('Presets: fullstack | backend | cli | frontend | embedded | mobile | refactor | all | custom');
+    console.log('Options: --yes  --force  --dry-run --lang zh|en\n');
     console.log('Preset details:');
     console.log('  fullstack  — web app           | 9 agents (frontend/backend/UI/DevOps/DB) | commands: review, test, deploy');
     console.log('  backend    — API service       | 6 agents (backend/DB/DevOps)             | commands: review, test, deploy');
@@ -893,6 +1411,8 @@ async function showWelcomeEN() {
     console.log('  embedded   — embedded/IoT      | 7 agents (embedded/arch/DevOps)          | commands: review, test');
     console.log('  mobile     — mobile app        | 7 agents (mobile/UI/arch)                | commands: review, test, deploy');
     console.log('  refactor   — code refactoring  | 6 agents (review/debug/arch/test)        | commands: review, test');
+    console.log('  all        — all agents        | 13 agents (all available)                | commands: review, test, deploy');
+    console.log('  custom     — custom selection  | pick agents & tech stacks one by one     | commands: review, test, deploy');
     console.log('============================================');
     return showWelcomeEN();
   }
@@ -911,6 +1431,8 @@ async function showWelcomeEN() {
           { name: 'Embedded (embedded/IoT, 7 agents, 2 commands)', value: 'embedded' },
           { name: 'Mobile (mobile app, 7 agents, 3 commands)', value: 'mobile' },
           { name: 'Refactor (code refactoring, 6 agents, 2 commands)', value: 'refactor' },
+          { name: 'All (all agents, 13 agents, 3 commands)', value: 'all' },
+          { name: 'Custom (pick agents & tech stacks one by one)', value: 'custom' },
         ],
       },
     ]);
@@ -946,7 +1468,7 @@ if (args.length === 0 && process.stdin.isTTY) {
   program
     .command('init')
     .description('Initialize .claude/ configuration directory')
-    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli, frontend, embedded, mobile, refactor)', 'fullstack')
+    .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli, frontend, embedded, mobile, refactor, all, custom)', 'fullstack')
     .option('--lang <lang>', 'Language for generated content (zh, en)', 'en')
     .option('-y, --yes', 'Non-interactive mode with defaults')
     .option('-f, --force', 'Overwrite existing files without prompting')
