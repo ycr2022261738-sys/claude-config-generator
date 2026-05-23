@@ -1088,6 +1088,22 @@ async function runInit(options) {
 
     var selectedAgents, techComboId, agentTechSelections = {};
 
+    var agentLabels = {
+      'code-reviewer': zh ? '代码审查' : 'Code Reviewer',
+      'debugger': zh ? '调试排错' : 'Debugger',
+      'architect': zh ? '架构设计' : 'Architect',
+      'tester': zh ? '测试' : 'Tester',
+      'frontend-developer': zh ? '前端开发' : 'Frontend Dev',
+      'backend-developer': zh ? '后端开发' : 'Backend Dev',
+      'ui-ux-designer': zh ? 'UI/UX 设计' : 'UI/UX Designer',
+      'devops-engineer': zh ? 'DevOps 工程师' : 'DevOps Engineer',
+      'database-specialist': zh ? '数据库专家' : 'Database Specialist',
+      'project-coordinator': zh ? '项目协调' : 'Project Coordinator',
+      'documentation-writer': zh ? '文档编写' : 'Documentation Writer',
+      'embedded-developer': zh ? '嵌入式开发' : 'Embedded Dev',
+      'mobile-developer': zh ? '移动端开发' : 'Mobile Dev',
+    };
+
     if (preset === 'custom') {
       // ── Custom flow: select all agents, then select all tech stacks ──
       var agentResult = await inquirer.prompt([
@@ -1109,23 +1125,16 @@ async function runInit(options) {
       ]);
       selectedAgents = agentResult.agents;
 
+      if (selectedAgents.length > 0) {
+        var echoLabels = [];
+        for (var a = 0; a < selectedAgents.length; a++) {
+          echoLabels.push(agentLabels[selectedAgents[a]] || selectedAgents[a]);
+        }
+        console.log((zh ? '已选代理: ' : 'Selected agents: ') + echoLabels.join(', '));
+      }
+
       // Step 3: Tech stack selection based on selected agents
       if (selectedAgents.length > 0) {
-        var agentLabels = {
-          'code-reviewer': zh ? '代码审查' : 'Code Reviewer',
-          'debugger': zh ? '调试排错' : 'Debugger',
-          'architect': zh ? '架构设计' : 'Architect',
-          'tester': zh ? '测试' : 'Tester',
-          'frontend-developer': zh ? '前端开发' : 'Frontend Dev',
-          'backend-developer': zh ? '后端开发' : 'Backend Dev',
-          'ui-ux-designer': zh ? 'UI/UX 设计' : 'UI/UX Designer',
-          'devops-engineer': zh ? 'DevOps 工程师' : 'DevOps Engineer',
-          'database-specialist': zh ? '数据库专家' : 'Database Specialist',
-          'project-coordinator': zh ? '项目协调' : 'Project Coordinator',
-          'documentation-writer': zh ? '文档编写' : 'Documentation Writer',
-          'embedded-developer': zh ? '嵌入式开发' : 'Embedded Dev',
-          'mobile-developer': zh ? '移动端开发' : 'Mobile Dev',
-        };
         // Collect tech stacks from selected agents' categories
         var stackAgentMap = {};
         for (var i = 0; i < selectedAgents.length; i++) {
@@ -1154,6 +1163,11 @@ async function runInit(options) {
               message: zh ? '选择技术栈（括号内为建议使用的子代理）:' : 'Select tech stacks (suggested agents in parentheses):',
               pageSize: 50, choices: stackChoices },
           ]);
+          // Echo clean stack names (without hints)
+          if (techStacks && techStacks.length > 0) {
+            var cleanNames = techStacks.map(function (k) { return getStackLabel(k, zh); });
+            console.log((zh ? '已选技术栈: ' : 'Selected tech stacks: ') + cleanNames.join(', '));
+          }
           // Build agentTechSelections: map each agent to its first matching selected stack
           if (techStacks && techStacks.length > 0) {
             for (var m = 0; m < selectedAgents.length; m++) {
@@ -1179,7 +1193,7 @@ async function runInit(options) {
         selectedAgents = cfg.agents;
       } else {
         var agentResult = await inquirer.prompt([
-          { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 15, choices: [
+          { type: 'checkbox', name: 'agents', message: zh ? '选择子代理:' : 'Select sub-agents:', pageSize: 50, choices: [
             { name: zh ? '代码审查 (Code Reviewer)' : 'Code Reviewer', value: 'code-reviewer', checked: cfg.agents.includes('code-reviewer') },
             { name: zh ? '调试排错 (Debugger)' : 'Debugger', value: 'debugger', checked: cfg.agents.includes('debugger') },
             { name: zh ? '架构设计 (Architect)' : 'Architect', value: 'architect', checked: cfg.agents.includes('architect') },
@@ -1201,7 +1215,7 @@ async function runInit(options) {
       // Step 3: Tech stack combo
       if (combos.length > 0) {
         var comboResult = await inquirer.prompt([
-          { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 8, choices: combos.map(function (c) {
+          { type: 'list', name: 'techCombo', message: zh ? '选择技术栈组合:' : 'Select tech stack combo:', pageSize: 50, choices: combos.map(function (c) {
             return { name: zh ? c.zhDesc : c.desc, value: c.id };
           }) },
         ]);
@@ -1218,7 +1232,39 @@ async function runInit(options) {
       ]},
     ]);
 
-    // Step 5: Confirm
+    // Step 5: Summary preview
+    console.log(zh ? '\n── 配置摘要 ──' : '\n── Summary ──');
+    // Agents
+    var summaryAgentNames = [];
+    for (var s = 0; s < selectedAgents.length; s++) {
+      var name_zh = agentLabels[selectedAgents[s]] || selectedAgents[s];
+      if (preset === 'custom' && agentTechSelections[selectedAgents[s]]) {
+        name_zh += ' (' + getStackLabel(agentTechSelections[selectedAgents[s]], zh) + ')';
+      }
+      summaryAgentNames.push(name_zh);
+    }
+    console.log((zh ? '  代理' : '  Agents') + ' (' + selectedAgents.length + '): ' + (summaryAgentNames.length > 0 ? summaryAgentNames.join(', ') : (zh ? '无' : 'none')));
+    // Tech combo / stacks
+    if (preset === 'custom') {
+      var customTechKeys = Object.keys(agentTechSelections);
+      var uniqueTechs = [];
+      for (var t = 0; t < customTechKeys.length; t++) {
+        var tv = agentTechSelections[customTechKeys[t]];
+        if (uniqueTechs.indexOf(tv) === -1) uniqueTechs.push(tv);
+      }
+      var techDisplay = uniqueTechs.length > 0 ? uniqueTechs.map(function (k) { return getStackLabel(k, zh); }).join(' + ') : (zh ? '未指定' : 'not specified');
+      console.log((zh ? '  技术栈: ' : '  Tech stack: ') + techDisplay);
+    } else if (techComboId) {
+      var refCombos = PRESET_TECH_COMBOS[preset] || [];
+      var foundCombo = refCombos.find(function (c) { return c.id === techComboId; }) || {};
+      var comboDisplay = foundCombo ? (zh ? (foundCombo.zhDesc || foundCombo.desc) : foundCombo.desc) : techComboId;
+      console.log((zh ? '  技术栈组合: ' : '  Tech combo: ') + comboDisplay);
+    }
+    // Commands
+    var cmdDisplay = cmdResult.commands.length > 0 ? cmdResult.commands.join(', ') : (zh ? '无' : 'none');
+    console.log((zh ? '  命令' : '  Commands') + ' (' + cmdResult.commands.length + '): ' + cmdDisplay);
+
+    // Step 6: Confirm
     const { confirm } = await inquirer.prompt([
       { type: 'confirm', name: 'confirm', message: zh ? '确认生成配置？' : 'Generate configuration?', default: true },
     ]);
@@ -1347,6 +1393,7 @@ async function showWelcomeZH() {
         type: 'list',
         name: 'preset',
         message: '选择预设模板:',
+        pageSize: 50,
         choices: [
           { name: 'Fullstack — 全栈 Web 应用（9 个代理，3 个命令）', value: 'fullstack' },
           { name: 'Backend — 后端 API 服务（6 个代理，3 个命令）', value: 'backend' },
@@ -1423,6 +1470,7 @@ async function showWelcomeEN() {
         type: 'list',
         name: 'preset',
         message: 'Select a preset template:',
+        pageSize: 50,
         choices: [
           { name: 'Fullstack (web app, 9 agents, 3 commands)', value: 'fullstack' },
           { name: 'Backend (API service, 6 agents, 3 commands)', value: 'backend' },
