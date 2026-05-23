@@ -122,36 +122,6 @@ QPushButton:disabled {
     border-color: #585b70;
 }
 
-#presetBtn {
-    background-color: #181825;
-    border: 2px solid #45475a;
-    border-radius: 10px;
-    padding: 18px 16px;
-    text-align: left;
-    font-size: 14px;
-    color: #cdd6f4;
-}
-#presetBtn:hover {
-    border-color: #585b70;
-}
-#presetBtn[selected="true"] {
-    background-color: #1e1e2e;
-    border: 2px solid #89b4fa;
-}
-#presetName {
-    font-size: 15px;
-    font-weight: 700;
-    color: #cdd6f4;
-}
-#presetDesc {
-    font-size: 12px;
-    color: #a6adc8;
-}
-#presetTech {
-    font-size: 11px;
-    color: #89b4fa;
-}
-
 #stepIndicator {
     background-color: #181825;
     border-right: 1px solid #313244;
@@ -272,7 +242,7 @@ PRESET_DISPLAY = {
         "agents": ["code-reviewer", "debugger", "tester"],
         "commands": ["review", "test"],
         "enable_hooks": False,
-        "tech_stack_key": "other",
+        "tech_stack_key": "node-express",
     },
     "frontend": {
         "name": "Frontend",
@@ -311,7 +281,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "flutter",
+        "tech_stack_key": "react-native",
     },
     "refactor": {
         "name": "Refactor",
@@ -390,14 +360,15 @@ TECH_STACK_OPTIONS = {
     "react-node": {"name": "React + Node.js", "desc": "React 18+ 前端 + Express/Node.js 后端"},
     "vue-node": {"name": "Vue + Node.js", "desc": "Vue 3 前端 + Express/Node.js 后端"},
     "nextjs": {"name": "Next.js", "desc": "Next.js 全栈框架，React 服务端渲染"},
+    "node-express": {"name": "Node.js + Express", "desc": "Node.js 后端 + Express 框架"},
     "python-fastapi": {"name": "Python FastAPI", "desc": "Python 3.11+ FastAPI 后端"},
     "python-django": {"name": "Python Django", "desc": "Django 全栈 Web 框架"},
     "go-gin": {"name": "Go + Gin", "desc": "Go 语言 Gin 框架后端"},
     "rust-actix": {"name": "Rust + Actix", "desc": "Rust Actix Web 框架"},
-    "flutter": {"name": "Flutter", "desc": "Dart + Flutter 跨平台移动端"},
+    "react-native": {"name": "React Native", "desc": "React Native + Expo 跨平台移动端"},
     "electron": {"name": "Electron", "desc": "Electron 桌面应用"},
-    "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C/C++ 嵌入式/IoT 开发"},
-    "other": {"name": "其他", "desc": "自定义技术栈，手动输入"},
+    "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C11/C17, ARM GCC, FreeRTOS"},
+    "other": {"name": "其他", "desc": "使用项目现有技术栈或自定义"},
 }
 
 AGENT_LABELS = {
@@ -509,76 +480,8 @@ class StepIndicator(QWidget):
 
 # ── Page 0: Preset ────────────────────────────────────────────────────
 
-class _PresetCard(QWidget):
-    """Clickable preset card with separate QLabels for name, description, tech stack."""
-
-    def __init__(self, key, info, parent=None):
-        super().__init__(parent)
-        self.key = key
-        self._selected = False
-        # Simple signal: card.clicked.connect(fn)
-        self.clicked = type("_Sig", (), {
-            "__init__": lambda s: setattr(s, "_cbs", []),
-            "connect": lambda s, fn: s._cbs.append(fn),
-            "emit": lambda s: [fn() for fn in s._cbs],
-        })()
-
-        self.setObjectName("presetBtn")
-        self.setCursor(Qt.PointingHandCursor)
-        self.setMinimumHeight(95)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(18, 14, 18, 14)
-        layout.setSpacing(4)
-
-        self._name_label = QLabel(info["name"])
-        self._name_label.setStyleSheet(
-            "font-family: 'Segoe UI'; font-size: 15px; font-weight: 700;"
-            " color: #cdd6f4; background: transparent; border: none;"
-        )
-
-        self._desc_label = QLabel(info.get("description", ""))
-        self._desc_label.setStyleSheet(
-            "font-family: 'Segoe UI'; font-size: 12px; font-weight: 400;"
-            " color: #a6adc8; background: transparent; border: none;"
-        )
-
-        self._tech_label = QLabel(info.get("tech_stack", ""))
-        self._tech_label.setStyleSheet(
-            "font-family: 'Segoe UI'; font-size: 11px; font-weight: 400;"
-            " color: #89b4fa; background: transparent; border: none;"
-        )
-
-        layout.addWidget(self._name_label)
-        layout.addWidget(self._desc_label)
-        layout.addWidget(self._tech_label)
-        self._update_style()
-
-    def mousePressEvent(self, event):
-        if event.button() == Qt.LeftButton:
-            self.clicked.emit()
-        super().mousePressEvent(event)
-
-    def set_selected(self, selected: bool):
-        self._selected = selected
-        self._update_style()
-
-    def _update_style(self):
-        if self._selected:
-            self.setStyleSheet(
-                "#presetBtn { background-color: #1e1e2e; border: 2px solid #89b4fa;"
-                " border-radius: 10px; }"
-            )
-        else:
-            self.setStyleSheet(
-                "#presetBtn { background-color: #181825; border: 2px solid #45475a;"
-                " border-radius: 10px; }"
-            )
-
-
 class PresetPage(QWidget):
-    """Step 0: Select a project preset from card-style buttons."""
+    """Step 0: Select a project preset via checkboxes (single-select)."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -605,14 +508,40 @@ class PresetPage(QWidget):
         scroll_content = QWidget()
         scroll_layout = QVBoxLayout(scroll_content)
         scroll_layout.setContentsMargins(0, 0, 0, 0)
-        scroll_layout.setSpacing(10)
+        scroll_layout.setSpacing(6)
 
-        self.preset_buttons = {}
+        self.preset_checkboxes = {}
+        self._preset_keys = []
         for key, info in PRESET_DISPLAY.items():
-            card = _PresetCard(key, info)
-            card.clicked.connect(lambda k=key: self._select(k))
-            scroll_layout.addWidget(card)
-            self.preset_buttons[key] = card
+            self._preset_keys.append(key)
+            row = QWidget()
+            row.setStyleSheet("background-color: #181825; border-radius: 6px;")
+            row.setMinimumHeight(72)
+            rl = QHBoxLayout(row)
+            rl.setContentsMargins(16, 10, 16, 10)
+            rl.setSpacing(12)
+
+            cb = QCheckBox(info["name"])
+            cb.setChecked(False)
+            cb.clicked.connect(lambda checked=False, k=key: self._select(k))
+            rl.addWidget(cb)
+
+            text_col = QVBoxLayout()
+            text_col.setSpacing(2)
+            desc = QLabel(info.get("description", ""))
+            desc.setStyleSheet(
+                "font-size: 12px; color: #a6adc8; background: transparent; border: none;"
+            )
+            tech = QLabel(info.get("tech_stack", ""))
+            tech.setStyleSheet(
+                "font-size: 11px; color: #89b4fa; background: transparent; border: none;"
+            )
+            text_col.addWidget(desc)
+            text_col.addWidget(tech)
+            rl.addLayout(text_col, 1)
+
+            scroll_layout.addWidget(row)
+            self.preset_checkboxes[key] = cb
 
         scroll_layout.addStretch()
         scroll.setWidget(scroll_content)
@@ -629,8 +558,8 @@ class PresetPage(QWidget):
 
     def _select(self, key):
         self.selected = key
-        for k, card in self.preset_buttons.items():
-            card.set_selected(k == key)
+        for k, cb in self.preset_checkboxes.items():
+            cb.setChecked(k == key)
         self.next_btn.setEnabled(True)
 
 
@@ -1417,8 +1346,8 @@ class MainWindow(QMainWindow):
         self.state = self._default_state()
 
         self.preset_page.selected = None
-        for card in self.preset_page.preset_buttons.values():
-            card.set_selected(False)
+        for cb in self.preset_page.preset_checkboxes.values():
+            cb.setChecked(False)
         self.preset_page.next_btn.setEnabled(False)
 
         self.agents_page.reset()

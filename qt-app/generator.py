@@ -232,6 +232,20 @@ _TECH_STACK_MAP = {
         "package_manager": "npm",
         "dev_port": "3000",
     },
+    "node-express": {
+        "tech_stack": "Node.js, Express",
+        "project_structure": (
+            "server/\n├── src/\n│   ├── routes/\n│   ├── services/\n"
+            "│   ├── middleware/\n│   └── index.js"
+        ),
+        "build_command": "npm run build",
+        "test_command": "npm test",
+        "lint_command": "npm run lint",
+        "run_command": "npm start",
+        "node_version": ">=18",
+        "package_manager": "npm",
+        "dev_port": "3000",
+    },
     "python-fastapi": {
         "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy",
         "project_structure": "app/\n├── main.py\n├── api/\n├── models/\n├── services/",
@@ -285,19 +299,19 @@ _TECH_STACK_MAP = {
         "package_manager": "cargo",
         "dev_port": "8080",
     },
-    "flutter": {
-        "tech_stack": "Flutter 3.x, Dart, Firebase",
+    "react-native": {
+        "tech_stack": "React Native, Expo, TypeScript",
         "project_structure": (
-            "lib/\n├── main.dart\n├── screens/\n├── widgets/\n"
-            "├── services/\n├── models/"
+            "src/\n├── screens/\n├── components/\n├── navigation/\n"
+            "├── services/\n└── App.tsx"
         ),
-        "build_command": "flutter build",
-        "test_command": "flutter test",
-        "lint_command": "flutter analyze",
-        "run_command": "flutter run",
-        "node_version": "N/A",
-        "package_manager": "pub",
-        "dev_port": "8080",
+        "build_command": "expo build",
+        "test_command": "npm test",
+        "lint_command": "npm run lint",
+        "run_command": "expo start",
+        "node_version": ">=18",
+        "package_manager": "npm",
+        "dev_port": "8081",
     },
     "electron": {
         "tech_stack": "Electron, React 18+, TypeScript",
