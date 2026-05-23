@@ -124,6 +124,8 @@ export async function runInit(options) {
       qualityProfile: 'standard',
       includeIgnoreRules: true,
       includeGeneralPrompt: true,
+      includeTeamGuidelines: true,
+      includeRefactorWorkflow: preset === 'refactor',
     };
   } else {
     choices = await getInteractiveChoices(preset);
@@ -133,6 +135,8 @@ export async function runInit(options) {
     choices.includeProjectBoundaries = enhancementSet.has('projectBoundaries');
     choices.includeSafetyRules = enhancementSet.has('safetyRules');
     choices.includeGeneralPrompt = enhancementSet.has('generalPrompt');
+    choices.includeTeamGuidelines = enhancementSet.has('teamGuidelines');
+    choices.includeRefactorWorkflow = enhancementSet.has('refactorWorkflow');
 
     const { confirm } = await inquirer.prompt([
       { type: 'confirm', name: 'confirm', message: 'Generate configuration with these selections?', default: true },
@@ -154,6 +158,8 @@ export async function runInit(options) {
     qualityProfile: choices.qualityProfile || 'standard',
     includeIgnoreRules: choices.includeIgnoreRules !== false,
     includeGeneralPrompt: choices.includeGeneralPrompt !== false,
+    includeTeamGuidelines: choices.includeTeamGuidelines !== false,
+    includeRefactorWorkflow: choices.includeRefactorWorkflow === true,
   });
 
   if (dryRun) {

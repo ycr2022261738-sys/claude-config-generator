@@ -920,8 +920,96 @@ def build_general_prompt() -> str:
 """
 
 
+def build_team_guidelines() -> str:
+    return """# Agent Team 协作指南
+
+复杂任务可使用多 Agent 协作。
+
+## 默认角色
+
+- **architect** — 系统架构设计、组件结构、数据流
+- **debugger** — 系统化诊断和修复 bug
+- **tester** — 测试策略、回归验证、边界覆盖
+- **reviewer** — 代码质量审查与风险评估
+
+## Team 组建原则
+
+1. 优先复用 `.claude/agents/` 中已有 Agent。
+2. 不主动创建不存在的角色。
+3. Team 保持"最小但有效" — 避免职责重复。
+4. 简单任务优先单 Agent 模式。
+5. 缺失能力可提出建议，但不要虚构角色。
+
+## 推荐协作模式
+
+### 功能开发
+
+developer → reviewer → tester
+
+### Bug 修复
+
+debugger → developer → tester
+
+### 重构
+
+architect → developer → reviewer → tester
+
+### 复杂分析
+
+architect → debugger → reviewer
+
+具体组织方式应根据当前项目已有 Agent 动态决定，而不是固定团队结构。
+
+## 输出建议
+
+展示 Team 时提供：
+
+- Team 拓扑结构
+- Agent 职责分工
+- 协作工作流
+- 升级/交接路径
+- 建议补充的能力（如有）
+
+## 沟通协议
+
+- 团队负责人发起沟通并分配工作。
+- 成员通过 `SendMessage` 报告结果。
+- 使用共享任务列表（TodoWrite）防止重复工作。
+- 如被阻塞，立即通知团队负责人。
+"""
+
+
+def build_refactor_workflow() -> str:
+    return """# 重构工作流
+
+本项目为代码重构项目，请按以下流程进行。
+
+## 重构流程
+
+1. **代码分析** — 首先由 @architect 分析现有代码结构、识别可优化点
+2. **制定重构计划** — 明确重构范围、目标、风险点，输出重构方案
+3. **分步执行** — 由对应角色的代理逐步执行重构，每步需通过测试
+4. **代码审查** — @code-reviewer 审查所有重构变更，确保符合编码规范
+5. **测试验证** — @tester 运行全量测试，确保重构后功能不受影响
+6. **编写文档** — @documentation-writer 在重构完成后编写完整的重构文档，包括：
+   - 重构前后对比
+   - 架构变更说明
+   - 新增/修改的 API 文档
+   - 迁移指南（如有破坏性变更）
+   - 更新的使用说明
+
+## 重构原则
+
+- 保持对外接口不变（除非有充分理由）
+- 每次重构变更保持最小可测试粒度
+- 重构前后测试通过率必须一致或更高
+- 所有重构决策需记录在 commit message 中
+"""
+
+
 def build_claude_md(variables: dict) -> str:
     project_name = variables.get("projectName", "my-project")
+    project_description = variables.get("projectDescription", "")
     language = variables.get("language", "JavaScript")
     project_type = variables.get("projectType", "library")
     default_model = variables.get("defaultModel", "claude-sonnet-4-6")
@@ -942,256 +1030,119 @@ def build_claude_md(variables: dict) -> str:
     dev_port = tech["dev_port"]
 
     is_refactor = (preset == "refactor")
-    include_decision_log = variables.get("includeDecisionLog", True)
-    include_project_boundaries = variables.get("includeProjectBoundaries", True)
-    include_safety_rules = variables.get("includeSafetyRules", True)
-    include_quality_profile = variables.get("includeQualityProfile", True)
-    quality_profile = variables.get("qualityProfile", "standard")
-    include_ignore_rules = variables.get("includeIgnoreRules", True)
+    include_team_guidelines = variables.get("includeTeamGuidelines", True)
+    include_refactor_workflow = variables.get("includeRefactorWorkflow", False)
     include_general_prompt = variables.get("includeGeneralPrompt", True)
 
     lines = [
         f"# {project_name}",
         "",
-        f"{project_name} 项目" if not is_refactor else f"{project_name} — 代码重构项目",
+        project_description or f"{project_name} 项目",
         "",
         "> 以下项目规则由模板自动生成。",
-        "> 如不需要，请删除对应文件。",
+        "> 如不需要，请删除对应文件或修改配置。",
         "",
-        "## 项目增强文件",
+        "---",
         "",
+        "## Required Context",
+        "",
+        "在进行分析、修改或重构前，优先读取以下配置：",
+        "",
+        "- `.claude/decisions.md`",
+        "- `.claude/project-boundaries.yaml`",
+        "- `.claude/safety-rules.md`",
+        "- `.claude/quality-profile.yaml`",
     ]
 
-    if include_decision_log:
-        lines.append("- **`.claude/decisions.md`** — 架构决策记录。提出架构变更前请先阅读，尊重已接受的决策。")
-    if include_project_boundaries:
-        lines.append("- **`.claude/project-boundaries.yaml`** — 项目修改约束。优先最小化修改，保持向后兼容。")
-    if include_safety_rules:
-        lines.append("- **`.claude/safety-rules.md`** — 反幻觉规则。先读相关文件，不假设架构，不编造 API。")
-    if include_quality_profile:
-        lines.append(f"- **`.claude/quality-profile.yaml`** — 质量严格程度：{quality_profile}。")
-    if include_ignore_rules:
-        lines.append("- **`.claudeignore`** — 从上下文中排除的文件，减少噪声。")
-    if include_general_prompt:
-        lines.append("- **`.claude/通用prompt.md`** — Agent Team 创建提示模板。")
+    if include_team_guidelines:
+        lines.append("- `.claude/team-guidelines.md`")
+
+    lines.extend([
+        "- `.claude/commands/`",
+        "- `.claude/agents/`",
+    ])
+
+    if include_refactor_workflow:
+        lines.append("- `.claude/refactor-workflow.md`")
 
     lines.extend([
         "",
-        "## 技术栈",
+        "如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。",
+        "",
+        "---",
+        "",
+        "## Working Principles",
+        "",
+        "### 基本原则",
+        "",
+        "1. 优先理解现有代码，再进行修改。",
+        "2. 优先最小改动，而不是大范围重构。",
+        "3. 优先复用现有模式，而不是重新设计架构。",
+        "4. 不假设不存在的 API、模块或依赖。",
+        "5. 修改后优先验证测试与质量检查。",
+        "6. 保持修改聚焦，不扩大影响范围。",
+        "",
+        "### 修改要求",
+        "",
+        "- 保持代码风格一致",
+        "- 保持向后兼容（除非明确要求）",
+        "- 非显而易见的决策需说明原因",
+        "- Bug 修复优先补充回归测试",
+        "- 重构保持最小可验证粒度",
+    ])
+
+    if agents:
+        lines.extend([
+            "",
+            "## Agent Team",
+            "",
+            "复杂任务可采用多 Agent 协作。",
+            "",
+            "### Team 组建原则",
+            "",
+            "1. 优先复用 `.claude/agents/` 中已有 Agent。",
+            "2. 不主动创建不存在的角色。",
+            "3. Team 保持\"最小但有效\"。",
+            "4. 简单任务优先单 Agent。",
+            "5. 缺失能力可提出建议，但不要虚构角色。",
+        ])
+        if include_team_guidelines:
+            lines.extend([
+                "",
+                "详细协作规则参见 `.claude/team-guidelines.md`。",
+            ])
+
+    lines.extend([
+        "",
+        "---",
+        "",
+        "## Project Information",
+        "",
+        "### 技术栈",
         "",
         tech_stack,
         "",
-        "## 项目结构",
+        "### 项目结构",
         "",
         "```",
         project_structure,
         "```",
         "",
-        "## 编码规范",
+        "### 环境",
         "",
-        "- 使用 ES 模块",
-        "- 遵循现有代码风格",
-        "- 编写测试",
-        "- 保持函数短小",
-        "- 记录非显而易见的决策",
+        f"- Node 版本: {node_ver}",
+        f"- 包管理器: {pkg_mgr}",
+        f"- 端口: {dev_port}",
         "",
-        "## Git 提交规则",
+        "---",
         "",
-        "- 提交 git 时，commit message 中不要附加 `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` 或其他 Co-Authored-By 尾行。",
-        "- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。",
+        "## Development Commands",
         "",
-        "## 开发命令",
-        "",
-        f"- **构建**: `{build_cmd}`",
-        f"- **测试**: `{test_cmd}`",
-        f"- **检查**: `{lint_cmd}`",
-        f"- **运行**: `{run_cmd}`",
-        "",
-        "## 环境",
-        "",
-        f"- **Node 版本**: {node_ver}",
-        f"- **包管理器**: {pkg_mgr}",
-        f"- **端口**: {dev_port}",
+        f"- 构建: `{build_cmd}`",
+        f"- 测试: `{test_cmd}`",
+        f"- 检查: `{lint_cmd}`",
+        f"- 运行: `{run_cmd}`",
     ])
-
-
-    if agents:
-        lines.extend([
-            "",
-            "## Agent Teams 使用指南",
-            "",
-            "### 概述",
-            "",
-            "Agent Teams 允许你创建专门的 AI 子代理来协作完成复杂任务。每个团队成员都有明确的角色、工具和职责。适用于大型重构、多文件修改、调试会话，或任何需要多专业并行协作的任务。",
-            "",
-            "### 可用团队角色",
-            "",
-            "| 角色 | 职责 |",
-            "|------|------|",
-            "| **架构师 (Architect)** | 设计系统架构、组件结构和数据流 |",
-            "| **代码审查员 (Code Reviewer)** | 审查代码质量、错误和安全问题 |",
-            "| **调试员 (Debugger)** | 系统化诊断和修复 bug |",
-            "| **测试员 (Tester)** | 编写和运行测试，覆盖边界情况 |",
-            "",
-            "### 团队协作最佳实践",
-            "",
-            "1. **明确目标** — 在启动团队之前，写下清晰的目标。模糊的目标产生模糊的结果。",
-            "2. **使用共享任务列表** — 通过 TodoWrite 工具跟踪每个成员的工作。这可以防止重复工作，保持团队一致。",
-            "3. **按角色分配工作** — 将任务匹配到合适的角色。不要让代码审查员写测试，也不要让架构师调试。",
-            "4. **通过 SendMessage 沟通** — 使用 SendMessage 工具在团队成员之间传递信息。团队负责人协调所有沟通。",
-            "5. **保持成员专注** — 每个代理一次只处理一个任务效果最好。避免让一个成员承担多个不相关的任务。",
-            "6. **合并前审查** — 在合并到主分支之前，始终让代码审查员检查变更。",
-            "",
-            "### 如何创建团队成员",
-            "",
-            "使用 `Agent` 工具，将 `subagent_type` 参数设置为期望的角色。传递清晰的任务描述：",
-            "",
-            "```",
-            'Agent 工具:',
-            '  subagent_type: debugger',
-            '  prompt: "调查 src/auth/token.ts 中的 token 刷新 bug"',
-            "```",
-            "",
-            "可用的子代理类型: `Explore`、`Plan`、`AskQuestion`、`Debug`。",
-            "",
-            "对于自定义代理定义，在 `.claude/agents/` 中定义为带 YAML frontmatter 的 markdown 文件。",
-            "",
-            "### 共享任务列表",
-            "",
-            "在团队成员之间使用 TodoWrite 保持可见性：",
-            "",
-            "- 团队负责人创建主任务列表",
-            "- 每个成员在工作时更新分配的任务",
-            "- 任务状态: `pending` -> `in_progress` -> `completed`",
-            "- 在向成员询问状态之前，先检查任务列表",
-            "",
-            "### 团队配置示例",
-            "",
-            "```yaml",
-            "# .claude/agents/team-config.yml",
-            "team:",
-            "  - role: architect",
-            "    file: agents/architect.md",
-            "  - role: code-reviewer",
-            "    file: agents/code-reviewer.md",
-            "  - role: tester",
-            "    file: agents/tester.md",
-            "```",
-            "",
-            "### 沟通协议",
-            "",
-            "1. **团队负责人**发起所有沟通并分配工作。",
-            "2. 成员通过 `SendMessage` 将结果报告给团队负责人。",
-            "3. 使用 `SendMessage` 时，`to` 字段指定接收者名称。",
-            "4. 对于状态更新，成员更新共享任务列表。",
-            "5. 如果被阻塞，成员应立即通知团队负责人。",
-            "6. 工作完成后使用 `shutdown_request` 协议终止代理进程。",
-            "",
-            "### 何时使用 Agent Teams",
-            "",
-            "- **大型重构** — 拆分给架构师（设计）和多个实施者",
-            "- **Bug 调查** — 调试员调查，同时测试员编写回归测试",
-            "- **功能开发** — 架构师设计，实施者构建，代码审查员检查，测试员验证",
-            "- **代码审查会话** — 大型 PR 使用多个审查员",
-            "",
-            "### Agent Team 协作规则",
-            "",
-            "在需要进行开发、调试、测试、审查或复杂任务拆解时，应基于当前项目的 `.claude/` 配置自动组织 Agent Team，并优先复用已有能力。",
-            "",
-            "#### 配置读取要求",
-            "",
-            "在组建 Team 前，优先读取并理解以下配置：",
-            "",
-            "- `.claude/agents/`",
-            "- `.claude/commands/`",
-            "- `.claude/settings*`",
-            "- `CLAUDE.md`",
-            "- `.claude/decisions.md`",
-            "- `.claude/project-boundaries.yaml`",
-            "- `.claude/safety-rules.md`",
-            "- `.claude/quality-profile.yaml`",
-            "",
-            "如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。",
-            "",
-            "#### Team 组建原则",
-            "",
-            "1. 优先复用已存在的 Agent，不主动创建新的角色。",
-            "2. 不假设项目中不存在的能力或职责。",
-            "3. Team 保持\"最小但有效\"，避免职责重复或过度复杂。",
-            "4. 遵守项目边界、已有技术决策与安全规则。",
-            "5. 对于缺失能力，应提出新增建议，而不是直接虚构 Agent。",
-            "6. 根据任务复杂度动态组织协作，简单任务不强制使用多 Agent。",
-            "",
-            "#### Agent 定义要求",
-            "",
-            "对于参与协作的每个 Agent，应明确：",
-            "",
-            "- **角色（Role）**：负责的专业领域",
-            "- **职责（Responsibility）**：具体执行内容",
-            "- **触发条件（Trigger Conditions）**：何时参与",
-            "- **协作规则（Collaboration Rules）**：与其他 Agent 的配合方式",
-            "",
-            "#### Team 输出要求",
-            "",
-            "在需要展示 Team 时，应尽量提供：",
-            "",
-            "- Team 拓扑结构",
-            "- Agent 职责分工",
-            "- 协作工作流",
-            "- 升级/交接路径（Escalation Path）",
-            "- 当前项目建议补充的能力（如有）",
-            "",
-            "#### 协作模式建议",
-            "",
-            "默认遵循以下工作方式：",
-            "",
-            "1. **开发 Agent** 负责实现功能与修改代码。",
-            "2. **调试 Agent** 负责问题定位、异常分析与日志排查。",
-            "3. **测试 Agent** 负责测试策略、回归验证与边界检查。",
-            "4. **Review Agent** 负责最终质量审查与风险提示。",
-            "",
-            "具体组织方式应基于当前项目已有配置动态决定，而不是固定团队结构。",
-            "",
-            "#### 基本原则",
-            "",
-            "- 优先复用已有配置，而不是重新发明角色。",
-            "- 优先最小改动，而不是大范围重构。",
-            "- 优先遵守项目约束，而不是自行推翻已有决策。",
-            "- 优先协作补充能力，而不是单个 Agent 包办所有任务。",
-            "",
-            "#### 注意",
-            "",
-            "除非任务复杂度较高，否则优先以单 Agent 模式完成任务，仅在需要专业分工时启用多 Agent 协作。",
-        ])
-
-    if is_refactor:
-        lines.extend([
-            "",
-            "## 重构工作流",
-            "",
-            "本项目为代码重构项目，请按以下流程进行：",
-            "",
-            "### 重构流程",
-            "",
-            "1. **代码分析** — 首先由 @architect 分析现有代码结构、识别可优化点",
-            "2. **制定重构计划** — 明确重构范围、目标、风险点，输出重构方案",
-            "3. **分步执行** — 由对应角色的代理逐步执行重构，每步需通过测试",
-            "4. **代码审查** — @code-reviewer 审查所有重构变更，确保符合编码规范",
-            "5. **测试验证** — @tester 运行全量测试，确保重构后功能不受影响",
-            "6. **编写文档** — @documentation-writer 在重构完成后编写完整的重构文档，包括：",
-            "   - 重构前后对比",
-            "   - 架构变更说明",
-            "   - 新增/修改的 API 文档",
-            "   - 迁移指南（如有破坏性变更）",
-            "   - 更新的使用说明",
-            "",
-            "### 重构原则",
-            "",
-            "- 保持对外接口不变（除非有充分理由）",
-            "- 每次重构变更保持最小可测试粒度",
-            "- 重构前后测试通过率必须一致或更高",
-            "- 所有重构决策需记录在 commit message 中",
-        ])
 
     if commands:
         lines.extend([
@@ -1199,17 +1150,23 @@ def build_claude_md(variables: dict) -> str:
             "## Slash Commands",
         ])
         for c in commands:
-            lines.append(f"- `/{c}` — {c} 工作流")
+            lines.append(f"- `/{c}`")
 
     lines.extend([
         "",
-        "## 开发工作流",
-        "1. 了解现有代码后再进行修改",
-        "2. 运行测试以验证更改",
-        "3. 更改范围保持聚焦",
-        "4. 记录非显而易见的决策",
+        "---",
         "",
-        "*由 claude-config-generator 生成*",
+        "## Git Commit Rules",
+        "",
+        "提交时：",
+        "",
+        "- 不附加 AI Co-Author 信息",
+        "- commit message 需描述：修改内容、修改原因、影响范围",
+        "- 推荐 3–5 行说明",
+        "",
+        "---",
+        "",
+        "*Generated by claude-config-generator*",
     ])
 
     return "\n".join(lines) + "\n"
@@ -1307,6 +1264,8 @@ def generate_config(
     quality_profile: str = "standard",
     include_ignore_rules: bool = True,
     include_general_prompt: bool = True,
+    include_team_guidelines: bool = True,
+    include_refactor_workflow: bool = False,
 ) -> list[str]:
     agents = agents or []
     commands = commands or []
@@ -1345,6 +1304,8 @@ def generate_config(
         "qualityProfile": quality_profile,
         "includeIgnoreRules": include_ignore_rules,
         "includeGeneralPrompt": include_general_prompt,
+        "includeTeamGuidelines": include_team_guidelines,
+        "includeRefactorWorkflow": include_refactor_workflow,
     }
 
     claude_dir.mkdir(parents=True, exist_ok=True)
@@ -1402,5 +1363,13 @@ def generate_config(
     if include_general_prompt:
         (claude_dir / "通用prompt.md").write_text(build_general_prompt(), encoding="utf-8")
         created_files.append(".claude/通用prompt.md")
+
+    if include_team_guidelines:
+        (claude_dir / "team-guidelines.md").write_text(build_team_guidelines(), encoding="utf-8")
+        created_files.append(".claude/team-guidelines.md")
+
+    if include_refactor_workflow:
+        (claude_dir / "refactor-workflow.md").write_text(build_refactor_workflow(), encoding="utf-8")
+        created_files.append(".claude/refactor-workflow.md")
 
     return created_files

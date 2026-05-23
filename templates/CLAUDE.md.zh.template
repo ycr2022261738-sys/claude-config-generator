@@ -3,234 +3,115 @@
 {{PROJECT_DESCRIPTION}}
 
 > 以下项目规则由模板自动生成。
-> 如不需要，请删除对应文件。
+> 如不需要，请删除对应文件或修改配置。
 
-## 项目增强文件
+---
 
-{{#IF INCLUDE_DECISION_LOG}}
-- **`.claude/decisions.md`** — 架构决策记录。提出架构变更前请先阅读，尊重已接受的决策。
+## Required Context
+
+在进行分析、修改或重构前，优先读取以下配置：
+
+- `.claude/decisions.md`
+- `.claude/project-boundaries.yaml`
+- `.claude/safety-rules.md`
+- `.claude/quality-profile.yaml`
+{{#IF INCLUDE_TEAM_GUIDELINES}}
+- `.claude/team-guidelines.md`
 {{/IF}}
-{{#IF INCLUDE_PROJECT_BOUNDARIES}}
-- **`.claude/project-boundaries.yaml`** — 项目修改约束。优先最小化修改，保持向后兼容。
-{{/IF}}
-{{#IF INCLUDE_SAFETY_RULES}}
-- **`.claude/safety-rules.md`** — 反幻觉规则。先读相关文件，不假设架构，不编造 API。
-{{/IF}}
-{{#IF INCLUDE_QUALITY_PROFILE}}
-- **`.claude/quality-profile.yaml`** — 质量严格程度：{{QUALITY_PROFILE}}。
-{{/IF}}
-{{#IF INCLUDE_IGNORE_RULES}}
-- **`.claudeignore`** — 从上下文中排除的文件，减少噪声。
-{{/IF}}
-{{#IF INCLUDE_GENERAL_PROMPT}}
-- **`.claude/通用prompt.md`** — Agent Team 创建提示模板。
+- `.claude/commands/`
+- `.claude/agents/`
+{{#IF INCLUDE_REFACTOR_WORKFLOW}}
+- `.claude/refactor-workflow.md`
 {{/IF}}
 
-## 技术栈
+如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
+
+---
+
+## Working Principles
+
+### 基本原则
+
+1. 优先理解现有代码，再进行修改。
+2. 优先最小改动，而不是大范围重构。
+3. 优先复用现有模式，而不是重新设计架构。
+4. 不假设不存在的 API、模块或依赖。
+5. 修改后优先验证测试与质量检查。
+6. 保持修改聚焦，不扩大影响范围。
+
+### 修改要求
+
+- 保持代码风格一致
+- 保持向后兼容（除非明确要求）
+- 非显而易见的决策需说明原因
+- Bug 修复优先补充回归测试
+- 重构保持最小可验证粒度
+
+---
+
+## Agent Team
+
+复杂任务可采用多 Agent 协作。
+
+### Team 组建原则
+
+1. 优先复用 `.claude/agents/` 中已有 Agent。
+2. 不主动创建不存在的角色。
+3. Team 保持"最小但有效"。
+4. 简单任务优先单 Agent。
+5. 缺失能力可提出建议，但不要虚构角色。
+
+{{#IF INCLUDE_TEAM_GUIDELINES}}
+详细协作规则参见 `.claude/team-guidelines.md`。
+{{/IF}}
+
+---
+
+## Project Information
+
+### 技术栈
 
 {{TECH_STACK}}
 
-## 项目结构
+### 项目结构
 
 ```
 {{PROJECT_STRUCTURE}}
 ```
 
-## 编码规范
+### 环境
 
-- {{CONVENTION_1}}
-- {{CONVENTION_2}}
-- {{CONVENTION_3}}
-- {{CONVENTION_4}}
-- {{CONVENTION_5}}
+- Node 版本: {{NODE_VERSION}}
+- 包管理器: {{PACKAGE_MANAGER}}
+- 端口: {{DEV_PORT}}
 
-## Git 提交规则
+---
 
-- 提交 git 时，commit message 中不要附加 `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` 或其他 Co-Authored-By 尾行。
-- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。
+## Development Commands
 
-## 开发命令
+- 构建: `{{BUILD_COMMAND}}`
+- 测试: `{{TEST_COMMAND}}`
+- 检查: `{{LINT_COMMAND}}`
+- 运行: `{{RUN_COMMAND}}`
 
-- **构建**: `{{BUILD_COMMAND}}`
-- **测试**: `{{TEST_COMMAND}}`
-- **检查**: `{{LINT_COMMAND}}`
-- **运行**: `{{RUN_COMMAND}}`
+---
 
-## 环境
+## Git Commit Rules
 
-- **Node 版本**: {{NODE_VERSION}}
-- **包管理器**: {{PACKAGE_MANAGER}}
-- **端口**: {{DEV_PORT}}
+提交时：
 
-## Agent Teams 使用指南
+- 不附加 AI Co-Author 信息
+- commit message 需描述：修改内容、修改原因、影响范围
+- 推荐 3–5 行说明
 
-### 概述
+---
 
-Agent Teams 允许你创建专门的 AI 子代理来协作完成复杂任务。每个团队成员都有明确的角色、工具和职责。适用于大型重构、多文件修改、调试会话，或任何需要多专业并行协作的任务。
+## Slash Commands
 
-### 可用团队角色
+{{#EACH commands}}
+- `/{{.}}`
+{{/EACH}}
 
-| 角色 | 职责 |
-|------|------|
-| **架构师 (Architect)** | 设计系统架构、组件结构和数据流 |
-| **代码审查员 (Code Reviewer)** | 审查代码质量、错误和安全问题 |
-| **调试员 (Debugger)** | 系统化诊断和修复 bug |
-| **测试员 (Tester)** | 编写和运行测试，覆盖边界情况 |
+---
 
-### 团队协作最佳实践
-
-1. **明确目标** — 在启动团队之前，写下清晰的目标。模糊的目标产生模糊的结果。
-2. **使用共享任务列表** — 通过 TodoWrite 工具跟踪每个成员的工作。这可以防止重复工作，保持团队一致。
-3. **按角色分配工作** — 将任务匹配到合适的角色。不要让代码审查员写测试，也不要让架构师调试。
-4. **通过 SendMessage 沟通** — 使用 SendMessage 工具在团队成员之间传递信息。团队负责人协调所有沟通。
-5. **保持成员专注** — 每个代理一次只处理一个任务效果最好。避免让一个成员承担多个不相关的任务。
-6. **合并前审查** — 在合并到主分支之前，始终让代码审查员检查变更。
-
-### 如何创建团队成员
-
-使用 `Agent` 工具，将 `subagent_type` 参数设置为期望的角色。传递清晰的任务描述：
-
-```
-Agent 工具:
-  subagent_type: debugger
-  prompt: "调查 src/auth/token.ts 中的 token 刷新 bug"
-```
-
-可用的内置子代理类型（直接传入 `subagent_type` 参数）: `Explore`、`Plan`、`AskQuestion`、`Debug`。
-
-对于自定义代理定义（如 {{AGENT_LIST}}），在 `.claude/agents/` 中定义为带 YAML frontmatter 的 markdown 文件。
-
-### 共享任务列表
-
-在团队成员之间使用 TodoWrite 保持可见性：
-
-- 团队负责人创建主任务列表
-- 每个成员在工作时更新分配的任务
-- 任务状态: `pending` -> `in_progress` -> `completed`
-- 在向成员询问状态之前，先检查任务列表
-
-### 团队配置示例
-
-```yaml
-# .claude/agents/team-config.yml
-team:
-  - role: architect
-    file: agents/architect.md
-  - role: code-reviewer
-    file: agents/code-reviewer.md
-  - role: tester
-    file: agents/tester.md
-```
-
-### 沟通协议
-
-1. **团队负责人**发起所有沟通并分配工作。
-2. 成员通过 `SendMessage` 将结果报告给团队负责人。
-3. 使用 `SendMessage` 时，`to` 字段指定接收者名称。
-4. 对于状态更新，成员更新共享任务列表。
-5. 如果被阻塞，成员应立即通知团队负责人。
-6. 工作完成后使用 `shutdown_request` 协议终止代理进程。
-
-### 何时使用 Agent Teams
-
-- **大型重构** — 拆分给架构师（设计）和多个实施者
-- **Bug 调查** — 调试员调查，同时测试员编写回归测试
-- **功能开发** — 架构师设计，实施者构建，代码审查员检查，测试员验证
-- **代码审查会话** — 大型 PR 使用多个审查员
-
-### Agent Team 协作规则
-
-在需要进行开发、调试、测试、审查或复杂任务拆解时，应基于当前项目的 `.claude/` 配置自动组织 Agent Team，并优先复用已有能力。
-
-#### 配置读取要求
-
-在组建 Team 前，优先读取并理解以下配置：
-
-- `.claude/agents/`
-- `.claude/commands/`
-- `.claude/settings*`
-- `CLAUDE.md`
-- `.claude/decisions.md`
-- `.claude/project-boundaries.yaml`
-- `.claude/safety-rules.md`
-- `.claude/quality-profile.yaml`
-
-如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
-
-#### Team 组建原则
-
-1. 优先复用已存在的 Agent，不主动创建新的角色。
-2. 不假设项目中不存在的能力或职责。
-3. Team 保持"最小但有效"，避免职责重复或过度复杂。
-4. 遵守项目边界、已有技术决策与安全规则。
-5. 对于缺失能力，应提出新增建议，而不是直接虚构 Agent。
-6. 根据任务复杂度动态组织协作，简单任务不强制使用多 Agent。
-
-#### Agent 定义要求
-
-对于参与协作的每个 Agent，应明确：
-
-- **角色（Role）**：负责的专业领域
-- **职责（Responsibility）**：具体执行内容
-- **触发条件（Trigger Conditions）**：何时参与
-- **协作规则（Collaboration Rules）**：与其他 Agent 的配合方式
-
-#### Team 输出要求
-
-在需要展示 Team 时，应尽量提供：
-
-- Team 拓扑结构
-- Agent 职责分工
-- 协作工作流
-- 升级/交接路径（Escalation Path）
-- 当前项目建议补充的能力（如有）
-
-#### 协作模式建议
-
-默认遵循以下工作方式：
-
-1. **开发 Agent** 负责实现功能与修改代码。
-2. **调试 Agent** 负责问题定位、异常分析与日志排查。
-3. **测试 Agent** 负责测试策略、回归验证与边界检查。
-4. **Review Agent** 负责最终质量审查与风险提示。
-
-具体组织方式应基于当前项目已有配置动态决定，而不是固定团队结构。
-
-#### 基本原则
-
-- 优先复用已有配置，而不是重新发明角色。
-- 优先最小改动，而不是大范围重构。
-- 优先遵守项目约束，而不是自行推翻已有决策。
-- 优先协作补充能力，而不是单个 Agent 包办所有任务。
-
-#### 注意
-
-除非任务复杂度较高，否则优先以单 Agent 模式完成任务，仅在需要专业分工时启用多 Agent 协作。
-
-{{#IF IS_REFACTOR}}
-## 重构工作流
-
-本项目为代码重构项目，请按以下流程进行：
-
-### 重构流程
-
-1. **代码分析** — 首先由 @architect 分析现有代码结构、识别可优化点
-2. **制定重构计划** — 明确重构范围、目标、风险点，输出重构方案
-3. **分步执行** — 由对应角色的代理逐步执行重构，每步需通过测试
-4. **代码审查** — @code-reviewer 审查所有重构变更，确保符合编码规范
-5. **测试验证** — @tester 运行全量测试，确保重构后功能不受影响
-6. **编写文档** — @documentation-writer 在重构完成后编写完整的重构文档，包括：
-   - 重构前后对比
-   - 架构变更说明
-   - 新增/修改的 API 文档
-   - 迁移指南（如有破坏性变更）
-   - 更新的使用说明
-
-### 重构原则
-
-- 保持对外接口不变（除非有充分理由）
-- 每次重构变更保持最小可测试粒度
-- 重构前后测试通过率必须一致或更高
-- 所有重构决策需记录在 commit message 中
-
-{{/IF}}
+*Generated by claude-config-generator*

@@ -687,246 +687,232 @@ function buildClaudeMd(variables, lang = 'en') {
   const template = loadTemplate('CLAUDE.md.template', lang);
   if (template) return renderTemplate(template, variables);
 
-  const { projectName = 'my-project', language = 'JavaScript', projectType = 'library', defaultModel = 'claude-sonnet-4-6', agents = [], commands = [] } = variables;
+  const { projectName = 'my-project', projectDescription = '', language = 'JavaScript', projectType = 'library', defaultModel = 'claude-sonnet-4-6', agents = [], commands = [], BUILD_COMMAND = 'npm run build', TEST_COMMAND = 'npm test', LINT_COMMAND = 'npm run lint', RUN_COMMAND = 'npm start', TECH_STACK = 'JavaScript, Node.js', PROJECT_STRUCTURE = 'src/', NODE_VERSION = '>=18', PACKAGE_MANAGER = 'npm', DEV_PORT = '3000', INCLUDE_TEAM_GUIDELINES = true, INCLUDE_REFACTOR_WORKFLOW = false } = variables;
   const zh = lang === 'zh';
+
+  const cmdList = commands.length ? commands.map(c => `- \`/${c}\``).join('\n') : '';
+  const teamGuidelinesRef = INCLUDE_TEAM_GUIDELINES ? (zh
+    ? '\n详细协作规则参见 `.claude/team-guidelines.md`。\n'
+    : '\nSee `.claude/team-guidelines.md` for detailed collaboration rules.\n') : '';
+  const refactorWorkflowRef = INCLUDE_REFACTOR_WORKFLOW ? (zh
+    ? '- `.claude/refactor-workflow.md`\n'
+    : '- `.claude/refactor-workflow.md`\n') : '';
+  const teamGuidelinesContextRef = INCLUDE_TEAM_GUIDELINES ? (zh
+    ? '- `.claude/team-guidelines.md`\n'
+    : '- `.claude/team-guidelines.md`\n') : '';
 
   if (zh) {
     const agentSectionZh = agents.length ? `
-## Agent Teams 使用指南
+## Agent Team
 
-本项目使用 Claude Code Agent Teams。可用的子代理：
+复杂任务可采用多 Agent 协作。
 
-${agents.map(a => `- **@${a}** — .claude/agents/${a}.md`).join('\n')}
+### Team 组建原则
 
-### 使用 Agent Teams
-- 在聊天中输入 \`@agent-name\` 委派给专门的代理
-- 代理在隔离的上下文中运行，拥有特定领域的指令
-- 链式调用代理: \`@code-reviewer 审查，然后 @debugger 修复问题\`
-- 在 \`.claude/agents/\` 目录中创建新代理
+1. 优先复用 \`.claude/agents/\` 中已有 Agent。
+2. 不主动创建不存在的角色。
+3. Team 保持"最小但有效"。
+4. 简单任务优先单 Agent。
+5. 缺失能力可提出建议，但不要虚构角色。
+${teamGuidelinesRef}` : '';
 
-### 最佳实践
-- 每次调用只分配一个任务
-- 合并前审查代理输出
-- 保持代理定义聚焦和最新
-
-### Agent Team 协作规则
-
-在需要进行开发、调试、测试、审查或复杂任务拆解时，应基于当前项目的 \`.claude/\` 配置自动组织 Agent Team，并优先复用已有能力。
-
-#### 配置读取要求
-
-在组建 Team 前，优先读取并理解以下配置：
-
-- \`.claude/agents/\`
-- \`.claude/commands/\`
-- \`.claude/settings*\`
-- \`CLAUDE.md\`
-- \`.claude/decisions.md\`
-- \`.claude/project-boundaries.yaml\`
-- \`.claude/safety-rules.md\`
-- \`.claude/quality-profile.yaml\`
-
-如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
-
-#### Team 组建原则
-
-1. 优先复用已存在的 Agent，不主动创建新的角色。
-2. 不假设项目中不存在的能力或职责。
-3. Team 保持"最小但有效"，避免职责重复或过度复杂。
-4. 遵守项目边界、已有技术决策与安全规则。
-5. 对于缺失能力，应提出新增建议，而不是直接虚构 Agent。
-6. 根据任务复杂度动态组织协作，简单任务不强制使用多 Agent。
-
-#### Agent 定义要求
-
-对于参与协作的每个 Agent，应明确：
-
-- **角色（Role）**：负责的专业领域
-- **职责（Responsibility）**：具体执行内容
-- **触发条件（Trigger Conditions）**：何时参与
-- **协作规则（Collaboration Rules）**：与其他 Agent 的配合方式
-
-#### Team 输出要求
-
-在需要展示 Team 时，应尽量提供：
-
-- Team 拓扑结构
-- Agent 职责分工
-- 协作工作流
-- 升级/交接路径（Escalation Path）
-- 当前项目建议补充的能力（如有）
-
-#### 协作模式建议
-
-默认遵循以下工作方式：
-
-1. **开发 Agent** 负责实现功能与修改代码。
-2. **调试 Agent** 负责问题定位、异常分析与日志排查。
-3. **测试 Agent** 负责测试策略、回归验证与边界检查。
-4. **Review Agent** 负责最终质量审查与风险提示。
-
-具体组织方式应基于当前项目已有配置动态决定，而不是固定团队结构。
-
-#### 基本原则
-
-- 优先复用已有配置，而不是重新发明角色。
-- 优先最小改动，而不是大范围重构。
-- 优先遵守项目约束，而不是自行推翻已有决策。
-- 优先协作补充能力，而不是单个 Agent 包办所有任务。
-
-#### 注意
-
-除非任务复杂度较高，否则优先以单 Agent 模式完成任务，仅在需要专业分工时启用多 Agent 协作。
-` : '';
-
-    const cmdSectionZh = commands.length ? `
+    const cmdSectionZh = cmdList ? `
 ## Slash Commands
-${commands.map(c => `- \`/${c}\` — ${c} 工作流`).join('\n')}
+
+${cmdList}
 ` : '';
 
     return `# ${projectName}
 
-## 概览
-- **语言**: ${language}
-- **类型**: ${projectType}
-- **默认模型**: ${defaultModel}
+${projectDescription || projectName + ' 项目'}
 
-## 编码规范
-- 遵循现有代码风格
-- 编写测试
-- 保持函数短小
-- 记录非显而易见的决策
+> 以下项目规则由模板自动生成。
+> 如不需要，请删除对应文件或修改配置。
 
-## Git 提交规则
-- 提交 git 时，commit message 中不要附加 \`Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>\` 或其他 Co-Authored-By 尾行。
-- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。
-${agentSectionZh}
-${cmdSectionZh}
-## 开发工作流
-1. 了解现有代码后再进行修改
-2. 运行测试以验证更改
-3. 更改范围保持聚焦
-4. 记录非显而易见的决策
+---
 
-*由 claude-config-generator 生成*
-`;
-  }
+## Required Context
 
-  const agentSection = agents.length ? `
-## Agent Teams Usage Guide
+在进行分析、修改或重构前，优先读取以下配置：
 
-This project uses Claude Code Agent Teams. Available sub-agents:
-
-${agents.map(a => `- **@${a}** — .claude/agents/${a}.md`).join('\n')}
-
-### Using Agent Teams
-- Type \`@agent-name\` in chat to delegate to a specialized agent
-- Agents run in isolated context with domain-specific instructions
-- Chain agents: \`@code-reviewer review, then @debugger fix issues\`
-- Create new agents in \`.claude/agents/\` directory
-
-### Best Practices
-- Assign one task per agent invocation
-- Review agent output before merging
-- Keep agent definitions focused and up-to-date
-
-### Agent Team Collaboration Rules
-
-When development, debugging, testing, review, or complex task decomposition is needed, Agent Teams should be organized automatically based on the current project's \`.claude/\` configuration, prioritizing reuse of existing capabilities.
-
-#### Configuration Reading Requirements
-
-Before forming a Team, read and understand the following configurations first:
-
-- \`.claude/agents/\`
-- \`.claude/commands/\`
-- \`.claude/settings*\`
-- \`CLAUDE.md\`
 - \`.claude/decisions.md\`
 - \`.claude/project-boundaries.yaml\`
 - \`.claude/safety-rules.md\`
 - \`.claude/quality-profile.yaml\`
+${teamGuidelinesContextRef}- \`.claude/commands/\`
+- \`.claude/agents/\`
+${refactorWorkflowRef}
+如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
 
-If some files do not exist, ignore them — do not report errors or block the process.
+---
 
-#### Team Formation Principles
+## Working Principles
 
-1. Prioritize reusing existing Agents; do not proactively create new roles.
-2. Do not assume capabilities or responsibilities that don't exist in the project.
-3. Keep the Team "minimal but effective" — avoid role duplication or excessive complexity.
-4. Respect project boundaries, existing technical decisions, and safety rules.
-5. For missing capabilities, propose additions rather than fabricating Agents.
-6. Organize collaboration dynamically based on task complexity; don't force multi-Agent for simple tasks.
+### 基本原则
 
-#### Agent Definition Requirements
+1. 优先理解现有代码，再进行修改。
+2. 优先最小改动，而不是大范围重构。
+3. 优先复用现有模式，而不是重新设计架构。
+4. 不假设不存在的 API、模块或依赖。
+5. 修改后优先验证测试与质量检查。
+6. 保持修改聚焦，不扩大影响范围。
 
-For each Agent participating in collaboration, specify:
+### 修改要求
 
-- **Role**: The specialized domain
-- **Responsibility**: Specific tasks to execute
-- **Trigger Conditions**: When to participate
-- **Collaboration Rules**: How to coordinate with other Agents
+- 保持代码风格一致
+- 保持向后兼容（除非明确要求）
+- 非显而易见的决策需说明原因
+- Bug 修复优先补充回归测试
+- 重构保持最小可验证粒度
+${agentSectionZh}
+---
 
-#### Team Output Requirements
+## Project Information
 
-When presenting a Team, provide:
+### 技术栈
 
-- Team topology
-- Agent responsibilities and division of work
-- Collaboration workflow
-- Escalation path
-- Suggested additional capabilities for the current project (if any)
+${TECH_STACK}
 
-#### Collaboration Mode Suggestions
+### 项目结构
 
-Default working approach:
+\`\`\`
+${PROJECT_STRUCTURE}
+\`\`\`
 
-1. **Developer Agent** — Implements features and modifies code.
-2. **Debugger Agent** — Locates issues, analyzes anomalies, and investigates logs.
-3. **Tester Agent** — Handles testing strategy, regression verification, and boundary checks.
-4. **Reviewer Agent** — Performs final quality review and risk assessment.
+### 环境
 
-The specific organization should be dynamically determined by the project's existing configuration, not a fixed team structure.
+- Node 版本: ${NODE_VERSION}
+- 包管理器: ${PACKAGE_MANAGER}
+- 端口: ${DEV_PORT}
 
-#### Basic Principles
+---
 
-- Prioritize reusing existing configuration rather than reinventing roles.
-- Prioritize minimal changes rather than large-scale refactoring.
-- Prioritize respecting project constraints rather than unilaterally overturning existing decisions.
-- Prioritize collaborative complementary capabilities rather than a single Agent handling all tasks.
+## Development Commands
 
-#### Note
+- 构建: \`${BUILD_COMMAND}\`
+- 测试: \`${TEST_COMMAND}\`
+- 检查: \`${LINT_COMMAND}\`
+- 运行: \`${RUN_COMMAND}\`
+${cmdSectionZh}
+---
 
-Unless task complexity is high, prefer single-Agent mode. Enable multi-Agent collaboration only when specialized division of work is needed.
-` : '';
+## Git Commit Rules
 
-  const cmdSection = commands.length ? `
+提交时：
+
+- 不附加 AI Co-Author 信息
+- commit message 需描述：修改内容、修改原因、影响范围
+- 推荐 3–5 行说明
+
+---
+
+*Generated by claude-config-generator*
+`;
+  }
+
+  const agentSection = agents.length ? `
+## Agent Team
+
+Complex tasks may use multi-Agent collaboration.
+
+### Team Formation Principles
+
+1. Prioritize reusing existing Agents from \`.claude/agents/\`.
+2. Do not proactively create roles that don't exist.
+3. Keep the Team "minimal but effective".
+4. Prefer single-Agent mode for simple tasks.
+5. For missing capabilities, propose suggestions rather than fabricating roles.
+${teamGuidelinesRef}` : '';
+
+  const cmdSection = cmdList ? `
 ## Slash Commands
-${commands.map(c => `- \`/${c}\` — ${c} workflow`).join('\n')}
+
+${cmdList}
 ` : '';
 
   return `# ${projectName}
 
-## Overview
-- **Language**: ${language}
-- **Type**: ${projectType}
-- **Default Model**: ${defaultModel}
+${projectDescription || projectName + ' project'}
 
-## Conventions
-- Follow existing code style
-- Write tests alongside implementation
-- Keep functions small and focused
+> The following project rules are automatically generated by the template.
+> If unnecessary, remove the corresponding files or modify the configuration.
+
+---
+
+## Required Context
+
+Before analyzing, modifying, or refactoring, read the following configurations first:
+
+- \`.claude/decisions.md\`
+- \`.claude/project-boundaries.yaml\`
+- \`.claude/safety-rules.md\`
+- \`.claude/quality-profile.yaml\`
+${teamGuidelinesContextRef}- \`.claude/commands/\`
+- \`.claude/agents/\`
+${refactorWorkflowRef}
+If some files do not exist, ignore them — do not report errors or block the process.
+
+---
+
+## Working Principles
+
+### Basic Principles
+
+1. Understand existing code before making changes.
+2. Prefer minimal changes over large-scale refactoring.
+3. Prefer reusing existing patterns over redesigning architecture.
+4. Do not assume APIs, modules, or dependencies that don't exist.
+5. Verify tests and quality checks after modifications.
+6. Keep changes focused — do not expand scope.
+
+### Modification Requirements
+
+- Keep code style consistent
+- Maintain backward compatibility (unless explicitly requested)
+- Document the reasoning behind non-obvious decisions
+- Bug fixes should include regression tests
+- Refactoring should maintain minimal verifiable granularity
+${agentSection}
+---
+
+## Project Information
+
+### Tech Stack
+
+${TECH_STACK}
+
+### Project Structure
+
+\`\`\`
+${PROJECT_STRUCTURE}
+\`\`\`
+
+### Environment
+
+- Node version: ${NODE_VERSION}
+- Package manager: ${PACKAGE_MANAGER}
+- Port: ${DEV_PORT}
+
+---
+
+## Development Commands
+
+- Build: \`${BUILD_COMMAND}\`
+- Test: \`${TEST_COMMAND}\`
+- Lint: \`${LINT_COMMAND}\`
+- Run: \`${RUN_COMMAND}\`
+${cmdSection}
+---
 
 ## Git Commit Rules
-- When committing, do not append \`Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>\` or any other Co-Authored-By trailer to commit messages.
-- Commit messages should describe the changes in detail, covering what was changed, why, and the scope of impact. Aim for 3-5 lines including: change overview, specific modifications, and affected areas.
-${agentSection}
-${cmdSection}
-## Development Workflow
-1. Understand existing code before changes
-2. Run tests to verify
-3. Keep changes scoped
-4. Document non-obvious decisions
+
+When committing:
+
+- Do not append AI Co-Author information
+- Commit messages should describe: what changed, why, and impact scope
+- Aim for 3–5 lines
+
+---
 
 *Generated by claude-config-generator*
 `;
@@ -1233,7 +1219,181 @@ function getBuiltinGeneralPrompt() {
 `;
 }
 
-export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeGeneralPrompt = true }) {
+function getBuiltinTeamGuidelines(lang = 'en') {
+  const zh = lang === 'zh';
+  if (zh) {
+    return `# Agent Team 协作指南
+
+复杂任务可使用多 Agent 协作。
+
+## 默认角色
+
+- **architect** — 系统架构设计、组件结构、数据流
+- **debugger** — 系统化诊断和修复 bug
+- **tester** — 测试策略、回归验证、边界覆盖
+- **reviewer** — 代码质量审查与风险评估
+
+## Team 组建原则
+
+1. 优先复用 \`.claude/agents/\` 中已有 Agent。
+2. 不主动创建不存在的角色。
+3. Team 保持"最小但有效" — 避免职责重复。
+4. 简单任务优先单 Agent 模式。
+5. 缺失能力可提出建议，但不要虚构角色。
+
+## 推荐协作模式
+
+### 功能开发
+
+developer → reviewer → tester
+
+### Bug 修复
+
+debugger → developer → tester
+
+### 重构
+
+architect → developer → reviewer → tester
+
+### 复杂分析
+
+architect → debugger → reviewer
+
+具体组织方式应根据当前项目已有 Agent 动态决定，而不是固定团队结构。
+
+## 输出建议
+
+展示 Team 时提供：
+
+- Team 拓扑结构
+- Agent 职责分工
+- 协作工作流
+- 升级/交接路径
+- 建议补充的能力（如有）
+
+## 沟通协议
+
+- 团队负责人发起沟通并分配工作。
+- 成员通过 \`SendMessage\` 报告结果。
+- 使用共享任务列表（TodoWrite）防止重复工作。
+- 如被阻塞，立即通知团队负责人。
+`;
+  }
+  return `# Agent Team Guidelines
+
+Complex tasks may use multi-Agent collaboration.
+
+## Default Roles
+
+- **architect** — System architecture design, component structure, data flow
+- **debugger** — Systematic diagnosis and bug fixing
+- **tester** — Test strategy, regression verification, edge case coverage
+- **reviewer** — Code quality review and risk assessment
+
+## Team Formation Principles
+
+1. Prioritize reusing existing Agents from \`.claude/agents/\`.
+2. Do not proactively create roles that don't exist.
+3. Keep the Team "minimal but effective" — avoid role duplication.
+4. Prefer single-Agent mode for simple tasks.
+5. For missing capabilities, propose suggestions rather than fabricating roles.
+
+## Recommended Collaboration Modes
+
+### Feature Development
+
+developer → reviewer → tester
+
+### Bug Fixing
+
+debugger → developer → tester
+
+### Refactoring
+
+architect → developer → reviewer → tester
+
+### Complex Analysis
+
+architect → debugger → reviewer
+
+Specific organization should be dynamically determined by the project's existing Agents, not a fixed team structure.
+
+## Output Recommendations
+
+When presenting a Team, provide:
+
+- Team topology
+- Agent responsibilities and division of work
+- Collaboration workflow
+- Escalation path
+- Suggested missing capabilities (if any)
+
+## Communication
+
+- Team lead initiates communication and delegates work.
+- Teammates report results back via \`SendMessage\`.
+- Use shared task lists (TodoWrite) to prevent duplicate work.
+- If blocked, notify the team lead immediately.
+`;
+}
+
+function getBuiltinRefactorWorkflow(lang = 'en') {
+  const zh = lang === 'zh';
+  if (zh) {
+    return `# 重构工作流
+
+本项目为代码重构项目，请按以下流程进行。
+
+## 重构流程
+
+1. **代码分析** — 首先由 @architect 分析现有代码结构、识别可优化点
+2. **制定重构计划** — 明确重构范围、目标、风险点，输出重构方案
+3. **分步执行** — 由对应角色的代理逐步执行重构，每步需通过测试
+4. **代码审查** — @code-reviewer 审查所有重构变更，确保符合编码规范
+5. **测试验证** — @tester 运行全量测试，确保重构后功能不受影响
+6. **编写文档** — @documentation-writer 在重构完成后编写完整的重构文档，包括：
+   - 重构前后对比
+   - 架构变更说明
+   - 新增/修改的 API 文档
+   - 迁移指南（如有破坏性变更）
+   - 更新的使用说明
+
+## 重构原则
+
+- 保持对外接口不变（除非有充分理由）
+- 每次重构变更保持最小可测试粒度
+- 重构前后测试通过率必须一致或更高
+- 所有重构决策需记录在 commit message 中
+`;
+  }
+  return `# Refactor Workflow
+
+This project is a code refactoring project. Follow the workflow below.
+
+## Process
+
+1. **Code Analysis** — @architect analyzes the existing code structure and identifies optimization opportunities
+2. **Refactoring Plan** — Define scope, goals, and risks; produce a refactoring proposal
+3. **Incremental Execution** — Agents execute refactoring step by step, ensuring tests pass at each step
+4. **Code Review** — @code-reviewer reviews all refactoring changes for correctness and standards compliance
+5. **Test Verification** — @tester runs the full test suite to ensure no functional regressions
+6. **Documentation** — @documentation-writer produces comprehensive documentation after refactoring, including:
+   - Before/after comparison
+   - Architecture change notes
+   - New/modified API documentation
+   - Migration guide (if breaking changes exist)
+   - Updated usage instructions
+
+## Principles
+
+- Keep external interfaces unchanged (unless there is a compelling reason)
+- Each refactoring change should be minimal and testable
+- Test pass rate must be equal or higher after refactoring
+- All refactoring decisions must be documented in commit messages
+`;
+}
+
+export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeGeneralPrompt = true, includeTeamGuidelines = true, includeRefactorWorkflow = false }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
     PROJECT_DESCRIPTION: `${preset} project`,
@@ -1279,6 +1439,8 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     QUALITY_PROFILE: qualityProfile,
     INCLUDE_IGNORE_RULES: includeIgnoreRules,
     INCLUDE_GENERAL_PROMPT: includeGeneralPrompt,
+    INCLUDE_TEAM_GUIDELINES: includeTeamGuidelines,
+    INCLUDE_REFACTOR_WORKFLOW: includeRefactorWorkflow,
   };
 
   const files = [];
@@ -1294,6 +1456,8 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     if (includeQualityProfile) files.push('.claude/quality-profile.yaml');
     if (includeIgnoreRules) files.push('.claudeignore');
     if (includeGeneralPrompt) files.push('.claude/通用prompt.md');
+    if (includeTeamGuidelines) files.push('.claude/team-guidelines.md');
+    if (includeRefactorWorkflow) files.push('.claude/refactor-workflow.md');
     return files;
   }
 
@@ -1370,6 +1534,20 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     const content = tpl ? renderTemplate(tpl, variables) : getBuiltinGeneralPrompt();
     fs.writeFileSync(join(claudeDir, '通用prompt.md'), content, 'utf-8');
     files.push('.claude/通用prompt.md');
+  }
+
+  if (includeTeamGuidelines) {
+    const tpl = loadTemplate('team-guidelines.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinTeamGuidelines(lang);
+    fs.writeFileSync(join(claudeDir, 'team-guidelines.md'), content, 'utf-8');
+    files.push('.claude/team-guidelines.md');
+  }
+
+  if (includeRefactorWorkflow) {
+    const tpl = loadTemplate('refactor-workflow.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinRefactorWorkflow(lang);
+    fs.writeFileSync(join(claudeDir, 'refactor-workflow.md'), content, 'utf-8');
+    files.push('.claude/refactor-workflow.md');
   }
 
   return files;
