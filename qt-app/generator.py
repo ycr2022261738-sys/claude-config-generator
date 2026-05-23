@@ -86,10 +86,10 @@ _PRESET_TECH = {
             "│   ├── pages/\n│   └── App.tsx\nserver/\n├── src/\n"
             "│   ├── routes/\n│   ├── services/\n│   └── models/"
         ),
-        "build_command": "npm run build && npm run build",
+        "build_command": "npm run build",
         "test_command": "npm test",
-        "lint_command": "npm run lint && npm run lint",
-        "run_command": "npm run dev & npm run dev",
+        "lint_command": "npm run lint",
+        "run_command": "npm run dev",
         "node_version": ">=18",
         "package_manager": "npm",
         "dev_port": "5173",
@@ -195,10 +195,10 @@ _TECH_STACK_MAP = {
             "│   ├── pages/\n│   └── App.tsx\nserver/\n├── src/\n"
             "│   ├── routes/\n│   ├── services/\n│   └── models/"
         ),
-        "build_command": "npm run build && npm run build",
+        "build_command": "npm run build",
         "test_command": "npm test",
-        "lint_command": "npm run lint && npm run lint",
-        "run_command": "npm run dev & npm run dev",
+        "lint_command": "npm run lint",
+        "run_command": "npm run dev",
         "node_version": ">=18",
         "package_manager": "npm",
         "dev_port": "5173",
@@ -210,10 +210,10 @@ _TECH_STACK_MAP = {
             "│   ├── views/\n│   └── App.vue\nserver/\n├── src/\n"
             "│   ├── routes/\n│   ├── services/\n│   └── models/"
         ),
-        "build_command": "npm run build && npm run build",
+        "build_command": "npm run build",
         "test_command": "npm test",
-        "lint_command": "npm run lint && npm run lint",
-        "run_command": "npm run dev & npm run dev",
+        "lint_command": "npm run lint",
+        "run_command": "npm run dev",
         "node_version": ">=18",
         "package_manager": "npm",
         "dev_port": "5173",
@@ -533,8 +533,10 @@ def build_agent_content(agent_type: str) -> str:
             '**失败**: <数量，如有>\n**缺口**: <需额外覆盖的领域>\n```\n'
         ),
         "frontend-developer": (
+            '---\nname: frontend-developer\ndescription: 实现 UI 组件和前端交互逻辑\n'
+            'tools:\n  - Read\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n---\n\n'
             "# 前端开发代理\n\n"
-            "你专注于前端开发。\n\n"
+            "你专注于前端开发，技术栈为 React 18 + TypeScript。\n\n"
             "## 关注领域\n"
             "- UI 组件实现\n"
             "- 状态管理\n"
@@ -543,6 +545,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 无障碍访问 (a11y)\n"
         ),
         "backend-developer": (
+            '---\nname: backend-developer\ndescription: 实现后端 API 和业务逻辑\n'
+            'tools:\n  - Read\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n---\n\n'
             "# 后端开发代理\n\n"
             "你专注于后端服务和 API 开发。\n\n"
             "## 关注领域\n"
@@ -553,6 +557,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 日志与监控\n"
         ),
         "ui-ux-designer": (
+            '---\nname: ui-ux-designer\ndescription: 设计用户界面和交互体验\n'
+            'tools:\n  - Read\n  - Glob\n---\n\n'
             "# UI/UX 设计代理\n\n"
             "你专注于用户界面和用户体验设计。\n\n"
             "## 关注领域\n"
@@ -563,6 +569,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 原型设计\n"
         ),
         "devops-engineer": (
+            '---\nname: devops-engineer\ndescription: 配置 CI/CD 流水线和部署基础设施\n'
+            'tools:\n  - Read\n  - Bash\n  - Edit\n---\n\n'
             "# DevOps 工程代理\n\n"
             "你专注于 CI/CD、部署和基础设施。\n\n"
             "## 关注领域\n"
@@ -573,6 +581,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 云部署策略\n"
         ),
         "database-specialist": (
+            '---\nname: database-specialist\ndescription: 设计和优化数据库 Schema 与查询\n'
+            'tools:\n  - Read\n  - Grep\n  - Bash\n---\n\n'
             "# 数据库专家代理\n\n"
             "你是数据库和数据建模专家。\n\n"
             "## 关注领域\n"
@@ -583,6 +593,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 备份与恢复策略\n"
         ),
         "project-coordinator": (
+            '---\nname: project-coordinator\ndescription: 协调任务分配和项目进度跟踪\n'
+            'tools:\n  - Read\n  - Grep\n  - Glob\n---\n\n'
             "# 项目协调代理\n\n"
             "你协调项目执行和团队协作。\n\n"
             "## 关注领域\n"
@@ -593,6 +605,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 干系人沟通\n"
         ),
         "documentation-writer": (
+            '---\nname: documentation-writer\ndescription: 编写和维护项目文档\n'
+            'tools:\n  - Read\n  - Write\n  - Glob\n---\n\n'
             "# 文档编写代理\n\n"
             "你编写清晰、简洁的文档。\n\n"
             "## 工作内容\n"
@@ -606,6 +620,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 包含实用示例\n"
         ),
         "embedded-developer": (
+            '---\nname: embedded-developer\ndescription: 开发嵌入式系统固件和驱动\n'
+            'tools:\n  - Read\n  - Edit\n  - Bash\n  - Grep\n---\n\n'
             "# 嵌入式开发代理\n\n"
             "你专注于嵌入式系统和 IoT 开发。\n\n"
             "## 关注领域\n"
@@ -616,6 +632,8 @@ def build_agent_content(agent_type: str) -> str:
             "- 传感器集成\n"
         ),
         "mobile-developer": (
+            '---\nname: mobile-developer\ndescription: 开发跨平台和原生移动应用\n'
+            'tools:\n  - Read\n  - Edit\n  - Grep\n  - Glob\n  - Bash\n---\n\n'
             "# 移动端开发代理\n\n"
             "你专注于移动端 App 开发。\n\n"
             "## 关注领域\n"
@@ -712,7 +730,7 @@ def build_claude_md(variables: dict) -> str:
     project_name = variables.get("projectName", "my-project")
     language = variables.get("language", "JavaScript")
     project_type = variables.get("projectType", "library")
-    default_model = variables.get("defaultModel", "claude-sonnet-4-6")
+    default_model = variables.get("defaultModel", "claude-sonnet-4-5")
     agents = variables.get("agents", [])
     commands = variables.get("commands", [])
     preset = variables.get("preset", "")
@@ -901,7 +919,7 @@ def build_claude_md(variables: dict) -> str:
 
 def build_settings(variables: dict) -> dict:
     project_name = variables.get("projectName", "my-project")
-    default_model = variables.get("defaultModel", "claude-sonnet-4-6")
+    default_model = variables.get("defaultModel", "claude-sonnet-4-5")
     language = variables.get("language", "javascript")
     preset = variables.get("preset", "")
     tech_stack_key = variables.get("tech_stack_key", "")
@@ -924,7 +942,7 @@ def build_settings(variables: dict) -> dict:
             "custom": {
                 "bash": {
                     "allow_patterns": [
-                        project_name, "npm", "node", "git", "curl", "docker",
+                        "npm", "node", "git", "curl", "docker",
                     ],
                     "deny_patterns": [
                         "rm -rf /", "rm -rf ~", "> /dev/sda", "mkfs.*", "dd.*",
@@ -933,26 +951,14 @@ def build_settings(variables: dict) -> dict:
             },
         },
         "hooks": {
-            "PreToolUse": [
-                {
-                    "matcher": "Bash",
-                    "hooks": [
-                        {
-                            "type": "command",
-                            "command": f"{tech['lint_command']} && {tech['test_command']}",
-                            "timeout": 60000,
-                        },
-                    ],
-                },
-            ],
             "PostToolUse": [
                 {
-                    "matcher": "Bash",
+                    "matcher": "Edit",
                     "hooks": [
                         {
                             "type": "command",
-                            "command": "npm run smoke-test",
-                            "timeout": 120000,
+                            "command": f"{tech['lint_command']} --silent",
+                            "timeout": 30000,
                         },
                     ],
                 },
@@ -963,7 +969,7 @@ def build_settings(variables: dict) -> dict:
                     "hooks": [
                         {
                             "type": "command",
-                            "command": f'echo "错误发生 - {project_name} at $(date)" >> .claude/error.log',
+                            "command": f'echo "会话结束 - {project_name} at $(date)" >> .claude/session.log',
                             "timeout": 5000,
                         },
                     ],
@@ -979,35 +985,6 @@ def build_settings(variables: dict) -> dict:
             "REDIS_URL": "redis://localhost:6379",
             "JWT_SECRET": "change-me-in-production",
         },
-        "agent_settings": {
-            "max_tokens_per_response": 8192,
-            "temperature": 0.3,
-            "enable_caching": True,
-            "team_defaults": {
-                "max_teammates": 4,
-                "timeout_minutes": 30,
-                "auto_terminate": True,
-            },
-        },
-        "slash_commands": {
-            "review": {
-                "description": f"审查 {project_name} 暂存的变更",
-                "file": ".claude/commands/review.md",
-            },
-            "test": {
-                "description": "运行测试并报告结果",
-                "file": ".claude/commands/test.md",
-            },
-            "deploy": {
-                "description": f"将 {project_name} 部署到目标环境",
-                "file": ".claude/commands/deploy.md",
-            },
-        },
-        "agents": {
-            "enabled": True,
-            "directory": ".claude/agents",
-            "autoload": True,
-        },
     }
 
 
@@ -1017,7 +994,7 @@ def generate_config(
     project_name: str = "",
     language: str = "JavaScript",
     project_type: str = "library",
-    default_model: str = "claude-sonnet-4-6",
+    default_model: str = "claude-sonnet-4-5",
     include_claude_md: bool = True,
     agents: Optional[list[str]] = None,
     commands: Optional[list[str]] = None,

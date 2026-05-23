@@ -55,13 +55,9 @@ claude
 
 ## Available Models
 
-- `claude-sonnet-4-6` — Claude Sonnet 4.6 (balanced)
-- `claude-opus-4-7` — Claude Opus 4.7 (best quality)
+- `claude-sonnet-4-5` — Claude Sonnet 4.5 (balanced)
+- `claude-opus-4-5` — Claude Opus 4.5 (best quality)
 - `claude-haiku-4-5` — Claude Haiku 4.5 (fast)
-- `deepseek-v4-pro` — DeepSeek V4 Pro
-- `deepseek-v4-flash` — DeepSeek V4 Flash
-- `mimo-v2.5-pro` — MiMo V2.5 Pro
-- `mimo-v2.5` — MiMo V2.5
 
 ## Supported Languages
 

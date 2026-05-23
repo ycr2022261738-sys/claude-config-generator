@@ -37,7 +37,7 @@ export async function generateSettings(variables, templatesDir, outputDir) {
   } else {
     // Default settings when no template exists
     settings = {
-      model: variables.defaultModel || 'claude-sonnet-4-6',
+      model: variables.defaultModel || 'claude-sonnet-4-5',
       projectType: variables.projectType || 'library',
     };
   }

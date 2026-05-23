@@ -337,13 +337,9 @@ LANGUAGE_MAP = {
 }
 
 MODEL_MAP = {
-    "Sonnet 4.6": "claude-sonnet-4-6",
-    "Opus 4.7": "claude-opus-4-7",
+    "Sonnet 4.5": "claude-sonnet-4-5",
+    "Opus 4.5": "claude-opus-4-5",
     "Haiku 4.5": "claude-haiku-4-5",
-    "DeepSeek V4 Pro": "deepseek-v4-pro",
-    "DeepSeek V4 Flash": "deepseek-v4-flash",
-    "MiMo V2.5 Pro": "mimo-v2.5-pro",
-    "MiMo V2.5": "mimo-v2.5",
 }
 
 PROJECT_TYPE_MAP = {

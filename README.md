@@ -402,7 +402,7 @@ CLAUDE.md 中已包含完整的 Agent Teams 使用指南，Claude 会自动参�
 
 | 配置区域 | 说明 |
 |---------|------|
-| `model` | 默认模型（可选：`claude-sonnet-4-6`、`claude-opus-4-7`、`claude-haiku-4-5`、`deepseek-v4-pro`、`deepseek-v4-flash`、`mimo-v2.5-pro`、`mimo-v2.5`） |
+| `model` | 默认模型（可选：`claude-sonnet-4-5`、`claude-opus-4-5`、`claude-haiku-4-5`） |
 | `permissions.allow` | 允许的工具列表（read, edit, bash, write 等） |
 | `permissions.custom.bash.allow_patterns` | 允许的 bash 命令模式（npm, node, git, docker 等） |
 | `permissions.custom.bash.deny_patterns` | 禁止的危险命令（rm -rf /, mkfs.*, dd.* 等） |

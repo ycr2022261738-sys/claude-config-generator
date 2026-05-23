@@ -14,7 +14,6 @@
     "custom": {
       "bash": {
         "allow_patterns": [
-          "{{PROJECT_NAME}}",
           "npm",
           "node",
           "git",
@@ -32,26 +31,14 @@
     }
   },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "{{PRE_COMMIT_HOOK}}",
-            "timeout": 60000
-          }
-        ]
-      }
-    ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Edit",
         "hooks": [
           {
             "type": "command",
-            "command": "{{POST_DEPLOY_HOOK}}",
-            "timeout": 120000
+            "command": "{{LINT_COMMAND}} --silent",
+            "timeout": 30000
           }
         ]
       }
@@ -62,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo \"错误发生 - {{PROJECT_NAME}} at $(date)\" >> .claude/error.log",
+            "command": "echo \"会话结束 - {{PROJECT_NAME}} at $(date)\" >> .claude/session.log",
             "timeout": 5000
           }
         ]
@@ -77,34 +64,5 @@
     "DATABASE_URL": "{{DATABASE_URL}}",
     "REDIS_URL": "{{REDIS_URL}}",
     "JWT_SECRET": "{{JWT_SECRET}}"
-  },
-  "agent_settings": {
-    "max_tokens_per_response": 8192,
-    "temperature": 0.3,
-    "enable_caching": true,
-    "team_defaults": {
-      "max_teammates": 4,
-      "timeout_minutes": 30,
-      "auto_terminate": true
-    }
-  },
-  "slash_commands": {
-    "review": {
-      "description": "审查 {{PROJECT_NAME}} 暂存的变更",
-      "file": ".claude/commands/review.md"
-    },
-    "test": {
-      "description": "运行测试并报告结果",
-      "file": ".claude/commands/test.md"
-    },
-    "deploy": {
-      "description": "将 {{PROJECT_NAME}} 部署到目标环境",
-      "file": ".claude/commands/deploy.md"
-    }
-  },
-  "agents": {
-    "enabled": true,
-    "directory": ".claude/agents",
-    "autoload": true
   }
 }
