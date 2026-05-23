@@ -123,6 +123,7 @@ export async function runInit(options) {
       includeQualityProfile: true,
       qualityProfile: 'standard',
       includeIgnoreRules: true,
+      includeGeneralPrompt: true,
     };
   } else {
     choices = await getInteractiveChoices(preset);
@@ -131,6 +132,7 @@ export async function runInit(options) {
     choices.includeDecisionLog = enhancementSet.has('decisionLog');
     choices.includeProjectBoundaries = enhancementSet.has('projectBoundaries');
     choices.includeSafetyRules = enhancementSet.has('safetyRules');
+    choices.includeGeneralPrompt = enhancementSet.has('generalPrompt');
 
     const { confirm } = await inquirer.prompt([
       { type: 'confirm', name: 'confirm', message: 'Generate configuration with these selections?', default: true },
@@ -151,6 +153,7 @@ export async function runInit(options) {
     includeQualityProfile: choices.includeQualityProfile !== false,
     qualityProfile: choices.qualityProfile || 'standard',
     includeIgnoreRules: choices.includeIgnoreRules !== false,
+    includeGeneralPrompt: choices.includeGeneralPrompt !== false,
   });
 
   if (dryRun) {

@@ -89,6 +89,7 @@ export function getQuestions(preset) {
         { name: 'Decision Log (.claude/decisions.md) — Architecture Decision Records', value: 'decisionLog', checked: true },
         { name: 'Project Boundaries (.claude/project-boundaries.yaml) — Change constraints', value: 'projectBoundaries', checked: true },
         { name: 'Safety Rules (.claude/safety-rules.md) — Anti-hallucination rules', value: 'safetyRules', checked: true },
+        { name: 'General Prompt (.claude/通用prompt.md) — Agent Team creation prompt', value: 'generalPrompt', checked: true },
       ],
     },
     {

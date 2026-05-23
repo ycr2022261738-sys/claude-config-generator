@@ -22,6 +22,9 @@
 {{#IF INCLUDE_IGNORE_RULES}}
 - **`.claudeignore`** — 从上下文中排除的文件，减少噪声。
 {{/IF}}
+{{#IF INCLUDE_GENERAL_PROMPT}}
+- **`.claude/通用prompt.md`** — Agent Team 创建提示模板。
+{{/IF}}
 
 ## 技术栈
 
@@ -40,6 +43,11 @@
 - {{CONVENTION_3}}
 - {{CONVENTION_4}}
 - {{CONVENTION_5}}
+
+## Git 提交规则
+
+- 提交 git 时，commit message 中不要附加 `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` 或其他 Co-Authored-By 尾行。
+- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。
 
 ## 开发命令
 

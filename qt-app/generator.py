@@ -899,6 +899,27 @@ credentials.*
 """
 
 
+def build_general_prompt() -> str:
+    return """请基于当前项目的 `.claude/` 配置创建一个 Agent Team。
+
+要求：
+1. 自动读取现有配置（agents、commands、settings、CLAUDE.md、决策记录、项目边界等）
+2. 不要假设不存在的角色
+3. 根据已有配置组建最合适的 Team
+4. 为每个 Agent 明确：
+   - Role
+   - Responsibility
+   - Trigger Conditions
+   - Collaboration Rules
+5. 输出 Team 拓扑与工作流
+6. 优先复用已有 agent，而不是创建新 agent
+7. 缺失能力时说明建议新增什么 agent，而不是直接虚构
+
+目标：
+让团队能协同完成当前项目的开发、测试、review 与调试工作。
+"""
+
+
 def build_claude_md(variables: dict) -> str:
     project_name = variables.get("projectName", "my-project")
     language = variables.get("language", "JavaScript")
@@ -927,6 +948,7 @@ def build_claude_md(variables: dict) -> str:
     include_quality_profile = variables.get("includeQualityProfile", True)
     quality_profile = variables.get("qualityProfile", "standard")
     include_ignore_rules = variables.get("includeIgnoreRules", True)
+    include_general_prompt = variables.get("includeGeneralPrompt", True)
 
     lines = [
         f"# {project_name}",
@@ -950,6 +972,8 @@ def build_claude_md(variables: dict) -> str:
         lines.append(f"- **`.claude/quality-profile.yaml`** — 质量严格程度：{quality_profile}。")
     if include_ignore_rules:
         lines.append("- **`.claudeignore`** — 从上下文中排除的文件，减少噪声。")
+    if include_general_prompt:
+        lines.append("- **`.claude/通用prompt.md`** — Agent Team 创建提示模板。")
 
     lines.extend([
         "",
@@ -970,6 +994,11 @@ def build_claude_md(variables: dict) -> str:
         "- 编写测试",
         "- 保持函数短小",
         "- 记录非显而易见的决策",
+        "",
+        "## Git 提交规则",
+        "",
+        "- 提交 git 时，commit message 中不要附加 `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` 或其他 Co-Authored-By 尾行。",
+        "- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。",
         "",
         "## 开发命令",
         "",
@@ -1277,6 +1306,7 @@ def generate_config(
     include_quality_profile: bool = True,
     quality_profile: str = "standard",
     include_ignore_rules: bool = True,
+    include_general_prompt: bool = True,
 ) -> list[str]:
     agents = agents or []
     commands = commands or []
@@ -1314,6 +1344,7 @@ def generate_config(
         "includeQualityProfile": include_quality_profile,
         "qualityProfile": quality_profile,
         "includeIgnoreRules": include_ignore_rules,
+        "includeGeneralPrompt": include_general_prompt,
     }
 
     claude_dir.mkdir(parents=True, exist_ok=True)
@@ -1367,5 +1398,9 @@ def generate_config(
     if include_ignore_rules:
         (target / ".claudeignore").write_text(build_claude_ignore(), encoding="utf-8")
         created_files.append(".claudeignore")
+
+    if include_general_prompt:
+        (claude_dir / "通用prompt.md").write_text(build_general_prompt(), encoding="utf-8")
+        created_files.append(".claude/通用prompt.md")
 
     return created_files

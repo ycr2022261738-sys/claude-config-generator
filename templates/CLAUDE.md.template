@@ -22,6 +22,9 @@
 {{#IF INCLUDE_IGNORE_RULES}}
 - **`.claudeignore`** — Files excluded from context to reduce noise.
 {{/IF}}
+{{#IF INCLUDE_GENERAL_PROMPT}}
+- **`.claude/通用prompt.md`** — Agent Team creation prompt template.
+{{/IF}}
 
 ## Tech Stack
 
@@ -40,6 +43,11 @@
 - {{CONVENTION_3}}
 - {{CONVENTION_4}}
 - {{CONVENTION_5}}
+
+## Git Commit Rules
+
+- When committing, do not append `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>` or any other Co-Authored-By trailer to commit messages.
+- Commit messages should describe the changes in detail, covering what was changed, why, and the scope of impact. Aim for 3-5 lines including: change overview, specific modifications, and affected areas.
 
 ## Development Commands
 

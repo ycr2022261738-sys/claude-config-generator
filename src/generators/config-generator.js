@@ -796,6 +796,10 @@ ${commands.map(c => `- \`/${c}\` — ${c} 工作流`).join('\n')}
 - 编写测试
 - 保持函数短小
 - 记录非显而易见的决策
+
+## Git 提交规则
+- 提交 git 时，commit message 中不要附加 \`Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>\` 或其他 Co-Authored-By 尾行。
+- commit message 应详细描述本次变更的内容、原因和影响范围，建议 3-5 行，包含：变更概述、具体修改点、影响范围。
 ${agentSectionZh}
 ${cmdSectionZh}
 ## 开发工作流
@@ -912,6 +916,10 @@ ${commands.map(c => `- \`/${c}\` — ${c} workflow`).join('\n')}
 - Follow existing code style
 - Write tests alongside implementation
 - Keep functions small and focused
+
+## Git Commit Rules
+- When committing, do not append \`Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>\` or any other Co-Authored-By trailer to commit messages.
+- Commit messages should describe the changes in detail, covering what was changed, why, and the scope of impact. Aim for 3-5 lines including: change overview, specific modifications, and affected areas.
 ${agentSection}
 ${cmdSection}
 ## Development Workflow
@@ -1204,7 +1212,28 @@ credentials.*
 `;
 }
 
-export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true }) {
+function getBuiltinGeneralPrompt() {
+  return `请基于当前项目的 \`.claude/\` 配置创建一个 Agent Team。
+
+要求：
+1. 自动读取现有配置（agents、commands、settings、CLAUDE.md、决策记录、项目边界等）
+2. 不要假设不存在的角色
+3. 根据已有配置组建最合适的 Team
+4. 为每个 Agent 明确：
+   - Role
+   - Responsibility
+   - Trigger Conditions
+   - Collaboration Rules
+5. 输出 Team 拓扑与工作流
+6. 优先复用已有 agent，而不是创建新 agent
+7. 缺失能力时说明建议新增什么 agent，而不是直接虚构
+
+目标：
+让团队能协同完成当前项目的开发、测试、review 与调试工作。
+`;
+}
+
+export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true, includeGeneralPrompt = true }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
     PROJECT_DESCRIPTION: `${preset} project`,
@@ -1249,6 +1278,7 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     INCLUDE_QUALITY_PROFILE: includeQualityProfile,
     QUALITY_PROFILE: qualityProfile,
     INCLUDE_IGNORE_RULES: includeIgnoreRules,
+    INCLUDE_GENERAL_PROMPT: includeGeneralPrompt,
   };
 
   const files = [];
@@ -1263,6 +1293,7 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     if (includeSafetyRules) files.push('.claude/safety-rules.md');
     if (includeQualityProfile) files.push('.claude/quality-profile.yaml');
     if (includeIgnoreRules) files.push('.claudeignore');
+    if (includeGeneralPrompt) files.push('.claude/通用prompt.md');
     return files;
   }
 
@@ -1332,6 +1363,13 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     const content = tpl ? renderTemplate(tpl, variables) : getBuiltinClaudeIgnore();
     fs.writeFileSync(join(targetDir, '.claudeignore'), content, 'utf-8');
     files.push('.claudeignore');
+  }
+
+  if (includeGeneralPrompt) {
+    const tpl = loadTemplate('通用prompt.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinGeneralPrompt();
+    fs.writeFileSync(join(claudeDir, '通用prompt.md'), content, 'utf-8');
+    files.push('.claude/通用prompt.md');
   }
 
   return files;
