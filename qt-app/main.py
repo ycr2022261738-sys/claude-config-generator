@@ -454,9 +454,9 @@ class StepIndicator(QWidget):
             row.setSpacing(12)
 
             num = QLabel(f"{i + 1:02d}")
-            num.setFixedWidth(28)
-            num.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-            num.setStyleSheet("font-size: 11px; font-weight: 700; color: #585b70;")
+            num.setFixedWidth(36)
+            num.setAlignment(Qt.AlignCenter | Qt.AlignVCenter)
+            num.setStyleSheet("font-size: 11px; font-weight: 700; color: #585b70; letter-spacing: 1px;")
 
             label = QLabel(step)
             label.setStyleSheet("font-size: 13px; font-weight: 500; color: #585b70;")
@@ -474,17 +474,85 @@ class StepIndicator(QWidget):
         """Highlight the active step, mark completed steps green, dim future ones."""
         for i, (num, label) in enumerate(self.step_labels):
             if i == index:
-                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #89b4fa;")
+                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #89b4fa; letter-spacing: 1px;")
                 label.setStyleSheet("font-size: 13px; font-weight: 600; color: #89b4fa;")
             elif i < index:
-                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #a6e3a1;")
+                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #a6e3a1; letter-spacing: 1px;")
                 label.setStyleSheet("font-size: 13px; font-weight: 500; color: #a6adc8;")
             else:
-                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #585b70;")
+                num.setStyleSheet("font-size: 11px; font-weight: 700; color: #585b70; letter-spacing: 1px;")
                 label.setStyleSheet("font-size: 13px; font-weight: 500; color: #585b70;")
 
 
 # ── Page 0: Preset ────────────────────────────────────────────────────
+
+class _PresetCard(QWidget):
+    """Clickable preset card with separate QLabels for name, description, tech stack."""
+
+    def __init__(self, key, info, parent=None):
+        super().__init__(parent)
+        self.key = key
+        self._selected = False
+        # Simple signal: card.clicked.connect(fn)
+        self.clicked = type("_Sig", (), {
+            "__init__": lambda s: setattr(s, "_cbs", []),
+            "connect": lambda s, fn: s._cbs.append(fn),
+            "emit": lambda s: [fn() for fn in s._cbs],
+        })()
+
+        self.setObjectName("presetBtn")
+        self.setCursor(Qt.PointingHandCursor)
+        self.setMinimumHeight(95)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(18, 14, 18, 14)
+        layout.setSpacing(4)
+
+        self._name_label = QLabel(info["name"])
+        self._name_label.setStyleSheet(
+            "font-family: 'Segoe UI'; font-size: 15px; font-weight: 700;"
+            " color: #cdd6f4; background: transparent; border: none;"
+        )
+
+        self._desc_label = QLabel(info.get("description", ""))
+        self._desc_label.setStyleSheet(
+            "font-family: 'Segoe UI'; font-size: 12px; font-weight: 400;"
+            " color: #a6adc8; background: transparent; border: none;"
+        )
+
+        self._tech_label = QLabel(info.get("tech_stack", ""))
+        self._tech_label.setStyleSheet(
+            "font-family: 'Segoe UI'; font-size: 11px; font-weight: 400;"
+            " color: #89b4fa; background: transparent; border: none;"
+        )
+
+        layout.addWidget(self._name_label)
+        layout.addWidget(self._desc_label)
+        layout.addWidget(self._tech_label)
+        self._update_style()
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.LeftButton:
+            self.clicked.emit()
+        super().mousePressEvent(event)
+
+    def set_selected(self, selected: bool):
+        self._selected = selected
+        self._update_style()
+
+    def _update_style(self):
+        if self._selected:
+            self.setStyleSheet(
+                "#presetBtn { background-color: #1e1e2e; border: 2px solid #89b4fa;"
+                " border-radius: 10px; }"
+            )
+        else:
+            self.setStyleSheet(
+                "#presetBtn { background-color: #181825; border: 2px solid #313244;"
+                " border-radius: 10px; }"
+            )
+
 
 class PresetPage(QWidget):
     """Step 0: Select a project preset from card-style buttons."""
@@ -518,15 +586,10 @@ class PresetPage(QWidget):
 
         self.preset_buttons = {}
         for key, info in PRESET_DISPLAY.items():
-            btn = QPushButton()
-            btn.setObjectName("presetBtn")
-            btn.setCursor(Qt.PointingHandCursor)
-            btn.setMinimumHeight(95)
-            btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-            btn.setText(f"{info['name']}\n{info['description']}\n{info.get('tech_stack', '')}")
-            btn.clicked.connect(lambda checked=False, k=key: self._select(k))
-            scroll_layout.addWidget(btn)
-            self.preset_buttons[key] = btn
+            card = _PresetCard(key, info)
+            card.clicked.connect(lambda k=key: self._select(k))
+            scroll_layout.addWidget(card)
+            self.preset_buttons[key] = card
 
         scroll_layout.addStretch()
         scroll.setWidget(scroll_content)
@@ -543,10 +606,8 @@ class PresetPage(QWidget):
 
     def _select(self, key):
         self.selected = key
-        for k, btn in self.preset_buttons.items():
-            btn.setProperty("selected", k == key)
-            btn.style().unpolish(btn)
-            btn.style().polish(btn)
+        for k, card in self.preset_buttons.items():
+            card.set_selected(k == key)
         self.next_btn.setEnabled(True)
 
 
