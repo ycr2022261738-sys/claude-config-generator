@@ -708,6 +708,75 @@ ${agents.map(a => `- **@${a}** — .claude/agents/${a}.md`).join('\n')}
 - 每次调用只分配一个任务
 - 合并前审查代理输出
 - 保持代理定义聚焦和最新
+
+### Agent Team 协作规则
+
+在需要进行开发、调试、测试、审查或复杂任务拆解时，应基于当前项目的 \`.claude/\` 配置自动组织 Agent Team，并优先复用已有能力。
+
+#### 配置读取要求
+
+在组建 Team 前，优先读取并理解以下配置：
+
+- \`.claude/agents/\`
+- \`.claude/commands/\`
+- \`.claude/settings*\`
+- \`CLAUDE.md\`
+- \`.claude/decisions.md\`
+- \`.claude/project-boundaries.yaml\`
+- \`.claude/safety-rules.md\`
+- \`.claude/quality-profile.yaml\`
+
+如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
+
+#### Team 组建原则
+
+1. 优先复用已存在的 Agent，不主动创建新的角色。
+2. 不假设项目中不存在的能力或职责。
+3. Team 保持"最小但有效"，避免职责重复或过度复杂。
+4. 遵守项目边界、已有技术决策与安全规则。
+5. 对于缺失能力，应提出新增建议，而不是直接虚构 Agent。
+6. 根据任务复杂度动态组织协作，简单任务不强制使用多 Agent。
+
+#### Agent 定义要求
+
+对于参与协作的每个 Agent，应明确：
+
+- **角色（Role）**：负责的专业领域
+- **职责（Responsibility）**：具体执行内容
+- **触发条件（Trigger Conditions）**：何时参与
+- **协作规则（Collaboration Rules）**：与其他 Agent 的配合方式
+
+#### Team 输出要求
+
+在需要展示 Team 时，应尽量提供：
+
+- Team 拓扑结构
+- Agent 职责分工
+- 协作工作流
+- 升级/交接路径（Escalation Path）
+- 当前项目建议补充的能力（如有）
+
+#### 协作模式建议
+
+默认遵循以下工作方式：
+
+1. **开发 Agent** 负责实现功能与修改代码。
+2. **调试 Agent** 负责问题定位、异常分析与日志排查。
+3. **测试 Agent** 负责测试策略、回归验证与边界检查。
+4. **Review Agent** 负责最终质量审查与风险提示。
+
+具体组织方式应基于当前项目已有配置动态决定，而不是固定团队结构。
+
+#### 基本原则
+
+- 优先复用已有配置，而不是重新发明角色。
+- 优先最小改动，而不是大范围重构。
+- 优先遵守项目约束，而不是自行推翻已有决策。
+- 优先协作补充能力，而不是单个 Agent 包办所有任务。
+
+#### 注意
+
+除非任务复杂度较高，否则优先以单 Agent 模式完成任务，仅在需要专业分工时启用多 Agent 协作。
 ` : '';
 
     const cmdSectionZh = commands.length ? `
@@ -756,6 +825,75 @@ ${agents.map(a => `- **@${a}** — .claude/agents/${a}.md`).join('\n')}
 - Assign one task per agent invocation
 - Review agent output before merging
 - Keep agent definitions focused and up-to-date
+
+### Agent Team Collaboration Rules
+
+When development, debugging, testing, review, or complex task decomposition is needed, Agent Teams should be organized automatically based on the current project's \`.claude/\` configuration, prioritizing reuse of existing capabilities.
+
+#### Configuration Reading Requirements
+
+Before forming a Team, read and understand the following configurations first:
+
+- \`.claude/agents/\`
+- \`.claude/commands/\`
+- \`.claude/settings*\`
+- \`CLAUDE.md\`
+- \`.claude/decisions.md\`
+- \`.claude/project-boundaries.yaml\`
+- \`.claude/safety-rules.md\`
+- \`.claude/quality-profile.yaml\`
+
+If some files do not exist, ignore them — do not report errors or block the process.
+
+#### Team Formation Principles
+
+1. Prioritize reusing existing Agents; do not proactively create new roles.
+2. Do not assume capabilities or responsibilities that don't exist in the project.
+3. Keep the Team "minimal but effective" — avoid role duplication or excessive complexity.
+4. Respect project boundaries, existing technical decisions, and safety rules.
+5. For missing capabilities, propose additions rather than fabricating Agents.
+6. Organize collaboration dynamically based on task complexity; don't force multi-Agent for simple tasks.
+
+#### Agent Definition Requirements
+
+For each Agent participating in collaboration, specify:
+
+- **Role**: The specialized domain
+- **Responsibility**: Specific tasks to execute
+- **Trigger Conditions**: When to participate
+- **Collaboration Rules**: How to coordinate with other Agents
+
+#### Team Output Requirements
+
+When presenting a Team, provide:
+
+- Team topology
+- Agent responsibilities and division of work
+- Collaboration workflow
+- Escalation path
+- Suggested additional capabilities for the current project (if any)
+
+#### Collaboration Mode Suggestions
+
+Default working approach:
+
+1. **Developer Agent** — Implements features and modifies code.
+2. **Debugger Agent** — Locates issues, analyzes anomalies, and investigates logs.
+3. **Tester Agent** — Handles testing strategy, regression verification, and boundary checks.
+4. **Reviewer Agent** — Performs final quality review and risk assessment.
+
+The specific organization should be dynamically determined by the project's existing configuration, not a fixed team structure.
+
+#### Basic Principles
+
+- Prioritize reusing existing configuration rather than reinventing roles.
+- Prioritize minimal changes rather than large-scale refactoring.
+- Prioritize respecting project constraints rather than unilaterally overturning existing decisions.
+- Prioritize collaborative complementary capabilities rather than a single Agent handling all tasks.
+
+#### Note
+
+Unless task complexity is high, prefer single-Agent mode. Enable multi-Agent collaboration only when specialized division of work is needed.
 ` : '';
 
   const cmdSection = commands.length ? `
