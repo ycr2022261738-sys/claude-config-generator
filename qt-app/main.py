@@ -124,7 +124,7 @@ QPushButton:disabled {
 
 #presetBtn {
     background-color: #181825;
-    border: 2px solid #313244;
+    border: 2px solid #45475a;
     border-radius: 10px;
     padding: 18px 16px;
     text-align: left;
@@ -249,6 +249,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
+        "tech_stack_key": "react-node",
     },
     "backend": {
         "name": "Backend",
@@ -261,6 +262,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
+        "tech_stack_key": "python-fastapi",
     },
     "cli": {
         "name": "CLI",
@@ -270,6 +272,7 @@ PRESET_DISPLAY = {
         "agents": ["code-reviewer", "debugger", "tester"],
         "commands": ["review", "test"],
         "enable_hooks": False,
+        "tech_stack_key": "other",
     },
     "frontend": {
         "name": "Frontend",
@@ -282,6 +285,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
+        "tech_stack_key": "nextjs",
     },
     "embedded": {
         "name": "Embedded",
@@ -294,6 +298,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test"],
         "enable_hooks": False,
+        "tech_stack_key": "c-embedded",
     },
     "mobile": {
         "name": "Mobile",
@@ -306,6 +311,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
+        "tech_stack_key": "flutter",
     },
     "refactor": {
         "name": "Refactor",
@@ -318,6 +324,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test"],
         "enable_hooks": False,
+        "tech_stack_key": "other",
     },
     "all": {
         "name": "All",
@@ -333,6 +340,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
+        "tech_stack_key": "react-node",
     },
     "custom": {
         "name": "Custom",
@@ -342,6 +350,7 @@ PRESET_DISPLAY = {
         "agents": [],
         "commands": [],
         "enable_hooks": True,
+        "tech_stack_key": "",
     },
 }
 
@@ -375,6 +384,20 @@ OVERWRITE_MAP = {
     "询问": "ask",
     "总是覆盖": "yes",
     "从不覆盖": "no",
+}
+
+TECH_STACK_OPTIONS = {
+    "react-node": {"name": "React + Node.js", "desc": "React 18+ 前端 + Express/Node.js 后端"},
+    "vue-node": {"name": "Vue + Node.js", "desc": "Vue 3 前端 + Express/Node.js 后端"},
+    "nextjs": {"name": "Next.js", "desc": "Next.js 全栈框架，React 服务端渲染"},
+    "python-fastapi": {"name": "Python FastAPI", "desc": "Python 3.11+ FastAPI 后端"},
+    "python-django": {"name": "Python Django", "desc": "Django 全栈 Web 框架"},
+    "go-gin": {"name": "Go + Gin", "desc": "Go 语言 Gin 框架后端"},
+    "rust-actix": {"name": "Rust + Actix", "desc": "Rust Actix Web 框架"},
+    "flutter": {"name": "Flutter", "desc": "Dart + Flutter 跨平台移动端"},
+    "electron": {"name": "Electron", "desc": "Electron 桌面应用"},
+    "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C/C++ 嵌入式/IoT 开发"},
+    "other": {"name": "其他", "desc": "自定义技术栈，手动输入"},
 }
 
 AGENT_LABELS = {
@@ -444,7 +467,7 @@ class StepIndicator(QWidget):
         layout.addSpacing(16)
 
         self.step_labels = []
-        steps = ["预设", "代理", "命令", "项目", "设置", "确认", "结果"]
+        steps = ["预设", "代理", "技术栈", "命令", "项目", "设置", "确认", "结果"]
 
         for i, step in enumerate(steps):
             container = QWidget()
@@ -549,7 +572,7 @@ class _PresetCard(QWidget):
             )
         else:
             self.setStyleSheet(
-                "#presetBtn { background-color: #181825; border: 2px solid #313244;"
+                "#presetBtn { background-color: #181825; border: 2px solid #45475a;"
                 " border-radius: 10px; }"
             )
 
@@ -668,7 +691,7 @@ class AgentPage(QWidget):
 
         layout.addStretch()
 
-        nav, self.back_btn, self.next_btn = _page_nav("← 返回", "下一步: 命令 →")
+        nav, self.back_btn, self.next_btn = _page_nav("← 返回", "下一步: 技术栈 →")
         layout.addLayout(nav)
 
     def get_values(self):
@@ -691,10 +714,95 @@ class AgentPage(QWidget):
         self.custom_agents.clear()
 
 
-# ── Page 2: Commands ──────────────────────────────────────────────────
+# ── Page 2: Tech Stack ──────────────────────────────────────────────
+
+class TechStackPage(QWidget):
+    """Step 2: Select technology stacks via checkboxes."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(40, 40, 40, 40)
+        layout.setSpacing(12)
+
+        layout.addWidget(QLabel("选择技术栈", objectName="titleLabel"))
+        layout.addWidget(QLabel("勾选项目使用的技术栈，可多选，也可手动输入自定义技术栈", objectName="subtitleLabel"))
+        layout.addSpacing(16)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
+
+        scroll_content = QWidget()
+        scroll_layout = QVBoxLayout(scroll_content)
+        scroll_layout.setContentsMargins(0, 0, 0, 0)
+        scroll_layout.setSpacing(6)
+
+        self.tech_checkboxes = {}
+        for key, info in TECH_STACK_OPTIONS.items():
+            row = QWidget()
+            row.setStyleSheet("background-color: #181825; border-radius: 6px;")
+            row.setMinimumHeight(44)
+            rl = QHBoxLayout(row)
+            rl.setContentsMargins(14, 8, 14, 8)
+            rl.setSpacing(10)
+
+            cb = QCheckBox(info["name"])
+            cb.setChecked(False)
+            rl.addWidget(cb)
+
+            desc = QLabel(info.get("desc", ""))
+            desc.setStyleSheet(
+                "font-size: 12px; color: #a6adc8; background: transparent; border: none;"
+            )
+            rl.addWidget(desc, 1)
+
+            scroll_layout.addWidget(row)
+            self.tech_checkboxes[key] = cb
+
+        scroll_layout.addStretch()
+        scroll.setWidget(scroll_content)
+        layout.addWidget(scroll, 1)
+
+        layout.addWidget(_field_label("自定义技术栈"))
+        self.custom_tech = QLineEdit()
+        self.custom_tech.setPlaceholderText("如需添加其他技术栈，请在此输入（逗号分隔）")
+        layout.addWidget(self.custom_tech)
+
+        nav, self.back_btn, self.next_btn = _page_nav("← 返回", "下一步: 命令 →")
+        layout.addLayout(nav)
+
+    def get_values(self):
+        selected = [k for k, cb in self.tech_checkboxes.items() if cb.isChecked()]
+        display = [TECH_STACK_OPTIONS[k]["name"] for k in selected]
+        custom = [t.strip() for t in self.custom_tech.text().split(",") if t.strip()]
+        if custom:
+            display.extend(custom)
+        return {
+            "tech_stacks": selected,
+            "tech_stacks_display": display,
+            "custom_tech_stack": ", ".join(custom),
+        }
+
+    def set_defaults(self, tech_stack_key):
+        for key, cb in self.tech_checkboxes.items():
+            cb.setChecked(False)
+        if tech_stack_key and tech_stack_key in self.tech_checkboxes:
+            self.tech_checkboxes[tech_stack_key].setChecked(True)
+        self.custom_tech.clear()
+
+    def reset(self):
+        for cb in self.tech_checkboxes.values():
+            cb.setChecked(False)
+        self.custom_tech.clear()
+
+
+# ── Page 3: Commands ──────────────────────────────────────────────────
 
 class CommandPage(QWidget):
-    """Step 2: Select slash commands with optional custom entries."""
+    """Step 3: Select slash commands with optional custom entries."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -753,7 +861,7 @@ class CommandPage(QWidget):
 # ── Page 3: Project ───────────────────────────────────────────────────
 
 class ProjectPage(QWidget):
-    """Step 3: Project metadata and tech stack."""
+    """Step 4: Project metadata and tech stack."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -823,7 +931,7 @@ class ProjectPage(QWidget):
 # ── Page 4: Settings ──────────────────────────────────────────────────
 
 class SettingsPage(QWidget):
-    """Step 4: Hooks, overwrite strategy, and target directory."""
+    """Step 5: Hooks, overwrite strategy, and target directory."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -889,7 +997,7 @@ class SettingsPage(QWidget):
 # ── Page 5: Review ────────────────────────────────────────────────────
 
 class ReviewPage(QWidget):
-    """Step 5: Review all configuration selections before generating."""
+    """Step 6: Review all configuration selections before generating."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -923,6 +1031,7 @@ class ReviewPage(QWidget):
             ("projectType", "项目类型"),
             ("defaultModel", "默认模型"),
             ("agents", "子代理"),
+            ("techStack", "技术栈"),
             ("commands", "自定义命令"),
             ("enableHooks", "启用 Hooks"),
             ("overwrite", "覆盖策略"),
@@ -971,6 +1080,9 @@ class ReviewPage(QWidget):
         self.review_labels["agents"].setText(
             ", ".join(values["agents_display"]) if values["agents_display"] else "None"
         )
+        self.review_labels["techStack"].setText(
+            ", ".join(values.get("tech_stacks_display", [])) or "未指定"
+        )
         self.review_labels["commands"].setText(
             ", ".join(values["commands_display"]) if values["commands_display"] else "None"
         )
@@ -982,7 +1094,7 @@ class ReviewPage(QWidget):
 # ── Page 6: Result ────────────────────────────────────────────────────
 
 class ResultPage(QWidget):
-    """Step 6: Show generation results — success or error."""
+    """Step 7: Show generation results — success or error."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -1133,35 +1245,39 @@ class MainWindow(QMainWindow):
         self.stack.setStyleSheet("background-color: #1e1e2e;")
         main_layout.addWidget(self.stack, 1)
 
-        # Create all 7 pages
+        # Create all 8 pages
         self.preset_page = PresetPage()
         self.agents_page = AgentPage()
+        self.techstack_page = TechStackPage()
         self.commands_page = CommandPage()
         self.project_page = ProjectPage()
         self.settings_page = SettingsPage()
         self.review_page = ReviewPage()
         self.result_page = ResultPage()
 
-        # Stack indices 0-6
-        self.stack.addWidget(self.preset_page)    # 0
-        self.stack.addWidget(self.agents_page)     # 1
-        self.stack.addWidget(self.commands_page)   # 2
-        self.stack.addWidget(self.project_page)    # 3
-        self.stack.addWidget(self.settings_page)   # 4
-        self.stack.addWidget(self.review_page)     # 5
-        self.stack.addWidget(self.result_page)     # 6
+        # Stack indices 0-7
+        self.stack.addWidget(self.preset_page)      # 0
+        self.stack.addWidget(self.agents_page)       # 1
+        self.stack.addWidget(self.techstack_page)    # 2
+        self.stack.addWidget(self.commands_page)     # 3
+        self.stack.addWidget(self.project_page)      # 4
+        self.stack.addWidget(self.settings_page)     # 5
+        self.stack.addWidget(self.review_page)       # 6
+        self.stack.addWidget(self.result_page)       # 7
 
         # Wire navigation
         self.preset_page.next_btn.clicked.connect(lambda: self._go_preset_to_agents())
         self.agents_page.back_btn.clicked.connect(lambda: self._navigate(0, 0))
-        self.agents_page.next_btn.clicked.connect(lambda: self._go_agents_to_commands())
-        self.commands_page.back_btn.clicked.connect(lambda: self._navigate(1, 1))
+        self.agents_page.next_btn.clicked.connect(lambda: self._go_agents_to_techstack())
+        self.techstack_page.back_btn.clicked.connect(lambda: self._navigate(1, 1))
+        self.techstack_page.next_btn.clicked.connect(lambda: self._go_techstack_to_commands())
+        self.commands_page.back_btn.clicked.connect(lambda: self._navigate(2, 2))
         self.commands_page.next_btn.clicked.connect(lambda: self._go_commands_to_project())
-        self.project_page.back_btn.clicked.connect(lambda: self._navigate(2, 2))
+        self.project_page.back_btn.clicked.connect(lambda: self._navigate(3, 3))
         self.project_page.next_btn.clicked.connect(lambda: self._go_project_to_settings())
-        self.settings_page.back_btn.clicked.connect(lambda: self._navigate(3, 3))
+        self.settings_page.back_btn.clicked.connect(lambda: self._navigate(4, 4))
         self.settings_page.next_btn.clicked.connect(lambda: self._go_settings_to_review())
-        self.review_page.back_btn.clicked.connect(lambda: self._navigate(4, 4))
+        self.review_page.back_btn.clicked.connect(lambda: self._navigate(5, 5))
         self.review_page.generate_btn.clicked.connect(lambda: self._generate())
         self.result_page.start_over_btn.clicked.connect(lambda: self._start_over())
         self.result_page.exit_btn.clicked.connect(lambda: self.close())
@@ -1191,6 +1307,9 @@ class MainWindow(QMainWindow):
             "agents_display": [],
             "commands": [],
             "commands_display": [],
+            "tech_stacks": [],
+            "tech_stacks_display": [],
+            "custom_tech_stack": "",
             "enable_hooks": True,
             "overwrite": "ask",
             "overwrite_display": "询问",
@@ -1206,23 +1325,29 @@ class MainWindow(QMainWindow):
         self.agents_page.set_defaults(info.get("agents", []))
         self._navigate(1, 1)
 
-    def _go_agents_to_commands(self):
+    def _go_agents_to_techstack(self):
         self.state.update(self.agents_page.get_values())
         info = PRESET_DISPLAY.get(self.current_preset, {})
-        self.commands_page.set_defaults(info.get("commands", []))
+        self.techstack_page.set_defaults(info.get("tech_stack_key", ""))
         self._navigate(2, 2)
+
+    def _go_techstack_to_commands(self):
+        self.state.update(self.techstack_page.get_values())
+        info = PRESET_DISPLAY.get(self.current_preset, {})
+        self.commands_page.set_defaults(info.get("commands", []))
+        self._navigate(3, 3)
 
     def _go_commands_to_project(self):
         self.state.update(self.commands_page.get_values())
         info = PRESET_DISPLAY.get(self.current_preset, {})
         self.project_page.set_defaults(info.get("project_type", ""))
-        self._navigate(3, 3)
+        self._navigate(4, 4)
 
     def _go_project_to_settings(self):
         self.state.update(self.project_page.get_values())
         info = PRESET_DISPLAY.get(self.current_preset, {})
         self.settings_page.set_defaults(info.get("enable_hooks", True))
-        self._navigate(4, 4)
+        self._navigate(5, 5)
 
     def _go_settings_to_review(self):
         self.state.update(self.settings_page.get_values())
@@ -1230,7 +1355,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "验证错误", "项目名称不能为空。")
             return
         self.review_page.set_values(self.state)
-        self._navigate(5, 5)
+        self._navigate(6, 6)
 
     # ── generate ──────────────────────────────────────────────────
 
@@ -1248,7 +1373,7 @@ class MainWindow(QMainWindow):
                     f"目录 {claude_dir} 已存在，且覆盖策略设置为「从不」。\n"
                     "请返回修改覆盖策略或选择其他目标目录。"
                 )
-                self._navigate(6, 6)
+                self._navigate(7, 7)
                 return
             if overwrite == "ask":
                 reply = QMessageBox.question(
@@ -1276,13 +1401,14 @@ class MainWindow(QMainWindow):
                 commands=self.state["commands"],
                 enable_hooks=self.state["enable_hooks"],
                 overwrite=overwrite,
+                tech_stack_key=self.state.get("tech_stacks", [None])[0] if self.state.get("tech_stacks") else "",
                 include_claude_md=True,
             )
             self.result_page.set_result(files, target_dir, backup_path)
         except Exception as exc:
             self.result_page.set_error(str(exc))
 
-        self._navigate(6, 6)
+        self._navigate(7, 7)
 
     # ── reset ─────────────────────────────────────────────────────
 
@@ -1291,13 +1417,12 @@ class MainWindow(QMainWindow):
         self.state = self._default_state()
 
         self.preset_page.selected = None
-        for btn in self.preset_page.preset_buttons.values():
-            btn.setProperty("selected", False)
-            btn.style().unpolish(btn)
-            btn.style().polish(btn)
+        for card in self.preset_page.preset_buttons.values():
+            card.set_selected(False)
         self.preset_page.next_btn.setEnabled(False)
 
         self.agents_page.reset()
+        self.techstack_page.reset()
         self.commands_page.reset()
         self.project_page.reset()
         self.settings_page.reset()
