@@ -43,3 +43,7 @@ Desktop.ini
 
 # Claude Code runtime
 .claude/scheduled_tasks.lock
+.claude/
+
+__pycache__
+
