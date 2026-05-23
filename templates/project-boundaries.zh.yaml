@@ -1,0 +1,24 @@
+# 项目边界
+
+# 重要：在进行任何修改之前阅读此文件。
+# 这些规则约束你如何修改此项目。
+
+modification_policy:
+  prefer_minimal_change: true
+  breaking_change: forbidden
+  avoid_introducing_new_patterns: true
+
+architecture:
+  preserve_existing_framework: true
+  no_large_refactor_without_request: true
+  keep_existing_directory_structure: true
+
+dependencies:
+  avoid_new_dependencies: true
+  prefer_existing_libraries: true
+
+# 理由：
+# 这些边界防止不必要的重构、技术栈漂移和范围蔓延。
+# 目标是聚焦于用户的实际需求，而非重新设计系统。
+#
+# 要修改这些规则，请编辑此文件或将其删除以禁用。

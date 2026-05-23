@@ -2,6 +2,27 @@
 
 {{PROJECT_DESCRIPTION}}
 
+> 以下项目规则由模板自动生成。
+> 如不需要，请删除对应文件。
+
+## 项目增强文件
+
+{{#IF INCLUDE_DECISION_LOG}}
+- **`.claude/decisions.md`** — 架构决策记录。提出架构变更前请先阅读，尊重已接受的决策。
+{{/IF}}
+{{#IF INCLUDE_PROJECT_BOUNDARIES}}
+- **`.claude/project-boundaries.yaml`** — 项目修改约束。优先最小化修改，保持向后兼容。
+{{/IF}}
+{{#IF INCLUDE_SAFETY_RULES}}
+- **`.claude/safety-rules.md`** — 反幻觉规则。先读相关文件，不假设架构，不编造 API。
+{{/IF}}
+{{#IF INCLUDE_QUALITY_PROFILE}}
+- **`.claude/quality-profile.yaml`** — 质量严格程度：{{QUALITY_PROFILE}}。
+{{/IF}}
+{{#IF INCLUDE_IGNORE_RULES}}
+- **`.claudeignore`** — 从上下文中排除的文件，减少噪声。
+{{/IF}}
+
 ## 技术栈
 
 {{TECH_STACK}}

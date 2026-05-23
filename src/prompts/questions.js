@@ -82,6 +82,40 @@ export function getQuestions(preset) {
       default: true,
     },
     {
+      type: 'checkbox',
+      name: 'enhancements',
+      message: 'Which enhancement files would you like to generate? (Tier 1 — recommended)',
+      choices: [
+        { name: 'Decision Log (.claude/decisions.md) — Architecture Decision Records', value: 'decisionLog', checked: true },
+        { name: 'Project Boundaries (.claude/project-boundaries.yaml) — Change constraints', value: 'projectBoundaries', checked: true },
+        { name: 'Safety Rules (.claude/safety-rules.md) — Anti-hallucination rules', value: 'safetyRules', checked: true },
+      ],
+    },
+    {
+      type: 'confirm',
+      name: 'includeQualityProfile',
+      message: 'Generate Quality Profile (.claude/quality-profile.yaml)?',
+      default: true,
+    },
+    {
+      type: 'list',
+      name: 'qualityProfile',
+      message: 'Which quality profile level?',
+      choices: [
+        { name: 'Standard (balanced — recommended)', value: 'standard' },
+        { name: 'Prototype (fast iteration, relaxed rules)', value: 'prototype' },
+        { name: 'Strict (high reliability, strict rules)', value: 'strict' },
+      ],
+      default: 'standard',
+      when: (answers) => answers.includeQualityProfile,
+    },
+    {
+      type: 'confirm',
+      name: 'includeIgnoreRules',
+      message: 'Generate .claudeignore (context exclusion rules)?',
+      default: true,
+    },
+    {
       type: 'list',
       name: 'overwrite',
       message: 'How should existing files be handled?',

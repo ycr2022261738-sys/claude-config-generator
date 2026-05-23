@@ -726,6 +726,179 @@ def build_command_content(cmd_type: str) -> str:
     )
 
 
+def build_decision_log() -> str:
+    return """# 架构决策记录 (ADR)
+
+## 001 - 模板
+
+状态: 已接受
+
+决策:
+- 使用当前技术栈作为主要框架
+
+理由:
+- 项目需求与该选择一致
+
+备选方案:
+- 暂无
+
+---
+
+*在此上方添加新决策。每条决策应包含：状态、决策、理由和已拒绝的备选方案。*
+"""
+
+
+def build_project_boundaries() -> str:
+    return """# 项目边界
+
+# 重要：在进行任何修改之前阅读此文件。
+# 这些规则约束你如何修改此项目。
+
+modification_policy:
+  prefer_minimal_change: true
+  breaking_change: forbidden
+  avoid_introducing_new_patterns: true
+
+architecture:
+  preserve_existing_framework: true
+  no_large_refactor_without_request: true
+  keep_existing_directory_structure: true
+
+dependencies:
+  avoid_new_dependencies: true
+  prefer_existing_libraries: true
+
+# 理由：
+# 这些边界防止不必要的重构、技术栈漂移和范围蔓延。
+# 目标是聚焦于用户的实际需求，而非重新设计系统。
+#
+# 要修改这些规则，请编辑此文件或将其删除以禁用。
+"""
+
+
+def build_safety_rules() -> str:
+    return """# AI 辅助开发安全规则
+
+在进行修改之前，请遵循以下规则：
+
+## 先阅读
+1. 编辑前先阅读相关文件 — 不要猜测
+2. 验证 import 和引用是否存在
+3. 在引入新模式之前，先理解现有模式
+
+## 验证假设
+4. 不要假设架构或实现细节
+5. 不要编造可能不存在的 API、模块或函数
+6. 如果对任何假设不确定，请明确说明
+
+## 最小化风险
+7. 优先进行最小化、针对性的修改
+8. 未经明确请求，不要引入破坏性变更
+9. 尽可能复用现有模式和工具
+
+## 质量检查
+10. 验证你的修改能正确编译或解析
+11. 检查常见错误：空引用、类型不匹配、off-by-one
+12. 考虑边界情况：空输入、缺失数据、错误状态
+
+---
+
+*这些规则有助于减少幻觉，提高代码可靠性。*
+*如果这些规则对你的项目过于严格，可以删除或修改此文件。*
+"""
+
+
+def build_quality_profile(profile: str = "standard") -> str:
+    return f"""# 质量配置
+#
+# 控制 AI 辅助开发的严格程度。
+# 选择一项：prototype | standard | strict
+
+profile: {profile}
+
+# --- 模式说明 ---
+#
+# prototype（原型）:
+#   测试: 不要求
+#   重构: 允许
+#   审查深度: 轻
+#   覆盖率: 否
+#
+# standard（标准，默认）:
+#   测试: 推荐
+#   重构: 谨慎
+#   审查深度: 中
+#   覆盖率: 否
+#
+# strict（严格）:
+#   测试: 强制
+#   重构: 禁止
+#   审查深度: 高
+#   覆盖率: 是
+#
+# --- 如何切换 ---
+# 编辑上方 "profile:" 字段即可切换模式。
+# 删除此文件以禁用质量约束。
+"""
+
+
+def build_claude_ignore() -> str:
+    return """# Claude Code Ignore Rules
+# Files matching these patterns will be excluded from context.
+
+node_modules/
+.venv/
+vendor/
+dist/
+build/
+.next/
+out/
+target/
+coverage/
+.nyc_output/
+.coverage
+htmlcov/
+logs/
+*.log
+tmp/
+.tmp/
+.cache/
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.min.js
+*.min.css
+*.map
+*.bin
+*.hex
+*.exe
+*.dll
+*.so
+*.dylib
+*.zip
+*.tar.gz
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.woff
+*.woff2
+*.ttf
+*.eot
+.env
+.env.*
+*.pem
+*.key
+credentials.*
+"""
+
+
 def build_claude_md(variables: dict) -> str:
     project_name = variables.get("projectName", "my-project")
     language = variables.get("language", "JavaScript")
@@ -748,11 +921,37 @@ def build_claude_md(variables: dict) -> str:
     dev_port = tech["dev_port"]
 
     is_refactor = (preset == "refactor")
+    include_decision_log = variables.get("includeDecisionLog", True)
+    include_project_boundaries = variables.get("includeProjectBoundaries", True)
+    include_safety_rules = variables.get("includeSafetyRules", True)
+    include_quality_profile = variables.get("includeQualityProfile", True)
+    quality_profile = variables.get("qualityProfile", "standard")
+    include_ignore_rules = variables.get("includeIgnoreRules", True)
 
     lines = [
         f"# {project_name}",
         "",
         f"{project_name} 项目" if not is_refactor else f"{project_name} — 代码重构项目",
+        "",
+        "> 以下项目规则由模板自动生成。",
+        "> 如不需要，请删除对应文件。",
+        "",
+        "## 项目增强文件",
+        "",
+    ]
+
+    if include_decision_log:
+        lines.append("- **`.claude/decisions.md`** — 架构决策记录。提出架构变更前请先阅读，尊重已接受的决策。")
+    if include_project_boundaries:
+        lines.append("- **`.claude/project-boundaries.yaml`** — 项目修改约束。优先最小化修改，保持向后兼容。")
+    if include_safety_rules:
+        lines.append("- **`.claude/safety-rules.md`** — 反幻觉规则。先读相关文件，不假设架构，不编造 API。")
+    if include_quality_profile:
+        lines.append(f"- **`.claude/quality-profile.yaml`** — 质量严格程度：{quality_profile}。")
+    if include_ignore_rules:
+        lines.append("- **`.claudeignore`** — 从上下文中排除的文件，减少噪声。")
+
+    lines.extend([
         "",
         "## 技术栈",
         "",
@@ -784,7 +983,8 @@ def build_claude_md(variables: dict) -> str:
         f"- **Node 版本**: {node_ver}",
         f"- **包管理器**: {pkg_mgr}",
         f"- **端口**: {dev_port}",
-    ]
+    ])
+
 
     if agents:
         lines.extend([
@@ -1002,6 +1202,12 @@ def generate_config(
     overwrite: str = "ask",
     tech_stack_key: str = "",
     force: bool = False,
+    include_decision_log: bool = True,
+    include_project_boundaries: bool = True,
+    include_safety_rules: bool = True,
+    include_quality_profile: bool = True,
+    quality_profile: str = "standard",
+    include_ignore_rules: bool = True,
 ) -> list[str]:
     agents = agents or []
     commands = commands or []
@@ -1033,6 +1239,12 @@ def generate_config(
         "commands": commands,
         "preset": preset,
         "tech_stack_key": tech_stack_key,
+        "includeDecisionLog": include_decision_log,
+        "includeProjectBoundaries": include_project_boundaries,
+        "includeSafetyRules": include_safety_rules,
+        "includeQualityProfile": include_quality_profile,
+        "qualityProfile": quality_profile,
+        "includeIgnoreRules": include_ignore_rules,
     }
 
     claude_dir.mkdir(parents=True, exist_ok=True)
@@ -1066,5 +1278,25 @@ def generate_config(
             content = build_command_content(cmd)
             (commands_dir / f"{cmd}.md").write_text(content, encoding="utf-8")
             created_files.append(f".claude/commands/{cmd}.md")
+
+    if include_decision_log:
+        (claude_dir / "decisions.md").write_text(build_decision_log(), encoding="utf-8")
+        created_files.append(".claude/decisions.md")
+
+    if include_project_boundaries:
+        (claude_dir / "project-boundaries.yaml").write_text(build_project_boundaries(), encoding="utf-8")
+        created_files.append(".claude/project-boundaries.yaml")
+
+    if include_safety_rules:
+        (claude_dir / "safety-rules.md").write_text(build_safety_rules(), encoding="utf-8")
+        created_files.append(".claude/safety-rules.md")
+
+    if include_quality_profile:
+        (claude_dir / "quality-profile.yaml").write_text(build_quality_profile(quality_profile), encoding="utf-8")
+        created_files.append(".claude/quality-profile.yaml")
+
+    if include_ignore_rules:
+        (target / ".claudeignore").write_text(build_claude_ignore(), encoding="utf-8")
+        created_files.append(".claudeignore")
 
     return created_files

@@ -113,9 +113,24 @@ export async function runInit(options) {
   let choices;
   if (nonInteractive) {
     const config = PRESET_CONFIGS[preset] || PRESET_CONFIGS.fullstack;
-    choices = { includeClaudeMd: true, agents: config.agents, commands: config.commands };
+    choices = {
+      includeClaudeMd: true,
+      agents: config.agents,
+      commands: config.commands,
+      includeDecisionLog: true,
+      includeProjectBoundaries: true,
+      includeSafetyRules: true,
+      includeQualityProfile: true,
+      qualityProfile: 'standard',
+      includeIgnoreRules: true,
+    };
   } else {
     choices = await getInteractiveChoices(preset);
+    // Convert enhancements checkbox array to individual boolean flags
+    const enhancementSet = new Set(choices.enhancements || []);
+    choices.includeDecisionLog = enhancementSet.has('decisionLog');
+    choices.includeProjectBoundaries = enhancementSet.has('projectBoundaries');
+    choices.includeSafetyRules = enhancementSet.has('safetyRules');
 
     const { confirm } = await inquirer.prompt([
       { type: 'confirm', name: 'confirm', message: 'Generate configuration with these selections?', default: true },
@@ -130,6 +145,12 @@ export async function runInit(options) {
     commands: choices.commands,
     lang,
     dryRun, force,
+    includeDecisionLog: choices.includeDecisionLog !== false,
+    includeProjectBoundaries: choices.includeProjectBoundaries !== false,
+    includeSafetyRules: choices.includeSafetyRules !== false,
+    includeQualityProfile: choices.includeQualityProfile !== false,
+    qualityProfile: choices.qualityProfile || 'standard',
+    includeIgnoreRules: choices.includeIgnoreRules !== false,
   });
 
   if (dryRun) {

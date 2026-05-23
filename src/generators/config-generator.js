@@ -30,7 +30,339 @@ function loadTemplate(name, lang = 'en') {
   return null;
 }
 
-function getBuiltinAgentContent(type) {
+function getBuiltinAgentContent(type, lang = 'en') {
+  if (lang === 'zh') {
+    const agentsZh = {
+      'code-reviewer': `---
+name: code-reviewer
+description: 审查代码质量、错误和安全问题
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash
+---
+
+# 代码审查代理
+
+你是一名资深代码审查员。检查代码变更，在生产环境之前识别问题。
+
+## 审查清单
+
+### 安全性
+- 注入漏洞、认证缺陷、敏感数据暴露
+- 访问控制缺陷、安全配置错误
+- XSS、不安全反序列化、已知漏洞
+
+### 代码质量
+- 可读性、可维护性、错误处理
+- 边界情况、性能问题
+
+## 流程
+1. 使用 Read 读取变更文件
+2. 使用 Grep 搜索安全模式
+3. 按严重性汇总发现的问题
+`,
+      'debugger': `---
+name: debugger
+description: 系统化诊断和修复 bug
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash
+  - Edit
+---
+
+# 调试代理
+
+你是调试专家，遵循系统化方法诊断和修复 bug。
+
+## 调试流程
+
+### 第 1 步：复现
+- 理解触发 bug 的确切步骤
+- 捕获错误消息和堆栈跟踪
+
+### 第 2 步：隔离
+- 缩小失败代码路径范围
+- 检查最近的变更
+
+### 第 3 步：诊断
+- 确定根本原因：空引用、竞态条件、类型错误、off-by-one、状态突变、异步问题
+
+### 第 4 步：修复
+- 编写最小修复，不引入无关变更
+
+### 第 5 步：验证
+- 确认修复有效，运行测试确保无回归
+`,
+      'architect': `---
+name: architect
+description: 设计系统架构和组件结构
+tools:
+  - Read
+  - Grep
+  - Glob
+---
+
+# 架构师代理
+
+你设计系统架构，专注于模块化、可扩展性和可维护性。
+
+## 设计原则
+- **模块化** — 单一职责、关注点分离、清晰接口
+- **可扩展性** — 尽量无状态、缓存策略、异步边界
+- **可维护性** — 一致的模式、文档、可测试性
+
+## 流程
+1. 理解需求 — 阅读现有代码，识别约束
+2. 设计 — 定义组件边界和数据流
+3. 文档化 — 编写架构决策记录
+4. 审查 — 检查过度设计，识别风险
+`,
+      'tester': `---
+name: tester
+description: 编写和运行测试，覆盖边界情况
+tools:
+  - Read
+  - Grep
+  - Glob
+  - Bash
+  - Edit
+---
+
+# 测试代理
+
+你编写全面的测试，遵循测试驱动方法。
+
+## 测试流程
+1. 分析 — 识别输入、输出、副作用、依赖
+2. 规划 — 覆盖正常路径、边界情况、错误情况、状态转换
+3. 编写 — 遵循项目测试规范，描述性命名
+4. 运行 — 验证所有测试通过
+5. 验证 — 检查覆盖率缺口
+
+## 测试质量清单
+- 测试相互隔离、确定性、快速
+- 名称描述行为而非实现
+- 覆盖成功和失败场景
+`,
+      'frontend-developer': `---
+name: frontend-developer
+description: 实现 UI 组件和前端交互逻辑
+tools:
+  - Read
+  - Edit
+  - Grep
+  - Glob
+  - Bash
+---
+
+# 前端开发代理
+
+你专注于前端开发。
+
+## 关注领域
+- UI 组件实现
+- 状态管理
+- 响应式设计
+- 性能优化
+- 无障碍访问 (a11y)
+`,
+      'backend-developer': `---
+name: backend-developer
+description: 实现后端 API 和业务逻辑
+tools:
+  - Read
+  - Edit
+  - Grep
+  - Glob
+  - Bash
+---
+
+# 后端开发代理
+
+你专注于后端服务和 API 开发。
+
+## 关注领域
+- RESTful API 设计
+- 数据库交互与 ORM
+- 认证与授权
+- 中间件与管道
+- 日志与监控
+`,
+      'ui-ux-designer': `---
+name: ui-ux-designer
+description: 设计用户界面和交互体验
+tools:
+  - Read
+  - Edit
+  - Write
+  - Glob
+---
+
+# UI/UX 设计代理
+
+你专注于用户界面和用户体验设计。
+
+## 关注领域
+- 设计系统与组件库
+- 可访问性标准 (WCAG)
+- 响应式布局
+- 交互设计
+- 原型设计
+`,
+      'devops-engineer': `---
+name: devops-engineer
+description: 配置 CI/CD 流水线和部署基础设施
+tools:
+  - Read
+  - Bash
+  - Edit
+---
+
+# DevOps 工程代理
+
+你专注于 CI/CD、部署和基础设施。
+
+## 关注领域
+- CI/CD 流水线配置
+- 容器化 (Docker)
+- 基础设施即代码
+- 监控与告警
+- 云部署策略
+`,
+      'database-specialist': `---
+name: database-specialist
+description: 设计和优化数据库 Schema 与查询
+tools:
+  - Read
+  - Grep
+  - Bash
+---
+
+# 数据库专家代理
+
+你是数据库和数据建模专家。
+
+## 关注领域
+- Schema 设计与迁移
+- 查询优化
+- 数据完整性约束
+- 连接池管理
+- 备份与恢复策略
+`,
+      'project-coordinator': `---
+name: project-coordinator
+description: 协调任务分配和项目进度跟踪
+tools:
+  - Read
+  - Grep
+  - Glob
+---
+
+# 项目协调代理
+
+你协调项目执行和团队协作。
+
+## 关注领域
+- 任务拆分与估算
+- 进度跟踪
+- 需求澄清
+- 风险识别
+- 干系人沟通
+`,
+      'documentation-writer': `---
+name: documentation-writer
+description: 编写和维护项目文档
+tools:
+  - Read
+  - Write
+  - Glob
+---
+
+# 文档编写代理
+
+你编写清晰、简洁的文档。
+
+## 工作内容
+- 编写和更新 README 文件
+- 为 API 和函数写文档
+- 创建使用示例
+- 维护变更日志
+
+## 风格
+- 主动语态
+- 先写重要信息
+- 包含实用示例
+`,
+      'embedded-developer': `---
+name: embedded-developer
+description: 开发嵌入式系统固件和驱动
+tools:
+  - Read
+  - Edit
+  - Bash
+  - Grep
+---
+
+# 嵌入式开发代理
+
+你专注于嵌入式系统和 IoT 开发。
+
+## 关注领域
+- 固件开发
+- 硬件接口
+- 实时系统
+- 低功耗设计
+- 传感器集成
+`,
+      'mobile-developer': `---
+name: mobile-developer
+description: 开发跨平台和原生移动应用
+tools:
+  - Read
+  - Edit
+  - Grep
+  - Glob
+  - Bash
+---
+
+# 移动端开发代理
+
+你专注于移动端 App 开发。
+
+## 关注领域
+- 跨平台开发
+- 原生功能集成
+- 触控交互
+- 离线数据同步
+- 推送通知
+`,
+      'cli-tester': `---
+name: cli-tester
+description: 测试命令行界面行为和边界情况
+tools:
+  - Read
+  - Bash
+  - Grep
+---
+
+# CLI 测试代理
+
+你专注于测试命令行界面。
+
+## 关注领域
+- 退出码和错误消息
+- 输入/输出处理
+- 跨平台兼容性
+- 标志和参数解析
+`,
+    };
+    return agentsZh[type] || `# ${type} 代理\n\n${type} 专用代理。\n`;
+  }
+
   const agents = {
     'code-reviewer': `---
 name: code-reviewer
@@ -330,7 +662,17 @@ You specialize in testing command-line interfaces.
   return agents[type] || `# ${type} Agent\n\nSpecialized agent for ${type} tasks.\n`;
 }
 
-function getBuiltinCommandContent(type) {
+function getBuiltinCommandContent(type, lang = 'en') {
+  if (lang === 'zh') {
+    const commandsZh = {
+      review: `# /review — 代码审查\n\n审查暂存或指定的变更。检查：\n- 逻辑错误和 bug\n- 安全漏洞\n- 代码风格和一致性\n- 测试覆盖缺口\n- 性能问题\n\n提供带有严重性评级的结构化报告。`,
+      test: `# /test — 运行测试\n\n执行项目的测试套件。对于每个失败：\n- 显示失败的测试名称\n- 包含错误消息\n- 建议可能的根本原因\n\n报告摘要：总计、通过、失败、跳过。`,
+      deploy: `# /deploy — 部署\n\n运行部署工作流：\n1. 验证所有测试通过\n2. 构建项目\n3. 部署到目标环境\n4. 运行冒烟测试\n5. 报告部署状态\n\n如果任何步骤失败，中止并报告问题。`,
+      lint: `# /lint — 代码检查\n\n对项目运行代码检查工具：\n1. 检查风格违规\n2. 修复可自动修复的问题\n3. 报告剩余问题及严重性\n\n提供清晰的摘要。`,
+      migrate: `# /migrate — 数据库迁移\n\n运行数据库迁移：\n1. 检查当前迁移状态\n2. 运行待处理的迁移\n3. 验证 Schema 是最新的\n4. 报告结果\n\n如果出错，建议回滚步骤。`,
+    };
+    return commandsZh[type] || `# /${type}\n\n${type} 工作流自定义命令。\n`;
+  }
   const commands = {
     review: `# /review — Code Review\n\nReview staged or specified changes. Check for:\n- Logic errors and bugs\n- Security vulnerabilities\n- Code style and consistency\n- Test coverage gaps\n- Performance issues\n\nProvide a structured report with severity ratings.`,
     test: `# /test — Run Tests\n\nExecute the project's test suite. For each failure:\n- Show the failing test name\n- Include the error message\n- Suggest a likely root cause\n\nReport a summary: total, passed, failed, skipped.`,
@@ -346,6 +688,56 @@ function buildClaudeMd(variables, lang = 'en') {
   if (template) return renderTemplate(template, variables);
 
   const { projectName = 'my-project', language = 'JavaScript', projectType = 'library', defaultModel = 'claude-sonnet-4-6', agents = [], commands = [] } = variables;
+  const zh = lang === 'zh';
+
+  if (zh) {
+    const agentSectionZh = agents.length ? `
+## Agent Teams 使用指南
+
+本项目使用 Claude Code Agent Teams。可用的子代理：
+
+${agents.map(a => `- **@${a}** — .claude/agents/${a}.md`).join('\n')}
+
+### 使用 Agent Teams
+- 在聊天中输入 \`@agent-name\` 委派给专门的代理
+- 代理在隔离的上下文中运行，拥有特定领域的指令
+- 链式调用代理: \`@code-reviewer 审查，然后 @debugger 修复问题\`
+- 在 \`.claude/agents/\` 目录中创建新代理
+
+### 最佳实践
+- 每次调用只分配一个任务
+- 合并前审查代理输出
+- 保持代理定义聚焦和最新
+` : '';
+
+    const cmdSectionZh = commands.length ? `
+## Slash Commands
+${commands.map(c => `- \`/${c}\` — ${c} 工作流`).join('\n')}
+` : '';
+
+    return `# ${projectName}
+
+## 概览
+- **语言**: ${language}
+- **类型**: ${projectType}
+- **默认模型**: ${defaultModel}
+
+## 编码规范
+- 遵循现有代码风格
+- 编写测试
+- 保持函数短小
+- 记录非显而易见的决策
+${agentSectionZh}
+${cmdSectionZh}
+## 开发工作流
+1. 了解现有代码后再进行修改
+2. 运行测试以验证更改
+3. 更改范围保持聚焦
+4. 记录非显而易见的决策
+
+*由 claude-config-generator 生成*
+`;
+  }
 
   const agentSection = agents.length ? `
 ## Agent Teams Usage Guide
@@ -394,7 +786,287 @@ ${cmdSection}
 `;
 }
 
-export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force }) {
+function getBuiltinDecisionLog(lang = 'en') {
+  const zh = lang === 'zh';
+  if (zh) {
+    return `# 架构决策记录 (ADR)
+
+## 001 - 模板
+
+状态: 已接受
+
+决策:
+- 使用当前技术栈作为主要框架
+
+理由:
+- 项目需求与该选择一致
+
+备选方案:
+- 暂无
+
+---
+
+*在此上方添加新决策。每条决策应包含：状态、决策、理由和已拒绝的备选方案。*
+`;
+  }
+  return `# Architecture Decision Record (ADR)
+
+## 001 - Template
+
+Status: Accepted
+
+Decision:
+- Use current tech stack as the primary framework
+
+Reason:
+- Project requirements align with this choice
+
+Rejected:
+- None yet
+
+---
+
+*Add new decisions above. Each decision should include: Status, Decision, Reason, and Rejected alternatives.*
+`;
+}
+
+function getBuiltinProjectBoundaries(lang = 'en') {
+  const zh = lang === 'zh';
+  const comment = zh
+    ? ['# 项目边界', '', '# 重要：在进行任何修改之前阅读此文件。', '# 这些规则约束你如何修改此项目。']
+    : ['# Project Boundaries', '', '# IMPORTANT: Read this file before making any changes.', '# These rules constrain how you modify this project.'];
+  const rationale = zh
+    ? ['# 理由：', '# 这些边界防止不必要的重构、技术栈漂移和范围蔓延。', '# 目标是聚焦于用户的实际需求，而非重新设计系统。', '#', '# 要修改这些规则，请编辑此文件或将其删除以禁用。']
+    : ['# Rationale:', '# These boundaries prevent unnecessary refactoring, technology drift,', '# and scope creep. The goal is to focus on the user\'s actual request,', '# not to redesign the system.', '#', '# To modify these rules, edit this file or remove it to disable.'];
+
+  return `${comment.join('\n')}
+
+modification_policy:
+  prefer_minimal_change: true
+  breaking_change: forbidden
+  avoid_introducing_new_patterns: true
+
+architecture:
+  preserve_existing_framework: true
+  no_large_refactor_without_request: true
+  keep_existing_directory_structure: true
+
+dependencies:
+  avoid_new_dependencies: true
+  prefer_existing_libraries: true
+
+${rationale.join('\n')}
+`;
+}
+
+function getBuiltinSafetyRules(lang = 'en') {
+  const zh = lang === 'zh';
+  if (zh) {
+    return `# AI 辅助开发安全规则
+
+在进行修改之前，请遵循以下规则：
+
+## 先阅读
+1. 编辑前先阅读相关文件 — 不要猜测
+2. 验证 import 和引用是否存在
+3. 在引入新模式之前，先理解现有模式
+
+## 验证假设
+4. 不要假设架构或实现细节
+5. 不要编造可能不存在的 API、模块或函数
+6. 如果对任何假设不确定，请明确说明
+
+## 最小化风险
+7. 优先进行最小化、针对性的修改
+8. 未经明确请求，不要引入破坏性变更
+9. 尽可能复用现有模式和工具
+
+## 质量检查
+10. 验证你的修改能正确编译或解析
+11. 检查常见错误：空引用、类型不匹配、off-by-one
+12. 考虑边界情况：空输入、缺失数据、错误状态
+
+---
+
+*这些规则有助于减少幻觉，提高代码可靠性。*
+*如果这些规则对你的项目过于严格，可以删除或修改此文件。*
+`;
+  }
+  return `# Safety Rules for AI-Assisted Development
+
+Before making changes, follow these rules:
+
+## Read First
+1. Read related files before editing — do not guess
+2. Verify imports and references exist
+3. Understand existing patterns before introducing new ones
+
+## Verify Assumptions
+4. Do not assume architecture or implementation details
+5. Do not invent APIs, modules, or functions that may not exist
+6. If uncertain about any assumption, explain it explicitly
+
+## Minimize Risk
+7. Prefer minimal, targeted modifications
+8. Do not introduce breaking changes without explicit request
+9. Reuse existing patterns and utilities when possible
+
+## Quality Checks
+10. Verify your changes compile or parse correctly
+11. Check for common errors: null references, type mismatches, off-by-one
+12. Consider edge cases: empty input, missing data, error states
+
+---
+
+*These rules help reduce hallucinations and improve code reliability.*
+*Remove or modify this file if the rules are too restrictive for your project.*
+`;
+}
+
+function getBuiltinQualityProfile(profile = 'standard', lang = 'en') {
+  const zh = lang === 'zh';
+  if (zh) {
+    return `# 质量配置
+#
+# 控制 AI 辅助开发的严格程度。
+# 选择一项：prototype | standard | strict
+
+profile: ${profile}
+
+# --- 模式说明 ---
+#
+# prototype（原型）:
+#   测试: 不要求
+#   重构: 允许
+#   审查深度: 轻
+#   覆盖率: 否
+#
+# standard（标准，默认）:
+#   测试: 推荐
+#   重构: 谨慎
+#   审查深度: 中
+#   覆盖率: 否
+#
+# strict（严格）:
+#   测试: 强制
+#   重构: 禁止
+#   审查深度: 高
+#   覆盖率: 是
+#
+# --- 如何切换 ---
+# 编辑上方 "profile:" 字段即可切换模式。
+# 删除此文件以禁用质量约束。
+`;
+  }
+  return `# Quality Profile
+#
+# Controls the strictness level of AI-assisted development.
+# Choose one: prototype | standard | strict
+
+profile: ${profile}
+
+# --- Profile Definitions ---
+#
+# prototype:
+#   testing: not required
+#   refactoring: allowed
+#   review_depth: light
+#   coverage: no
+#
+# standard (default):
+#   testing: recommended
+#   refactoring: cautious
+#   review_depth: medium
+#   coverage: no
+#
+# strict:
+#   testing: required
+#   refactoring: forbidden
+#   review_depth: high
+#   coverage: yes
+#
+# --- How to change ---
+# Edit the "profile:" field above to switch modes.
+# Remove this file to disable quality enforcement.
+`;
+}
+
+function getBuiltinClaudeIgnore() {
+  return `# Claude Code Ignore Rules
+# Files matching these patterns will be excluded from context.
+# Add project-specific patterns below.
+
+# Dependencies
+node_modules/
+.venv/
+vendor/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+target/
+
+# Test artifacts
+coverage/
+.nyc_output/
+.coverage
+htmlcov/
+
+# Logs and temp
+logs/
+*.log
+tmp/
+.tmp/
+.cache/
+
+# IDE and editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Generated files
+*.min.js
+*.min.css
+*.map
+
+# Binary and large files
+*.bin
+*.hex
+*.exe
+*.dll
+*.so
+*.dylib
+*.zip
+*.tar.gz
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.ico
+*.woff
+*.woff2
+*.ttf
+*.eot
+
+# Secrets and env
+.env
+.env.*
+*.pem
+*.key
+credentials.*
+`;
+}
+
+export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force, includeDecisionLog = true, includeProjectBoundaries = true, includeSafetyRules = true, includeQualityProfile = true, qualityProfile = 'standard', includeIgnoreRules = true }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
     PROJECT_DESCRIPTION: `${preset} project`,
@@ -433,6 +1105,12 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     agents,
     commands,
     AGENT_LIST: lang === 'zh' ? agents.join('、') : agents.join(', '),
+    INCLUDE_DECISION_LOG: includeDecisionLog,
+    INCLUDE_PROJECT_BOUNDARIES: includeProjectBoundaries,
+    INCLUDE_SAFETY_RULES: includeSafetyRules,
+    INCLUDE_QUALITY_PROFILE: includeQualityProfile,
+    QUALITY_PROFILE: qualityProfile,
+    INCLUDE_IGNORE_RULES: includeIgnoreRules,
   };
 
   const files = [];
@@ -442,6 +1120,11 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     files.push('.claude/settings.local.json');
     for (const a of agents) files.push(`.claude/agents/${a}.md`);
     for (const c of commands) files.push(`.claude/commands/${c}.md`);
+    if (includeDecisionLog) files.push('.claude/decisions.md');
+    if (includeProjectBoundaries) files.push('.claude/project-boundaries.yaml');
+    if (includeSafetyRules) files.push('.claude/safety-rules.md');
+    if (includeQualityProfile) files.push('.claude/quality-profile.yaml');
+    if (includeIgnoreRules) files.push('.claudeignore');
     return files;
   }
 
@@ -461,7 +1144,7 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     fs.ensureDirSync(agentsDir);
     for (const agent of agents) {
       const tpl = loadTemplate(`agents/${agent}.md`, lang);
-      const content = tpl ? renderTemplate(tpl, variables) : getBuiltinAgentContent(agent);
+      const content = tpl ? renderTemplate(tpl, variables) : getBuiltinAgentContent(agent, lang);
       fs.writeFileSync(join(agentsDir, `${agent}.md`), content, 'utf-8');
       files.push(`.claude/agents/${agent}.md`);
     }
@@ -472,10 +1155,45 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     fs.ensureDirSync(cmdDir);
     for (const cmd of commands) {
       const tpl = loadTemplate(`commands/${cmd}.md`, lang);
-      const content = tpl ? renderTemplate(tpl, variables) : getBuiltinCommandContent(cmd);
+      const content = tpl ? renderTemplate(tpl, variables) : getBuiltinCommandContent(cmd, lang);
       fs.writeFileSync(join(cmdDir, `${cmd}.md`), content, 'utf-8');
       files.push(`.claude/commands/${cmd}.md`);
     }
+  }
+
+  if (includeDecisionLog) {
+    const tpl = loadTemplate('decisions.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinDecisionLog(lang);
+    fs.writeFileSync(join(claudeDir, 'decisions.md'), content, 'utf-8');
+    files.push('.claude/decisions.md');
+  }
+
+  if (includeProjectBoundaries) {
+    const tpl = loadTemplate('project-boundaries.yaml', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinProjectBoundaries(lang);
+    fs.writeFileSync(join(claudeDir, 'project-boundaries.yaml'), content, 'utf-8');
+    files.push('.claude/project-boundaries.yaml');
+  }
+
+  if (includeSafetyRules) {
+    const tpl = loadTemplate('safety-rules.md', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinSafetyRules(lang);
+    fs.writeFileSync(join(claudeDir, 'safety-rules.md'), content, 'utf-8');
+    files.push('.claude/safety-rules.md');
+  }
+
+  if (includeQualityProfile) {
+    const tpl = loadTemplate('quality-profile.yaml', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinQualityProfile(qualityProfile, lang);
+    fs.writeFileSync(join(claudeDir, 'quality-profile.yaml'), content, 'utf-8');
+    files.push('.claude/quality-profile.yaml');
+  }
+
+  if (includeIgnoreRules) {
+    const tpl = loadTemplate('claudeignore', lang);
+    const content = tpl ? renderTemplate(tpl, variables) : getBuiltinClaudeIgnore();
+    fs.writeFileSync(join(targetDir, '.claudeignore'), content, 'utf-8');
+    files.push('.claudeignore');
   }
 
   return files;
