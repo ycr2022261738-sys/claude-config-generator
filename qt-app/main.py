@@ -210,7 +210,7 @@ PRESET_DISPLAY = {
     "fullstack": {
         "name": "Fullstack",
         "description": "全栈 Web 应用（9 个代理，3 个命令）",
-        "tech_stack": "React 18+, TypeScript, Node.js, Express",
+        "tech_stack": "Next.js 14+, TypeScript, FastAPI, PostgreSQL",
         "project_type": "fullstack",
         "agents": [
             "code-reviewer", "debugger", "architect", "tester",
@@ -219,7 +219,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "react-node",
+        "tech_stack_keys": ["nextjs", "python-fastapi"],
     },
     "backend": {
         "name": "Backend",
@@ -232,7 +232,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "python-fastapi",
+        "tech_stack_keys": ["python-fastapi"],
     },
     "cli": {
         "name": "CLI",
@@ -242,12 +242,12 @@ PRESET_DISPLAY = {
         "agents": ["code-reviewer", "debugger", "tester"],
         "commands": ["review", "test"],
         "enable_hooks": False,
-        "tech_stack_key": "node-express",
+        "tech_stack_keys": ["node-express"],
     },
     "frontend": {
         "name": "Frontend",
         "description": "纯前端开发（7 个代理，3 个命令）",
-        "tech_stack": "Next.js 14+, React 18+, TypeScript",
+        "tech_stack": "Next.js 14+, TypeScript, Tailwind CSS",
         "project_type": "frontend",
         "agents": [
             "frontend-developer", "ui-ux-designer", "code-reviewer",
@@ -255,12 +255,12 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "nextjs",
+        "tech_stack_keys": ["nextjs"],
     },
     "embedded": {
         "name": "Embedded",
         "description": "嵌入式/IoT 开发（7 个代理，2 个命令）",
-        "tech_stack": "C11/C17, ARM GCC, FreeRTOS",
+        "tech_stack": "C, C++, FreeRTOS, GCC, ARM, STM32 HAL",
         "project_type": "embedded",
         "agents": [
             "code-reviewer", "debugger", "architect", "tester",
@@ -268,12 +268,12 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test"],
         "enable_hooks": False,
-        "tech_stack_key": "c-embedded",
+        "tech_stack_keys": ["c-embedded"],
     },
     "mobile": {
         "name": "Mobile",
         "description": "移动端 App 开发（7 个代理，3 个命令）",
-        "tech_stack": "React Native, Expo, TypeScript",
+        "tech_stack": "Expo (React Native), TypeScript",
         "project_type": "mobile",
         "agents": [
             "code-reviewer", "debugger", "architect", "tester",
@@ -281,7 +281,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "react-native",
+        "tech_stack_keys": ["react-native"],
     },
     "refactor": {
         "name": "Refactor",
@@ -294,12 +294,12 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test"],
         "enable_hooks": False,
-        "tech_stack_key": "other",
+        "tech_stack_keys": ["other"],
     },
     "all": {
         "name": "All",
         "description": "一键全部代理（13 个代理，3 个命令）",
-        "tech_stack": "React 18+, TypeScript, Node.js, Express",
+        "tech_stack": "全代理，自由选择技术栈",
         "project_type": "all",
         "agents": [
             "code-reviewer", "debugger", "architect", "tester",
@@ -310,7 +310,7 @@ PRESET_DISPLAY = {
         ],
         "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
-        "tech_stack_key": "react-node",
+        "tech_stack_keys": [],
     },
     "custom": {
         "name": "Custom",
@@ -320,7 +320,7 @@ PRESET_DISPLAY = {
         "agents": [],
         "commands": [],
         "enable_hooks": True,
-        "tech_stack_key": "",
+        "tech_stack_keys": [],
     },
 }
 
@@ -330,6 +330,9 @@ LANGUAGE_MAP = {
     "Python": "python",
     "Go": "go",
     "Rust": "rust",
+    "C": "c",
+    "C++": "cpp",
+    "Java": "java",
     "Other": "other",
 }
 
@@ -337,6 +340,10 @@ MODEL_MAP = {
     "Sonnet 4.6": "claude-sonnet-4-6",
     "Opus 4.7": "claude-opus-4-7",
     "Haiku 4.5": "claude-haiku-4-5",
+    "DeepSeek V4 Pro": "deepseek-v4-pro",
+    "DeepSeek V4 Flash": "deepseek-v4-flash",
+    "MiMo V2.5 Pro": "mimo-v2.5-pro",
+    "MiMo V2.5": "mimo-v2.5",
 }
 
 PROJECT_TYPE_MAP = {
@@ -359,15 +366,15 @@ OVERWRITE_MAP = {
 TECH_STACK_OPTIONS = {
     "react-node": {"name": "React + Node.js", "desc": "React 18+ 前端 + Express/Node.js 后端"},
     "vue-node": {"name": "Vue + Node.js", "desc": "Vue 3 前端 + Express/Node.js 后端"},
-    "nextjs": {"name": "Next.js", "desc": "Next.js 全栈框架，React 服务端渲染"},
-    "node-express": {"name": "Node.js + Express", "desc": "Node.js 后端 + Express 框架"},
-    "python-fastapi": {"name": "Python FastAPI", "desc": "Python 3.11+ FastAPI 后端"},
+    "nextjs": {"name": "Next.js", "desc": "Next.js 14+, React 18+, TypeScript, Tailwind CSS"},
+    "node-express": {"name": "Node.js + Express", "desc": "Node.js, Express, Commander, Inquirer"},
+    "python-fastapi": {"name": "Python FastAPI", "desc": "Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL"},
     "python-django": {"name": "Python Django", "desc": "Django 全栈 Web 框架"},
     "go-gin": {"name": "Go + Gin", "desc": "Go 语言 Gin 框架后端"},
     "rust-actix": {"name": "Rust + Actix", "desc": "Rust Actix Web 框架"},
-    "react-native": {"name": "React Native", "desc": "React Native + Expo 跨平台移动端"},
+    "react-native": {"name": "React Native", "desc": "Expo (React Native), TypeScript"},
     "electron": {"name": "Electron", "desc": "Electron 桌面应用"},
-    "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C11/C17, ARM GCC, FreeRTOS"},
+    "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C, C++, FreeRTOS, GCC, ARM, STM32 HAL"},
     "other": {"name": "其他", "desc": "使用项目现有技术栈或自定义"},
 }
 
@@ -715,11 +722,9 @@ class TechStackPage(QWidget):
             "custom_tech_stack": ", ".join(custom),
         }
 
-    def set_defaults(self, tech_stack_key):
+    def set_defaults(self, tech_stack_keys):
         for key, cb in self.tech_checkboxes.items():
-            cb.setChecked(False)
-        if tech_stack_key and tech_stack_key in self.tech_checkboxes:
-            self.tech_checkboxes[tech_stack_key].setChecked(True)
+            cb.setChecked(key in (tech_stack_keys or []))
         self.custom_tech.clear()
 
     def reset(self):
@@ -1257,7 +1262,7 @@ class MainWindow(QMainWindow):
     def _go_agents_to_techstack(self):
         self.state.update(self.agents_page.get_values())
         info = PRESET_DISPLAY.get(self.current_preset, {})
-        self.techstack_page.set_defaults(info.get("tech_stack_key", ""))
+        self.techstack_page.set_defaults(info.get("tech_stack_keys", []))
         self._navigate(2, 2)
 
     def _go_techstack_to_commands(self):

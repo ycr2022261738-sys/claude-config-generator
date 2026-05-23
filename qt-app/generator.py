@@ -219,7 +219,7 @@ _TECH_STACK_MAP = {
         "dev_port": "5173",
     },
     "nextjs": {
-        "tech_stack": "Next.js 14+, React 18+, TypeScript",
+        "tech_stack": "Next.js 14+, React 18+, TypeScript, Tailwind CSS",
         "project_structure": (
             "src/\n├── app/\n│   ├── layout.tsx\n│   ├── page.tsx\n"
             "│   └── api/\n├── components/\n├── lib/"
@@ -233,7 +233,7 @@ _TECH_STACK_MAP = {
         "dev_port": "3000",
     },
     "node-express": {
-        "tech_stack": "Node.js, Express",
+        "tech_stack": "Node.js, Express, Commander, Inquirer",
         "project_structure": (
             "server/\n├── src/\n│   ├── routes/\n│   ├── services/\n"
             "│   ├── middleware/\n│   └── index.js"
@@ -247,7 +247,7 @@ _TECH_STACK_MAP = {
         "dev_port": "3000",
     },
     "python-fastapi": {
-        "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy",
+        "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL",
         "project_structure": "app/\n├── main.py\n├── api/\n├── models/\n├── services/",
         "build_command": "npm run build",
         "test_command": "npm test",
@@ -300,7 +300,7 @@ _TECH_STACK_MAP = {
         "dev_port": "8080",
     },
     "react-native": {
-        "tech_stack": "React Native, Expo, TypeScript",
+        "tech_stack": "Expo (React Native), TypeScript",
         "project_structure": (
             "src/\n├── screens/\n├── components/\n├── navigation/\n"
             "├── services/\n└── App.tsx"
@@ -328,7 +328,7 @@ _TECH_STACK_MAP = {
         "dev_port": "5173",
     },
     "c-embedded": {
-        "tech_stack": "C11/C17, ARM GCC, FreeRTOS",
+        "tech_stack": "C, C++, FreeRTOS, GCC, ARM, STM32 HAL",
         "project_structure": (
             "src/\n├── main.c\n├── drivers/\n├── hal/\n"
             "├── app/\n├── config/\n└── Makefile"

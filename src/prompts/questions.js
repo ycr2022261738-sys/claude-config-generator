@@ -16,7 +16,7 @@ export function getQuestions() {
       type: 'list',
       name: 'language',
       message: 'What is the primary language / tech stack?',
-      choices: ['JavaScript', 'TypeScript', 'Python', 'Go', 'Rust', 'Other'],
+      choices: ['JavaScript', 'TypeScript', 'Python', 'Go', 'Rust', 'C', 'C++', 'Java', 'Other'],
     },
     {
       type: 'list',
@@ -38,6 +38,10 @@ export function getQuestions() {
         { name: 'Claude Sonnet 4.6 (balanced)', value: 'claude-sonnet-4-6' },
         { name: 'Claude Opus 4.7 (best quality)', value: 'claude-opus-4-7' },
         { name: 'Claude Haiku 4.5 (fast)', value: 'claude-haiku-4-5' },
+        { name: 'DeepSeek V4 Pro', value: 'deepseek-v4-pro' },
+        { name: 'DeepSeek V4 Flash', value: 'deepseek-v4-flash' },
+        { name: 'MiMo V2.5 Pro', value: 'mimo-v2.5-pro' },
+        { name: 'MiMo V2.5', value: 'mimo-v2.5' },
       ],
     },
     {
