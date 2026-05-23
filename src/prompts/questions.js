@@ -1,9 +1,26 @@
 import path from 'path';
 
+const ALL_AGENTS = [
+  { name: 'Code Reviewer', value: 'code-reviewer', checked: true },
+  { name: 'Debugger', value: 'debugger', checked: true },
+  { name: 'Architect', value: 'architect', checked: true },
+  { name: 'Tester', value: 'tester', checked: true },
+  { name: 'Frontend Developer', value: 'frontend-developer' },
+  { name: 'Backend Developer', value: 'backend-developer' },
+  { name: 'UI/UX Designer', value: 'ui-ux-designer' },
+  { name: 'DevOps Engineer', value: 'devops-engineer' },
+  { name: 'Database Specialist', value: 'database-specialist' },
+  { name: 'Project Coordinator', value: 'project-coordinator' },
+  { name: 'Documentation Writer', value: 'documentation-writer' },
+  { name: 'Embedded Developer', value: 'embedded-developer' },
+  { name: 'Mobile Developer', value: 'mobile-developer' },
+];
+
 /**
  * Returns the full set of interactive questions for the CLI init prompt.
+ * @param {string} [preset] - Optional preset name, 'custom' shows all agents unchecked
  */
-export function getQuestions() {
+export function getQuestions(preset) {
   return [
     {
       type: 'input',
@@ -35,21 +52,18 @@ export function getQuestions() {
       name: 'defaultModel',
       message: 'Which Claude model do you want as the default?',
       choices: [
-        { name: 'Claude Sonnet 4.5 (balanced)', value: 'claude-sonnet-4-5' },
-        { name: 'Claude Opus 4.5 (best quality)', value: 'claude-opus-4-5' },
-        { name: 'Claude Haiku 4.5 (fast)', value: 'claude-haiku-4-5' },
+        { name: 'Claude Sonnet 4.6 (balanced)', value: 'claude-sonnet-4-6' },
+        { name: 'Claude Opus 4.6 (best quality)', value: 'claude-opus-4-6' },
+        { name: 'Claude Haiku 4.5 (fast)', value: 'claude-haiku-4-5-20251001' },
       ],
     },
     {
       type: 'checkbox',
       name: 'agents',
       message: 'Which agent modes would you like to include?',
-      choices: [
-        { name: 'Code Reviewer', value: 'code-reviewer', checked: true },
-        { name: 'Debugger', value: 'debugger', checked: true },
-        { name: 'Architect', value: 'architect', checked: true },
-        { name: 'Tester', value: 'tester', checked: true },
-      ],
+      choices: preset === 'custom'
+        ? ALL_AGENTS.map(a => ({ ...a, checked: false }))
+        : ALL_AGENTS.filter(a => a.checked !== undefined),
     },
     {
       type: 'checkbox',

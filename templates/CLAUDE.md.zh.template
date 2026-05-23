@@ -67,9 +67,9 @@ Agent 工具:
   prompt: "调查 src/auth/token.ts 中的 token 刷新 bug"
 ```
 
-可用的子代理类型: `Explore`、`Plan`、`AskQuestion`、`Debug`。
+可用的内置子代理类型（直接传入 `subagent_type` 参数）: `Explore`、`Plan`、`AskQuestion`、`Debug`。
 
-对于自定义代理定义（如 code-reviewer、debugger、architect、tester），在 `.claude/agents/` 中定义为带 YAML frontmatter 的 markdown 文件。
+对于自定义代理定义（如 {{AGENT_LIST}}），在 `.claude/agents/` 中定义为带 YAML frontmatter 的 markdown 文件。
 
 ### 共享任务列表
 

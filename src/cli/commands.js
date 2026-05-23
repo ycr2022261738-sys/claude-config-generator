@@ -8,18 +8,68 @@ import { getQuestions, getPresetQuestions } from '../prompts/questions.js';
 const PRESET_CONFIGS = {
   fullstack: {
     name: 'Fullstack',
-    agents: ['code-reviewer', 'debugger', 'architect', 'tester'],
+    agents: [
+      'code-reviewer', 'debugger', 'architect', 'tester',
+      'frontend-developer', 'backend-developer', 'ui-ux-designer',
+      'devops-engineer', 'database-specialist',
+    ],
     commands: ['review', 'test', 'deploy'],
   },
   backend: {
     name: 'Backend',
-    agents: ['code-reviewer', 'debugger', 'architect'],
+    agents: [
+      'code-reviewer', 'debugger', 'architect',
+      'backend-developer', 'database-specialist', 'devops-engineer',
+    ],
     commands: ['review', 'test', 'deploy'],
   },
   cli: {
     name: 'CLI Tool',
     agents: ['code-reviewer', 'debugger', 'tester'],
     commands: ['review', 'test'],
+  },
+  frontend: {
+    name: 'Frontend',
+    agents: [
+      'frontend-developer', 'ui-ux-designer', 'code-reviewer',
+      'debugger', 'tester', 'project-coordinator', 'documentation-writer',
+    ],
+    commands: ['review', 'test', 'deploy'],
+  },
+  embedded: {
+    name: 'Embedded',
+    agents: [
+      'code-reviewer', 'debugger', 'architect', 'tester',
+      'embedded-developer', 'devops-engineer', 'documentation-writer',
+    ],
+    commands: ['review', 'test'],
+  },
+  mobile: {
+    name: 'Mobile',
+    agents: [
+      'code-reviewer', 'debugger', 'architect', 'tester',
+      'mobile-developer', 'ui-ux-designer', 'project-coordinator',
+    ],
+    commands: ['review', 'test', 'deploy'],
+  },
+  refactor: {
+    name: 'Refactor',
+    agents: [
+      'code-reviewer', 'debugger', 'architect', 'tester',
+      'project-coordinator', 'documentation-writer',
+    ],
+    commands: ['review', 'test'],
+  },
+  all: {
+    name: 'All',
+    agents: [
+      'code-reviewer', 'debugger', 'architect', 'tester',
+      'frontend-developer', 'backend-developer', 'ui-ux-designer',
+      'devops-engineer', 'database-specialist',
+      'project-coordinator', 'documentation-writer',
+      'embedded-developer', 'mobile-developer',
+    ],
+    commands: ['review', 'test', 'deploy'],
   },
 };
 
@@ -29,7 +79,7 @@ function resolveTargetDir() {
 
 async function getInteractiveChoices(preset) {
   const presetOverrides = getPresetQuestions(preset);
-  const questions = getQuestions();
+  const questions = getQuestions(preset);
 
   const mergedQuestions = questions.map(q => {
     if (presetOverrides[q.name] !== undefined) {
@@ -42,7 +92,7 @@ async function getInteractiveChoices(preset) {
 }
 
 export async function runInit(options) {
-  const { preset = 'fullstack', yes = false, force = false, dryRun = false } = options;
+  const { preset = 'fullstack', yes = false, force = false, dryRun = false, lang = 'en' } = options;
   const targetDir = resolveTargetDir();
   const claudeDir = join(targetDir, '.claude');
 
@@ -78,6 +128,7 @@ export async function runInit(options) {
     includeClaudeMd: choices.includeClaudeMd !== false,
     agents: choices.agents,
     commands: choices.commands,
+    lang,
     dryRun, force,
   });
 

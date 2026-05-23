@@ -15,6 +15,15 @@ const PRESET_OVERRIDES = {
   'cli-tool': {
     permissionLevel: 'full',
   },
+  embedded: {
+    permissionLevel: 'full',
+  },
+  mobile: {
+    permissionLevel: 'default',
+  },
+  refactor: {
+    permissionLevel: 'default',
+  },
 };
 
 /**
@@ -23,21 +32,32 @@ const PRESET_OVERRIDES = {
  * @param {Object} variables - Template variables (must include projectType, defaultModel, etc.)
  * @param {string} templatesDir - Path to the package templates directory
  * @param {string} outputDir - Target project output directory
+ * @param {string} [lang='en'] - Language code for template selection
  * @returns {Promise<string>} Path to the written file
  */
-export async function generateSettings(variables, templatesDir, outputDir) {
-  const templatePath = path.join(templatesDir, 'settings.json.template');
-  const templateExists = await fs.pathExists(templatePath);
+export async function generateSettings(variables, templatesDir, outputDir, lang = 'en') {
+  // Try language-specific template first
+  const candidates = lang === 'zh'
+    ? ['settings.json.zh.template', 'settings.json.template']
+    : ['settings.json.template'];
 
   let settings = {};
+  let rendered = null;
 
-  if (templateExists) {
-    const rendered = await renderTemplateFile(templatePath, variables);
+  for (const candidate of candidates) {
+    const templatePath = path.join(templatesDir, candidate);
+    if (await fs.pathExists(templatePath)) {
+      rendered = await renderTemplateFile(templatePath, variables);
+      break;
+    }
+  }
+
+  if (rendered) {
     settings = JSON.parse(rendered);
   } else {
     // Default settings when no template exists
     settings = {
-      model: variables.defaultModel || 'claude-sonnet-4-5',
+      model: variables.defaultModel || 'claude-sonnet-4-6',
       projectType: variables.projectType || 'library',
     };
   }

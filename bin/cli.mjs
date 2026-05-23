@@ -22,6 +22,7 @@ program
   .command('init')
   .description('Initialize .claude/ configuration directory')
   .option('--preset <name>', 'Use a preset configuration (fullstack, backend, cli)', 'fullstack')
+  .option('--lang <lang>', 'Language for generated content (zh, en)', 'en')
   .option('-y, --yes', 'Non-interactive mode with defaults')
   .option('-f, --force', 'Overwrite existing files without prompting')
   .option('--dry-run', 'Show what would be created without writing files')

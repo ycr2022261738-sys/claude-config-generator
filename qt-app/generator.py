@@ -558,7 +558,7 @@ def build_agent_content(agent_type: str) -> str:
         ),
         "ui-ux-designer": (
             '---\nname: ui-ux-designer\ndescription: 设计用户界面和交互体验\n'
-            'tools:\n  - Read\n  - Glob\n---\n\n'
+            'tools:\n  - Read\n  - Edit\n  - Write\n  - Glob\n---\n\n'
             "# UI/UX 设计代理\n\n"
             "你专注于用户界面和用户体验设计。\n\n"
             "## 关注领域\n"
@@ -730,7 +730,7 @@ def build_claude_md(variables: dict) -> str:
     project_name = variables.get("projectName", "my-project")
     language = variables.get("language", "JavaScript")
     project_type = variables.get("projectType", "library")
-    default_model = variables.get("defaultModel", "claude-sonnet-4-5")
+    default_model = variables.get("defaultModel", "claude-sonnet-4-6")
     agents = variables.get("agents", [])
     commands = variables.get("commands", [])
     preset = variables.get("preset", "")
@@ -919,7 +919,7 @@ def build_claude_md(variables: dict) -> str:
 
 def build_settings(variables: dict) -> dict:
     project_name = variables.get("projectName", "my-project")
-    default_model = variables.get("defaultModel", "claude-sonnet-4-5")
+    default_model = variables.get("defaultModel", "claude-sonnet-4-6")
     language = variables.get("language", "javascript")
     preset = variables.get("preset", "")
     tech_stack_key = variables.get("tech_stack_key", "")
@@ -936,7 +936,7 @@ def build_settings(variables: dict) -> dict:
         "model": default_model,
         "permissions": {
             "allow": [
-                "read", "edit", "glob", "grep", "bash", "write", "notebook_edit",
+                "Read", "Edit", "Glob", "Grep", "Bash", "Write", "NotebookEdit",
             ],
             "deny": [],
             "custom": {
@@ -994,7 +994,7 @@ def generate_config(
     project_name: str = "",
     language: str = "JavaScript",
     project_type: str = "library",
-    default_model: str = "claude-sonnet-4-5",
+    default_model: str = "claude-sonnet-4-6",
     include_claude_md: bool = True,
     agents: Optional[list[str]] = None,
     commands: Optional[list[str]] = None,

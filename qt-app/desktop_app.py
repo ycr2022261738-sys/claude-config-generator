@@ -28,7 +28,7 @@ PRESET_CONFIGS = {
 PROJECT_TYPES = {"Fullstack application": "fullstack", "Backend service / API": "backend",
                  "CLI tool": "cli-tool", "Library / Package": "library", "Web application": "web-app"}
 LANGUAGES = ["JavaScript", "TypeScript", "Python", "Go", "Rust", "C", "C++", "Java", "Other"]
-MODELS = {"Sonnet 4.5 (balanced)": "claude-sonnet-4-5", "Opus 4.5 (best)": "claude-opus-4-5", "Haiku 4.5 (fast)": "claude-haiku-4-5"}
+MODELS = {"Sonnet 4.6 (balanced)": "claude-sonnet-4-6", "Opus 4.6 (best)": "claude-opus-4-6", "Haiku 4.5 (fast)": "claude-haiku-4-5-20251001"}
 OVERWRITE_POLICIES = {"Ask before overwriting": "ask", "Always overwrite": "yes", "Never overwrite": "no"}
 
 from typing import Optional

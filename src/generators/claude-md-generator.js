@@ -42,7 +42,7 @@ function buildDefaultClaudeMd(variables) {
     projectName = 'my-project',
     language = 'JavaScript',
     projectType = 'library',
-    defaultModel = 'claude-sonnet-4-5',
+    defaultModel = 'claude-sonnet-4-6',
     agents = [],
     commands = [],
   } = variables;

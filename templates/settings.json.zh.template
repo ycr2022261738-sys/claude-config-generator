@@ -2,13 +2,13 @@
   "model": "{{DEFAULT_MODEL}}",
   "permissions": {
     "allow": [
-      "read",
-      "edit",
-      "glob",
-      "grep",
-      "bash",
-      "write",
-      "notebook_edit"
+      "Read",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Bash",
+      "Write",
+      "NotebookEdit"
     ],
     "deny": [],
     "custom": {

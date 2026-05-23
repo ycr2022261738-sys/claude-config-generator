@@ -67,9 +67,9 @@ Agent tool:
   prompt: "Investigate the auth token refresh bug in src/auth/token.ts"
 ```
 
-Available subagent types: `Explore`, `Plan`, `AskQuestion`, `Debug`.
+Built-in subagent types (passed directly to `subagent_type` parameter): `Explore`, `Plan`, `AskQuestion`, `Debug`.
 
-For custom agent definitions (like code-reviewer, debugger, architect, tester), define them in `.claude/agents/` as markdown files with YAML frontmatter.
+For custom agent definitions (like {{AGENT_LIST}}), define them in `.claude/agents/` as markdown files with YAML frontmatter.
 
 ### Shared Task Lists
 

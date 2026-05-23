@@ -2,6 +2,7 @@ import fs from 'fs-extra';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { renderTemplate } from '../utils/template.js';
+import { generateSettings } from './settings-generator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -14,11 +15,19 @@ function resolveTemplatesDir() {
   return null;
 }
 
-function loadTemplate(name) {
+function loadTemplate(name, lang = 'en') {
   const dir = resolveTemplatesDir();
   if (!dir) return null;
-  const p = join(dir, name);
-  return fs.pathExistsSync(p) ? fs.readFileSync(p, 'utf-8') : null;
+
+  const candidates = lang === 'zh'
+    ? [name.replace(/(\.[^.]+)$/, '.zh$1'), name]
+    : [name];
+
+  for (const candidate of candidates) {
+    const p = join(dir, candidate);
+    if (fs.pathExistsSync(p)) return fs.readFileSync(p, 'utf-8');
+  }
+  return null;
 }
 
 function getBuiltinAgentContent(type) {
@@ -282,6 +291,8 @@ name: ui-ux-designer
 description: Designs user interfaces and interaction experiences
 tools:
   - Read
+  - Edit
+  - Write
   - Glob
 ---
 
@@ -330,11 +341,11 @@ function getBuiltinCommandContent(type) {
   return commands[type] || `# /${type}\n\nCustom command for ${type} workflow.\n`;
 }
 
-function buildClaudeMd(variables) {
-  const template = loadTemplate('CLAUDE.md.template');
+function buildClaudeMd(variables, lang = 'en') {
+  const template = loadTemplate('CLAUDE.md.template', lang);
   if (template) return renderTemplate(template, variables);
 
-  const { projectName = 'my-project', language = 'JavaScript', projectType = 'library', defaultModel = 'claude-sonnet-4-5', agents = [], commands = [] } = variables;
+  const { projectName = 'my-project', language = 'JavaScript', projectType = 'library', defaultModel = 'claude-sonnet-4-6', agents = [], commands = [] } = variables;
 
   const agentSection = agents.length ? `
 ## Agent Teams Usage Guide
@@ -383,25 +394,7 @@ ${cmdSection}
 `;
 }
 
-function buildSettings(variables) {
-  const template = loadTemplate('settings.json.template');
-  if (template) {
-    const rendered = renderTemplate(template, variables);
-    return JSON.parse(rendered);
-  }
-  return {
-    model: variables.defaultModel || 'claude-sonnet-4-5',
-    permissions: {
-      allow: {
-        read: ['**/*'],
-        edit: ['src/**/*.js', 'src/**/*.ts'],
-        command: ['npm test', 'npm run lint'],
-      },
-    },
-  };
-}
-
-export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, dryRun, force }) {
+export async function generateConfig({ targetDir, claudeDir, preset, includeClaudeMd, agents, commands, lang = 'en', dryRun, force }) {
   const variables = {
     PROJECT_NAME: preset || 'my-project',
     PROJECT_DESCRIPTION: `${preset} project`,
@@ -422,7 +415,7 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     PACKAGE_MANAGER: 'npm',
     DEV_PORT: '3000',
     APP_PORT: '3000',
-    DEFAULT_MODEL: 'claude-sonnet-4-5',
+    DEFAULT_MODEL: 'claude-sonnet-4-6',
     PRE_COMMIT_HOOK: 'npm run lint && npm test',
     POST_DEPLOY_HOOK: 'npm run smoke-test',
     NODE_ENV: 'development',
@@ -436,9 +429,10 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     projectName: preset || 'my-project',
     language: 'JavaScript',
     projectType: preset || 'library',
-    defaultModel: 'claude-sonnet-4-5',
+    defaultModel: 'claude-sonnet-4-6',
     agents,
     commands,
+    AGENT_LIST: lang === 'zh' ? agents.join('、') : agents.join(', '),
   };
 
   const files = [];
@@ -454,20 +448,19 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
   fs.ensureDirSync(claudeDir);
 
   if (includeClaudeMd) {
-    const content = buildClaudeMd(variables);
+    const content = buildClaudeMd(variables, lang);
     fs.writeFileSync(join(claudeDir, 'CLAUDE.md'), content, 'utf-8');
     files.push('.claude/CLAUDE.md');
   }
 
-  const settings = buildSettings(variables);
-  fs.writeFileSync(join(claudeDir, 'settings.local.json'), JSON.stringify(settings, null, 2) + '\n', 'utf-8');
+  await generateSettings(variables, resolveTemplatesDir(), targetDir, lang);
   files.push('.claude/settings.local.json');
 
   if (agents.length > 0) {
     const agentsDir = join(claudeDir, 'agents');
     fs.ensureDirSync(agentsDir);
     for (const agent of agents) {
-      const tpl = loadTemplate(`agents/${agent}.md`);
+      const tpl = loadTemplate(`agents/${agent}.md`, lang);
       const content = tpl ? renderTemplate(tpl, variables) : getBuiltinAgentContent(agent);
       fs.writeFileSync(join(agentsDir, `${agent}.md`), content, 'utf-8');
       files.push(`.claude/agents/${agent}.md`);
@@ -478,7 +471,7 @@ export async function generateConfig({ targetDir, claudeDir, preset, includeClau
     const cmdDir = join(claudeDir, 'commands');
     fs.ensureDirSync(cmdDir);
     for (const cmd of commands) {
-      const tpl = loadTemplate(`commands/${cmd}.md`);
+      const tpl = loadTemplate(`commands/${cmd}.md`, lang);
       const content = tpl ? renderTemplate(tpl, variables) : getBuiltinCommandContent(cmd);
       fs.writeFileSync(join(cmdDir, `${cmd}.md`), content, 'utf-8');
       files.push(`.claude/commands/${cmd}.md`);

@@ -337,9 +337,9 @@ LANGUAGE_MAP = {
 }
 
 MODEL_MAP = {
-    "Sonnet 4.5": "claude-sonnet-4-5",
-    "Opus 4.5": "claude-opus-4-5",
-    "Haiku 4.5": "claude-haiku-4-5",
+    "Sonnet 4.6": "claude-sonnet-4-6",
+    "Opus 4.6": "claude-opus-4-6",
+    "Haiku 4.5": "claude-haiku-4-5-20251001",
 }
 
 PROJECT_TYPE_MAP = {

@@ -15,6 +15,22 @@ export function renderTemplate(templateContent, variables) {
 
   let result = templateContent;
 
+  // Process EACH blocks: {{#EACH VAR}}content with {{.}}{{/EACH}}
+  const eachRegex = /\{\{#EACH\s+(\w+)\}\}([\s\S]*?)\{\{\/EACH\}\}/g;
+  result = result.replace(eachRegex, (match, varName, content) => {
+    const arr = variables[varName];
+    if (!Array.isArray(arr) || arr.length === 0) return '';
+    return arr.map((item, i) => {
+      let block = content.replace(/\{\{\.\}\}/g, String(item));
+      // Support {{#IF LAST}} for last-item-only content
+      block = block.replace(
+        /\{\{#IF LAST\}\}([\s\S]*?)\{\{\/IF\}\}/g,
+        (_, inner) => (i === arr.length - 1 ? inner : '')
+      );
+      return block;
+    }).join('');
+  });
+
   // Process conditional blocks: {{#IF VAR}}...{{/IF}}
   const conditionalRegex = /\{\{#IF\s+(\w+)\}\}([\s\S]*?)\{\{\/IF\}\}/g;
   result = result.replace(conditionalRegex, (match, varName, content) => {
