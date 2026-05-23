@@ -165,40 +165,9 @@ claude-config-generator.exe init --dry-run
   9. Custom (自定义配置) — 自定义选择子代理和技术栈
 ```
 
-### 步骤 3：选择技术栈组合
+### 步骤 3：选择子代理
 
-根据所选预设，提供对应的技术栈组合选项。
-
-**标准预设（fullstack/backend 等）**：显示预设定义好的前后端技术栈组合。例如 fullstack 预设的技术栈：
-
-```
-选择技术栈组合:
-  React + Node.js/Express
-  React + Python/FastAPI
-  Vue + Node.js/Express
-  Next.js + Node.js/Express
-  React + Java/Spring Boot
-  ...
-```
-
-refactor 预设额外提供**通用选项**——不指定技术栈，使用项目现有技术栈进行重构。
-
-**All 预设**：与 fullstack 相同的技术栈组合选项。
-
-**Custom 预设**：技术栈选择不再基于预设组合，而是根据所选子代理的角色自动匹配可选技术栈。选完子代理后，系统按角色分类提供技术栈选项，并标注每个技术栈建议用于哪些代理：
-
-```
-选择技术栈:（可按角色分类多选）
-  ◉ React (建议: Frontend Dev、UI/UX Designer)
-  ◉ Node.js/Express (建议: Backend Dev)
-  ◯ PostgreSQL (建议: Database Specialist)
-  ◯ Docker (建议: DevOps Engineer)
-  ...
-```
-
-支持的技术栈涵盖：前端（React, Vue, Angular, Svelte, Next.js, Nuxt）、后端（Node.js/Express, Python/FastAPI, Python/Django, Go, Java/Spring, Rust, C#/.NET, Ruby/Rails, PHP/Laravel）、移动端（React Native, Flutter, Swift/iOS, Kotlin/Android）、嵌入式（C, C++, Rust, Zig）、数据库（PostgreSQL, MySQL, MongoDB, Redis, SQLite）、DevOps（Docker, Kubernetes, GitHub Actions, Terraform）。
-
-### 步骤 4：选择子代理
+**标准预设**：默认勾选该预设推荐的代理，可自由增减：
 
 ```
 选择子代理:（默认选中预设推荐的代理）
@@ -217,6 +186,45 @@ refactor 预设额外提供**通用选项**——不指定技术栈，使用项�
   ◯ 移动端开发 (Mobile Dev)
 ```
 
+选择后立即回显：`已选代理: 代码审查, 调试排错, 架构设计, 测试`
+
+**All 预设**：自动选中全部 13 个代理，跳过此步骤。
+
+**Custom 预设**：全部不勾选，自由选择。选择后同样回显已选列表。
+
+### 步骤 4：选择技术栈
+
+**标准预设（fullstack/backend 等）**：从预设定义好的前后端技术栈组合中选择：
+
+```
+选择技术栈组合:
+  React + Node.js/Express
+  React + Python/FastAPI
+  Vue + Node.js/Express
+  Next.js + Node.js/Express
+  React + Java/Spring Boot
+  ...
+```
+
+**All 预设**：与 fullstack 相同的技术栈组合选项。
+
+**Custom 预设**：根据已选代理的角色自动过滤相关技术栈（不展示无关栈），并标注每个技术栈建议用于哪些代理：
+
+```
+选择技术栈（括号内为建议使用的子代理）:
+  ◉ React (建议: 前端开发、UI/UX 设计)
+  ◉ Node.js/Express (建议: 后端开发)
+  ◯ PostgreSQL (建议: 数据库专家)
+  ◯ Docker (建议: DevOps 工程师)
+  ...
+```
+
+选择完毕后自动回显干净的已选列表（不含括号提示）：`已选技术栈: React, Node.js/Express, PostgreSQL`
+
+refactor 预设额外提供**通用选项**——不指定技术栈，使用项目现有技术栈进行重构。
+
+支持的技术栈涵盖：前端（React, Vue, Angular, Svelte, Next.js, Nuxt）、后端（Node.js/Express, Python/FastAPI, Python/Django, Go, Java/Spring, Rust, C#/.NET, Ruby/Rails, PHP/Laravel）、移动端（React Native, Flutter, Swift/iOS, Kotlin/Android）、嵌入式（C, C++, Rust, Zig）、数据库（PostgreSQL, MySQL, MongoDB, Redis, SQLite）、DevOps（Docker, Kubernetes, GitHub Actions, Terraform）。
+
 ### 步骤 5：选择快捷命令
 
 ```
@@ -226,13 +234,26 @@ refactor 预设额外提供**通用选项**——不指定技术栈，使用项�
   ◯ /deploy — 部署
 ```
 
-### 步骤 6：确认生成
+### 步骤 6：配置摘要预览
+
+选择完毕后，系统展示完整摘要供复核：
+
+```
+── 配置摘要 ──
+  代理 (3): 前端开发 (React), 后端开发 (Node.js/Express), 数据库专家 (PostgreSQL)
+  技术栈: React + Node.js/Express + PostgreSQL
+  命令 (2): review, test
+```
+
+### 步骤 7：确认生成
 
 ```
 确认生成配置？(Y/n)
 ```
 
 确认后，`.claude/` 目录即刻生成，即可在 Claude Code 中使用。
+
+> **提示**：所有列表和复选框选项均直接全部列出，无需滚动。
 
 ## 预设模板对比
 
