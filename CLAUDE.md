@@ -18,6 +18,7 @@ claude-config-generator 项目
 - `.claude/team-guidelines.md`
 - `.claude/commands/`
 - `.claude/agents/`
+- `.claude/refactor-workflow.md`
 
 如果部分文件不存在，则忽略对应项，不应报错或阻塞流程。
 
