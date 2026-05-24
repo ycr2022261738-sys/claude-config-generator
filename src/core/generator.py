@@ -47,9 +47,9 @@ def generate_config(
     target_dir: str,
     preset: str = "",
     project_name: str = "",
-    language: str = "JavaScript",
+    language: str = "Python",
     project_type: str = "library",
-    default_model: str = "claude-sonnet-4-6",
+    default_model: str = "claude-opus-4-6",
     include_claude_md: bool = True,
     agents: Optional[list[str]] = None,
     commands: Optional[list[str]] = None,
@@ -65,13 +65,16 @@ def generate_config(
     include_ignore_rules: bool = True,
     include_team_guidelines: bool = True,
     include_refactor_workflow: bool = False,
-) -> list[str]:
+) -> tuple[list[str], list[str]]:
     """Generate a complete Claude Code configuration tree under *target_dir*.
 
-    Returns the list of created file paths (relative to *target_dir*).
+    Returns a tuple of (created_files, warnings).
+    created_files is the list of created file paths (relative to *target_dir*).
+    warnings is a list of warning messages.
     """
     agents = agents or []
     commands = commands or []
+    warnings_list: list[str] = []
 
     if preset and preset in PRESET_CONFIGS:
         cfg = PRESET_CONFIGS[preset]
@@ -148,6 +151,7 @@ def generate_config(
                 content = render_template(tpl, variables)
             else:
                 content = f"---\nname: {agent}\ndescription: {agent} agent\n---\n\n# {agent}\n"
+                warnings_list.append(f"未找到代理模板: agents/{agent}.md，已生成占位文件")
             (agents_dir / f"{agent}.md").write_text(content, encoding="utf-8")
             created_files.append(f".claude/agents/{agent}.md")
 
@@ -205,4 +209,4 @@ def generate_config(
         (skill_dir / "SKILL.md").write_text(build_skill(skill), encoding="utf-8")
         created_files.append(f".claude/skills/{skill}/SKILL.md")
 
-    return created_files
+    return created_files, warnings_list

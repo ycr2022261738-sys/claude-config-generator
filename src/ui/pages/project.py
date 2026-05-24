@@ -64,7 +64,7 @@ class ProjectPage(QWidget):
         layout.addWidget(_field_label("主要语言"))
         self.language = QComboBox()
         self.language.addItems(list(LANGUAGE_MAP.keys()))
-        self.language.setCurrentText("JavaScript")
+        self.language.setCurrentText("Python")
         layout.addWidget(self.language)
 
         layout.addWidget(_field_label("项目类型"))
@@ -75,7 +75,7 @@ class ProjectPage(QWidget):
         layout.addWidget(_field_label("默认 Claude 模型"))
         self.default_model = QComboBox()
         self.default_model.addItems(list(MODEL_MAP.keys()))
-        self.default_model.setCurrentText("Sonnet 4.6")
+        self.default_model.setCurrentText("Opus 4.6")
         layout.addWidget(self.default_model)
 
         layout.addStretch()
@@ -105,6 +105,6 @@ class ProjectPage(QWidget):
 
     def reset(self):
         self.project_name.setText(Path.cwd().name)
-        self.language.setCurrentText("JavaScript")
+        self.language.setCurrentText("Python")
         self.project_type.setCurrentIndex(0)
-        self.default_model.setCurrentText("Sonnet 4.6")
+        self.default_model.setCurrentText("Opus 4.6")

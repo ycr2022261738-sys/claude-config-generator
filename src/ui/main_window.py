@@ -106,12 +106,12 @@ class MainWindow(QMainWindow):
         return {
             "preset": None,
             "project_name": "",
-            "language": "javascript",
-            "language_display": "JavaScript",
+            "language": "python",
+            "language_display": "Python",
             "project_type": "",
             "project_type_display": "",
-            "default_model": "claude-sonnet-4-6",
-            "default_model_display": "Sonnet 4.6",
+            "default_model": "claude-opus-4-6",
+            "default_model_display": "Opus 4.6",
             "agents": [],
             "agents_display": [],
             "commands": [],
@@ -199,7 +199,7 @@ class MainWindow(QMainWindow):
                 backup_path = backup_directory(claude_path)
 
         try:
-            files = generate_config(
+            files, warnings = generate_config(
                 target_dir=target_dir,
                 preset=self.current_preset,
                 project_name=self.state["project_name"],
@@ -214,9 +214,34 @@ class MainWindow(QMainWindow):
                 include_claude_md=True,
                 include_refactor_workflow=(self.current_preset == "refactor"),
             )
+            if warnings:
+                QMessageBox.warning(
+                    self,
+                    "生成警告",
+                    "以下模板未找到，已生成占位文件:\n" + "\n".join(warnings),
+                )
             self.result_page.set_result(files, target_dir, backup_path)
+        except FileExistsError as exc:
+            self.result_page.set_error(
+                f"目标目录 {claude_dir} 已存在且无法覆盖。\n\n"
+                f"{exc}\n\n"
+                "请返回修改覆盖策略或选择其他目标目录。"
+            )
+        except PermissionError as exc:
+            self.result_page.set_error(
+                f"权限不足，无法写入目标目录:\n\n{exc}\n\n"
+                "请检查目录权限。"
+            )
+        except ValueError as exc:
+            self.result_page.set_error(
+                f"模板渲染错误:\n\n{exc}\n\n"
+                "请检查模板文件是否正确，可尝试重新安装。"
+            )
         except Exception as exc:
-            self.result_page.set_error(str(exc))
+            self.result_page.set_error(
+                f"生成配置时发生错误:\n\n{exc}\n\n"
+                "请检查日志或重试。"
+            )
 
         self._navigate(7, 7)
 
