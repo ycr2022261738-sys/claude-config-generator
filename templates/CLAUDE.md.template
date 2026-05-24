@@ -9,9 +9,12 @@
 
 ## Required Context
 
-Before making architecture-related changes, read this file for historical decisions:
+Before making any changes, read these files first:
 
-- `.claude/decisions.md` — Architecture Decision Record (ADR), append new entries after each architecture change
+- `.claude/change-log.md` — File modification log (shared data pool), review the last 50 changes
+- `.claude/decisions.md` — Architecture Decision Record (ADR), understand historical architecture decisions
+
+After making changes, append a new entry to the top of `.claude/change-log.md`.
 
 When analyzing, modifying, or refactoring code, also reference:
 - `.claude/commands/` — Available slash commands

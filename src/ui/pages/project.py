@@ -25,6 +25,8 @@ LANGUAGE_MAP = {
 }
 
 MODEL_MAP = {
+    "DeepSeek V4 Pro": "deepseek-v4-pro",
+    "DeepSeek V4 Flash": "deepseek-v4-flash",
     "Sonnet 4.6": "claude-sonnet-4-6",
     "Opus 4.6": "claude-opus-4-6",
     "Haiku 4.5": "claude-haiku-4-5-20251001",
@@ -75,7 +77,7 @@ class ProjectPage(QWidget):
         layout.addWidget(_field_label("默认 Claude 模型"))
         self.default_model = QComboBox()
         self.default_model.addItems(list(MODEL_MAP.keys()))
-        self.default_model.setCurrentText("Opus 4.6")
+        self.default_model.setCurrentText("DeepSeek V4 Pro")
         layout.addWidget(self.default_model)
 
         layout.addStretch()
@@ -107,4 +109,4 @@ class ProjectPage(QWidget):
         self.project_name.setText(Path.cwd().name)
         self.language.setCurrentText("Python")
         self.project_type.setCurrentIndex(0)
-        self.default_model.setCurrentText("Opus 4.6")
+        self.default_model.setCurrentText("DeepSeek V4 Pro")

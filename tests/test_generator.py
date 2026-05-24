@@ -199,6 +199,12 @@ class TestGenerateConfigEdgeCases:
             assert ".claude/rules/api-conventions.md" in files
             assert ".claude/rules/safety.md" in files
 
+    def test_change_log_always_created(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files, _ = generate_config(target_dir=tmp, preset="fullstack")
+            assert ".claude/change-log.md" in files
+            assert (Path(tmp) / ".claude" / "change-log.md").exists()
+
     def test_skills_always_created(self):
         with tempfile.TemporaryDirectory() as tmp:
             files, _ = generate_config(target_dir=tmp, preset="fullstack")

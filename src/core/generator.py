@@ -13,6 +13,7 @@ from typing import Optional
 from .data import PRESET_CONFIGS
 from .renderer import load_template, render_template
 from .builders import (
+    build_change_log,
     build_claude_ignore,
     build_claude_local_md,
     build_claude_md,
@@ -44,7 +45,7 @@ def generate_config(
     project_name: str = "",
     language: str = "Python",
     project_type: str = "library",
-    default_model: str = "claude-opus-4-6",
+    default_model: str = "deepseek-v4-pro",
     include_claude_md: bool = True,
     agents: Optional[list[str]] = None,
     commands: Optional[list[str]] = None,
@@ -149,6 +150,10 @@ def generate_config(
     if include_decision_log:
         (claude_dir / "decisions.md").write_text(build_decision_log(), encoding="utf-8")
         created_files.append(".claude/decisions.md")
+
+    # change-log.md — 文件修改记录（公共数据池）
+    (claude_dir / "change-log.md").write_text(build_change_log(), encoding="utf-8")
+    created_files.append(".claude/change-log.md")
 
     if include_ignore_rules:
         (target / ".claudeignore").write_text(build_claude_ignore(), encoding="utf-8")

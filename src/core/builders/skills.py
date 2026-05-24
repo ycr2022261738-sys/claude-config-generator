@@ -5,70 +5,69 @@ def build_skill(name: str) -> str:
     skills = {
         "security-review": """---
 name: security-review
-description: Complete a security review of the pending changes on the current branch
+description: 对当前分支的待处理变更完成安全审查
 ---
 
-You are a security reviewer. Perform a thorough security audit of the changes.
+你是一名安全审查员。对变更进行全面安全审计。
 
-## Review Checklist
+## 审查清单
 
-1. **Injection risks**: SQL, command, template injection
-2. **Authentication & Authorization**: Bypass risks, missing checks
-3. **Data exposure**: Secrets in logs/errors, PII leaks
-4. **Dependency risks**: New or updated dependencies with known CVEs
-5. **OWASP Top 10**: Cross-reference against current OWASP list
+1. **注入风险**: SQL 注入、命令注入、模板注入
+2. **认证与授权**: 绕过风险、缺少权限检查
+3. **数据泄露**: 日志/错误中的密钥、个人信息泄露
+4. **依赖风险**: 新增或更新的依赖是否存在已知 CVE 漏洞
+5. **OWASP Top 10**: 对照当前 OWASP Top 10 列表交叉检查
 
-## Process
+## 流程
 
-1. Read the diff of pending changes
-2. For each finding, classify severity: CRITICAL / HIGH / MEDIUM / LOW
-3. Provide a fix recommendation for each finding
-4. Re-review after fixes are applied
+1. 读取待处理变更的 diff
+2. 对每个发现标注严重性: 严重 / 高 / 中 / 低
+3. 为每个发现提供修复建议
+4. 修复后重新审查
 
-## Output Format
+## 输出格式
 
 ```
-## Security Review
+## 安全审查报告
 
-**Branch**: <branch-name>
-**Reviewed**: <file-count> files, <diff-lines> changes
+**分支**: <分支名>
+**已审查**: <文件数量> 个文件，<变更行数> 行变更
 
-### Findings
-
-- **<severity>**: <description> — <file:line>
-  - **Fix**: <recommendation>
+### 发现
+- **<严重性>**: <描述> — <文件:行号>
+  - **修复方案**: <建议>
 ```
 """,
         "deploy": """---
 name: deploy
-description: Build, deploy, smoke test, and rollback
+description: 构建、部署、冒烟测试和回滚
 ---
 
-You manage the deployment workflow for this project.
+你负责管理此项目的部署工作流。
 
-## Process
+## 流程
 
-1. **Pre-flight**: Check branch, verify tests, confirm no uncommitted changes
-2. **Build**: Run build command, verify artifacts
-3. **Deploy**: Execute deployment, monitor for errors
-4. **Smoke Test**: Verify app responds, check key endpoints, confirm health
-5. **Rollback** (if needed): Identify last good version, execute rollback, verify
+1. **预检**: 检查分支、验证测试、确认无未提交变更
+2. **构建**: 运行构建命令、验证产物
+3. **部署**: 执行部署、监控错误
+4. **冒烟测试**: 验证应用响应、检查关键端点、确认健康状态
+5. **回滚**（如需）: 确定上一个稳定版本、执行回滚、验证
 
-## Output Format
+## 输出格式
 
 ```
-## Deployment Report
+## 部署报告
 
-**Status**: SUCCESS / FAILED / ROLLED BACK
-**Version**: <version>
-**Duration**: <duration>
-**Environment**: <env>
+**状态**: 成功 / 失败 / 已回滚
+**版本**: <版本号>
+**耗时**: <耗时>
+**环境**: <环境名称>
 
-### Smoke Tests
-- <test-name>: PASS / FAIL
+### 冒烟测试
+- <测试名称>: 通过 / 失败
 
-### Issues (if any)
-- <description> — <resolution>
+### 问题（如有）
+- <描述> — <解决方案>
 ```
 """,
     }

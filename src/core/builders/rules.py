@@ -3,83 +3,83 @@
 
 def build_rule(name: str) -> str:
     rules = {
-        "code-style": """# Code Style Rules
+        "code-style": """# 代码风格规范
 
-## Language-Specific
+## 语言相关
 
-- Follow the project's established code style.
-- Use consistent indentation (spaces or tabs as configured).
-- Keep lines under 120 characters where practical.
+- 遵循项目已有的代码风格。
+- 使用一致的缩进（空格或制表符，按项目配置）。
+- 每行尽量不超过 120 个字符。
 
-## Naming
+## 命名规范
 
-- Use descriptive, pronounceable names.
-- Avoid single-letter variables except in loop counters.
-- Prefix boolean variables with `is`, `has`, or `should`.
+- 使用描述性、可读性强的名称。
+- 除循环计数器外，避免使用单字母变量。
+- 布尔变量使用 `is`、`has` 或 `should` 前缀。
 
-## Functions
+## 函数规范
 
-- Each function should do one thing well.
-- Keep functions under 40 lines where possible.
-- Extract complex conditions into named variables or functions.
+- 每个函数只做好一件事。
+- 函数尽量不超过 40 行。
+- 将复杂条件提取为命名变量或独立函数。
 
-## Comments
+## 注释规范
 
-- Comment WHY, not WHAT.
-- Remove commented-out code before committing.
-- Keep comments up to date with code changes.
+- 注释写 WHY（为什么这样做），不写 WHAT（做了什么）。
+- 提交前删除被注释掉的代码。
+- 保持注释与代码同步更新。
 """,
-        "testing": """# Testing Rules
+        "testing": """# 测试规范
 
-## General
+## 通用原则
 
-- Write tests alongside implementation code.
-- Tests should be deterministic and isolated.
-- Mock external dependencies; don't mock domain logic.
+- 实现代码的同时编写测试。
+- 测试应具有确定性且相互隔离。
+- Mock 外部依赖，不 Mock 领域逻辑。
 
-## Coverage
+## 覆盖率
 
-- Aim for meaningful coverage, not 100% metrics.
-- Critical paths and edge cases must have tests.
-- Bug fixes should include a regression test.
+- 追求有意义的覆盖率，而非 100% 的指标。
+- 关键路径和边界情况必须有测试。
+- Bug 修复必须包含回归测试。
 
-## Test Structure
+## 测试结构
 
-- Follow Arrange / Act / Assert pattern.
-- One assertion per test is ideal, but not a hard rule.
-- Test names should describe the scenario and expected outcome.
+- 遵循 Arrange / Act / Assert（准备 / 执行 / 断言）模式。
+- 每个测试一个断言最为理想，但不强制。
+- 测试名称应描述场景和预期结果。
 
-## Running Tests
+## 运行测试
 
-- Run the full suite before committing.
-- Run affected tests during development.
-- Don't skip tests without documenting the reason.
+- 提交前运行完整测试套件。
+- 开发过程中运行受影响的测试。
+- 跳过测试必须注明原因。
 """,
-        "api-conventions": """# API Conventions
+        "api-conventions": """# API 规范
 
-## REST
+## REST 约定
 
-- Use plural nouns for resource endpoints (`/users`, `/orders`).
-- Use HTTP status codes consistently (200, 201, 400, 404, 500).
-- Return camelCase JSON properties.
+- 资源端点使用复数名词（`/users`、`/orders`）。
+- 统一使用 HTTP 状态码（200、201、400、404、500）。
+- 返回 camelCase 风格的 JSON 属性。
 
-## Naming
+## 命名约定
 
-- Endpoints: kebab-case (`/api/user-settings`).
-- Query params: camelCase (`?pageSize=20`).
-- Error codes: UPPER_SNAKE_CASE (`INVALID_INPUT`).
+- 端点路径使用 kebab-case（`/api/user-settings`）。
+- 查询参数使用 camelCase（`?pageSize=20`）。
+- 错误码使用 UPPER_SNAKE_CASE（`INVALID_INPUT`）。
 
-## Versioning
+## 版本管理
 
-- Prefix with `/api/v1/` for breaking changes.
-- Deprecate old versions with `Sunset` header.
-- Maintain backward compatibility for at least one release cycle.
+- 破坏性变更使用 `/api/v1/` 版本前缀。
+- 使用 `Sunset` 响应头标记旧版本弃用。
+- 至少保持一个发布周期的向后兼容。
 
-## Errors
+## 错误处理
 
-- Always return structured error responses.
-- Never leak stack traces in production responses.
-- Log errors server-side with correlation IDs.
+- 始终返回结构化的错误响应。
+- 禁止在生产环境响应中暴露堆栈信息。
+- 服务端使用关联 ID 记录错误日志。
 """,
         "safety": """# 安全编码规则
 

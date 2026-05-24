@@ -1,17 +1,17 @@
-# CLAUDE.local.md — Personal Overrides
+# CLAUDE.local.md — 个人覆盖配置
 
 <!--
-  This file is for personal overrides to the shared CLAUDE.md.
-  It is gitignored and NOT committed to the repository.
+  此文件用于覆盖共享的 CLAUDE.md。
+  它被 gitignore 忽略，不会提交到仓库。
 -->
 
-## My Preferences
+## 我的偏好
 
-<!-- Add personal coding preferences below -->
+<!-- 在此添加个人编码偏好 -->
 
-- Prefer verbose variable names
-- Add JSDoc comments for public APIs
+- 偏好详细的变量名
+- 为公开 API 添加文档注释
 
-## My Shortcuts
+## 我的快捷方式
 
-<!-- Add personal slash commands or aliases -->
+<!-- 在此添加个人快捷命令或别名 -->

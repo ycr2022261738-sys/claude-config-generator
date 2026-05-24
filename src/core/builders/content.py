@@ -31,9 +31,27 @@ def build_decision_log() -> str:
 """
 
 
+def build_change_log() -> str:
+    return """# 文件修改记录
+
+本文件记录最近的文件修改历史，作为公共数据池供所有 Agent 参考。
+
+## 使用规则
+
+- **修改前必读** — 任何 Agent 在修改文件前，必须先读取本文件了解最近的修改
+- **修改后必写** — 每次文件修改完成后，必须在顶部追加一条新记录
+- **仅保留最近 50 条** — 超过 50 条时，删除最旧的记录
+- **记录格式**: 序号、时间戳、修改 Agent、涉及文件、修改摘要、修改原因
+
+---
+
+*暂无修改记录。每次文件修改后在此处追加。*
+"""
+
+
 def build_claude_ignore() -> str:
-    return """# Claude Code Ignore Rules
-# Files matching these patterns will be excluded from context.
+    return """# Claude Code 上下文排除规则
+# 匹配这些模式的文件将不会进入 AI 上下文窗口
 
 node_modules/
 .venv/
@@ -86,28 +104,28 @@ Thumbs.db
 *.key
 credentials.*
 
-# Claude Code personal overrides (gitignored)
+# 个人覆盖文件（gitignore）
 CLAUDE.local.md
 .claude/settings.local.json
 """
 
 
 def build_claude_local_md() -> str:
-    return """# CLAUDE.local.md — Personal Overrides
+    return """# CLAUDE.local.md — 个人覆盖配置
 
 <!--
-  This file is for personal overrides to the shared CLAUDE.md.
-  It is gitignored and NOT committed to the repository.
+  此文件用于覆盖共享的 CLAUDE.md。
+  它被 gitignore 忽略，不会提交到仓库。
 -->
 
-## My Preferences
+## 我的偏好
 
-<!-- Add personal coding preferences below -->
+<!-- 在此添加个人编码偏好 -->
 
-- Prefer verbose variable names
-- Add JSDoc comments for public APIs
+- 偏好详细的变量名
+- 为公开 API 添加文档注释
 
-## My Shortcuts
+## 我的快捷方式
 
-<!-- Add personal slash commands or aliases -->
+<!-- 在此添加个人快捷命令或别名 -->
 """

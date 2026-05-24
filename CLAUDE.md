@@ -9,9 +9,12 @@ claude-config-generator 项目
 
 ## Required Context
 
-在进行架构相关修改前，必须先阅读以下文件了解历史决策：
+在进行任何修改前，必须先读取以下文件：
 
-- `.claude/decisions.md` — 架构决策记录 (ADR)，每次架构变更后需追加新条目
+- `.claude/change-log.md` — 文件修改记录（公共数据池），了解最近 50 次修改
+- `.claude/decisions.md` — 架构决策记录 (ADR)，了解历史架构决策
+
+修改完成后，必须在 `.claude/change-log.md` 顶部追加一条修改记录。
 
 进行代码分析、修改或重构时，还应参考：
 - `.claude/commands/` — 可用斜杠命令

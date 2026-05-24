@@ -5,10 +5,11 @@ from .tech_stack import _get_tech
 
 def build_settings(variables: dict) -> dict:
     project_name = variables.get("projectName", "my-project")
-    default_model = variables.get("defaultModel", "claude-opus-4-6")
+    default_model = variables.get("defaultModel", "deepseek-v4-pro")
     language = variables.get("language", "python")
     preset = variables.get("preset", "")
     tech_stack_key = variables.get("tech_stack_key", "")
+    agents = variables.get("agents", [])
 
     tech = _get_tech(preset, tech_stack_key)
 
@@ -18,7 +19,7 @@ def build_settings(variables: dict) -> dict:
     elif language in ("typescript", "javascript"):
         edit_patterns = ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js"]
 
-    return {
+    settings = {
         "model": default_model,
         "permissions": {
             "allow": [
@@ -72,6 +73,11 @@ def build_settings(variables: dict) -> dict:
             "JWT_SECRET": "change-me-in-production",
         },
     }
+
+    if agents:
+        settings["agents"] = {agent: {"model": default_model} for agent in agents}
+
+    return settings
 
 
 def build_local_settings(variables: dict) -> dict:

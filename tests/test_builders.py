@@ -3,6 +3,7 @@
 import json
 
 from src.core.builders import (
+    build_change_log,
     build_claude_ignore,
     build_claude_local_md,
     build_claude_md,
@@ -88,6 +89,12 @@ class TestBuildClaudeMd:
         assert "prototype" in result
         assert "strict" in result
 
+    def test_change_log_referenced_in_required_context(self):
+        result = build_claude_md({"projectName": "p"})
+        assert "change-log.md" in result
+        assert "文件修改记录" in result
+        assert "公共数据池" in result
+
     def test_decisions_md_referenced_in_required_context(self):
         result = build_claude_md({"projectName": "p"})
         assert "decisions.md" in result
@@ -112,11 +119,25 @@ class TestBuildSettings:
 
     def test_default_model(self):
         result = build_settings({"projectName": "test"})
-        assert result["model"] == "claude-sonnet-4-6"
+        assert result["model"] == "deepseek-v4-pro"
 
     def test_custom_model(self):
-        result = build_settings({"projectName": "test", "defaultModel": "claude-opus-4-7"})
-        assert result["model"] == "claude-opus-4-7"
+        result = build_settings({"projectName": "test", "defaultModel": "deepseek-v4-flash"})
+        assert result["model"] == "deepseek-v4-flash"
+
+    def test_agent_model_overrides(self):
+        result = build_settings({
+            "projectName": "test",
+            "defaultModel": "deepseek-v4-pro",
+            "agents": ["architect", "code-reviewer"],
+        })
+        assert "agents" in result
+        assert result["agents"]["architect"] == {"model": "deepseek-v4-pro"}
+        assert result["agents"]["code-reviewer"] == {"model": "deepseek-v4-pro"}
+
+    def test_no_agents_no_override_key(self):
+        result = build_settings({"projectName": "test"})
+        assert "agents" not in result
 
     def test_language_python_edit_patterns(self):
         result = build_settings({"projectName": "test", "language": "python"})
@@ -200,6 +221,25 @@ class TestBuildDecisionLog:
         assert "使用方式" in result
 
 
+# ── build_change_log ─────────────────────────────────────────────────────────
+
+
+class TestBuildChangeLog:
+    def test_returns_non_empty_string(self):
+        result = build_change_log()
+        assert isinstance(result, str)
+        assert len(result) > 0
+
+    def test_contains_usage_rules(self):
+        result = build_change_log()
+        assert "文件修改记录" in result
+        assert "公共数据池" in result
+        assert "最近 50 条" in result
+        assert "修改 Agent" in result
+        assert "修改前必读" in result
+        assert "修改后必写" in result
+
+
 # ── build_claude_ignore ──────────────────────────────────────────────────────
 
 
@@ -216,6 +256,10 @@ class TestBuildClaudeIgnore:
         assert "CLAUDE.local.md" in result
         assert ".claude/settings.local.json" in result
 
+    def test_header_is_chinese(self):
+        result = build_claude_ignore()
+        assert "上下文排除规则" in result
+
 
 # ── build_claude_local_md ────────────────────────────────────────────────────
 
@@ -228,8 +272,9 @@ class TestBuildClaudeLocalMd:
 
     def test_contains_sections(self):
         result = build_claude_local_md()
-        assert "My Preferences" in result
-        assert "My Shortcuts" in result
+        assert "我的偏好" in result
+        assert "我的快捷方式" in result
+        assert "个人覆盖配置" in result
 
 
 # ── build_rule ───────────────────────────────────────────────────────────────
@@ -238,20 +283,22 @@ class TestBuildClaudeLocalMd:
 class TestBuildRule:
     def test_code_style_rule(self):
         result = build_rule("code-style")
-        assert "Code Style Rules" in result
-        assert "Language-Specific" in result
-        assert "Naming" in result
+        assert "代码风格规范" in result
+        assert "命名规范" in result
+        assert "函数规范" in result
+        assert "注释规范" in result
 
     def test_testing_rule(self):
         result = build_rule("testing")
-        assert "Testing Rules" in result
+        assert "测试规范" in result
         assert "Arrange / Act / Assert" in result
+        assert "通用原则" in result
 
     def test_api_conventions_rule(self):
         result = build_rule("api-conventions")
-        assert "API Conventions" in result
-        assert "REST" in result
-        assert "Versioning" in result
+        assert "API 规范" in result
+        assert "REST 约定" in result
+        assert "版本管理" in result
 
     def test_safety_rule(self):
         result = build_rule("safety")
@@ -271,12 +318,12 @@ class TestBuildSkill:
     def test_security_review_skill(self):
         result = build_skill("security-review")
         assert "name: security-review" in result
-        assert "Security Review" in result or "security review" in result
+        assert "安全审查" in result
 
     def test_deploy_skill(self):
         result = build_skill("deploy")
         assert "name: deploy" in result
-        assert "Deployment Report" in result or "deployment" in result.lower()
+        assert "部署" in result
 
     def test_unknown_skill_returns_empty_string(self):
         result = build_skill("nonexistent-skill")

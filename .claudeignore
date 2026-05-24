@@ -1,5 +1,5 @@
-# Claude Code Ignore Rules
-# Files matching these patterns will be excluded from context.
+# Claude Code 上下文排除规则
+# 匹配这些模式的文件将不会进入 AI 上下文窗口
 
 node_modules/
 .venv/
@@ -52,6 +52,6 @@ Thumbs.db
 *.key
 credentials.*
 
-# Claude Code personal overrides (gitignored)
+# 个人覆盖文件（gitignore）
 CLAUDE.local.md
 .claude/settings.local.json
