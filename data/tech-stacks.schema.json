@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tech Stacks Configuration",
+  "description": "Schema for tech-stacks.json — shared tech stack definitions for claude-config-generator",
+  "type": "object",
+  "required": ["presets", "agentLabels"],
+  "properties": {
+    "_comment": {
+      "type": "string"
+    },
+    "presets": {
+      "type": "object",
+      "description": "Preset configurations for project types",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "agents", "commands"],
+        "properties": {
+          "name": { "type": "string" },
+          "agents": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "commands": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "agentLabels": {
+      "type": "object",
+      "description": "Agent label translations",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["en", "zh"],
+        "properties": {
+          "en": { "type": "string" },
+          "zh": { "type": "string" }
+        }
+      }
+    },
+    "frontendStacks": { "type": "object" },
+    "backendStacks": { "type": "object" },
+    "presetTechCombos": { "type": "object" },
+    "roleStacks": { "type": "object" },
+    "categoryStacks": { "type": "object" }
+  }
+}
