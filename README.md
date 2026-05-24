@@ -7,20 +7,17 @@
 生成 `.claude/` 配置目录，包含：
 
 - **CLAUDE.md** — 项目记忆文件，包含技术栈、编码规范、开发命令和 Agent Teams 使用指南
-- **子代理 (agents/)** — 14 种预定义专业代理，通过 `@agent-name` 调用
-- **快捷命令 (commands/)** — 5 种预设斜杠命令（`/review`、`/test`、`/deploy`、`/lint`、`/migrate`）
-- **本地配置 (settings.local.json)** — 权限、钩子、模型偏好、环境变量
-- **项目增强文件** — 架构决策记录、项目边界约束、反幻觉安全规则、质量配置、上下文排除规则
+- **子代理 (agents/)** — 13 种预定义专业代理，通过 `@agent-name` 调用
+- **快捷命令 (commands/)** — 3 种预设斜杠命令（`/review`、`/test`、`/deploy`）
+- **项目配置 (settings.json + settings.local.json)** — 权限、钩子、模型偏好、环境变量
+- **项目增强文件** — 架构决策记录、项目边界约束、安全规则、质量配置、上下文排除规则
 
 ## 快速开始
 
 ```bash
-cd qt-app
 pip install -r requirements.txt
 python main.py
 ```
-
-提供图形化界面，支持所有预设模板、交互式代理/命令选择、中文/英文切换、技术栈配置。
 
 ## 预设模板
 
@@ -36,40 +33,85 @@ python main.py
 | `all` | 全部代理 | 13 | review, test, deploy |
 | `custom` | 自定义 | 交互式勾选 | 交互式勾选 |
 
+## 项目结构
+
+```
+src/
+├── app.py                 # main() 入口，初始化 QApplication
+├── core/                  # 纯逻辑，无 UI 依赖
+│   ├── data.py            # 加载 tech-stacks.json + JSON Schema 校验
+│   ├── renderer.py        # 模板渲染引擎
+│   ├── generator.py       # generate_config 主入口
+│   └── builders/          # 内容构建器（按职责拆分）
+│       ├── tech_stack.py  #   技术栈映射
+│       ├── commands.py    #   命令内容
+│       ├── claude_md.py   #   CLAUDE.md
+│       ├── settings.py    #   settings.json
+│       ├── content.py     #   辅助文件（decisions、safety-rules 等）
+│       ├── rules.py       #   编码规范
+│       └── skills.py      #   技能工作流
+├── ui/                    # 所有 PySide6 代码
+│   ├── theme.py           # Catppuccin Mocha 暗色主题
+│   ├── widgets.py         # 共享组件（StepIndicator 等）
+│   ├── pages/             # 向导页面（每页一个文件）
+│   │   ├── preset.py      #   预设选择
+│   │   ├── agent.py       #   代理选择
+│   │   ├── tech_stack.py  #   技术栈选择
+│   │   ├── command.py     #   命令选择
+│   │   ├── project.py     #   项目详情
+│   │   ├── settings.py    #   项目设置
+│   │   ├── review.py      #   确认配置
+│   │   └── result.py      #   生成结果
+│   └── main_window.py     # 主窗口 + 导航逻辑
+main.py                    # 启动脚本
+data/
+├── tech-stacks.json       # 共享数据中心
+└── tech-stacks.schema.json # JSON Schema 校验
+templates/                 # 模板文件
+scripts/
+└── check_config_sync.py   # 配置同步检查脚本
+tests/                     # 单元测试 (110 条)
+```
+
 ## 生成的目录结构
 
 ```
 .claude/
-├── CLAUDE.md                   # 项目记忆 + Agent Teams 指南
-├── settings.local.json         # 权限、钩子、环境变量
-├── decisions.md                # 架构决策记录 (ADR)
-├── project-boundaries.yaml     # 项目修改边界约束
-├── safety-rules.md             # 反幻觉安全规则
-├── quality-profile.yaml        # 质量配置 (prototype/standard/strict)
+├── settings.json              # 项目配置（权限、钩子、模型、环境变量）
+├── settings.local.json        # 本地覆盖配置（gitignore）
+├── decisions.md               # 架构决策记录 (ADR)
+├── project-boundaries.yaml    # 项目修改边界约束
+├── safety-rules.md            # 安全规则
+├── quality-profile.yaml       # 质量配置 (prototype/standard/strict)
+├── team-guidelines.md         # Agent 团队协作指南
 ├── agents/
-│   ├── code-reviewer.md        # 代码审查
-│   ├── debugger.md             # 调试排错
-│   ├── architect.md            # 架构设计
-│   ├── tester.md               # 测试
-│   ├── frontend-developer.md   # 前端开发
-│   ├── backend-developer.md    # 后端开发
-│   ├── ui-ux-designer.md       # UI/UX 设计
-│   ├── devops-engineer.md      # DevOps
-│   ├── database-specialist.md  # 数据库
-│   ├── project-coordinator.md  # 项目协调
-│   ├── documentation-writer.md # 文档编写
-│   ├── embedded-developer.md   # 嵌入式开发
-│   ├── mobile-developer.md     # 移动端开发
-│   └── cli-tester.md           # CLI 测试
-└── commands/
-    ├── review.md               # /review
-    ├── test.md                 # /test
-    ├── deploy.md               # /deploy
-    ├── lint.md                 # /lint
-    └── migrate.md              # /migrate
+│   ├── code-reviewer.md       # 代码审查
+│   ├── debugger.md            # 调试排错
+│   ├── architect.md           # 架构设计
+│   ├── tester.md              # 测试
+│   ├── frontend-developer.md  # 前端开发
+│   ├── backend-developer.md   # 后端开发
+│   ├── ui-ux-designer.md      # UI/UX 设计
+│   ├── devops-engineer.md     # DevOps
+│   ├── database-specialist.md # 数据库
+│   ├── project-coordinator.md # 项目协调
+│   ├── documentation-writer.md# 文档编写
+│   ├── embedded-developer.md  # 嵌入式开发
+│   └── mobile-developer.md    # 移动端开发
+├── commands/
+│   ├── review.md              # /review
+│   ├── test.md                # /test
+│   └── deploy.md              # /deploy
+├── rules/
+│   ├── code-style.md
+│   ├── testing.md
+│   └── api-conventions.md
+└── skills/
+    ├── security-review/SKILL.md
+    └── deploy/SKILL.md
 ```
 
-项目根目录下还会生成 `.claudeignore`（上下文排除规则）。
+项目根目录下还会生成 `CLAUDE.md`、`CLAUDE.local.md` 和 `.claudeignore`。
 
 ## 在 Claude Code 中调用 Agent
 
@@ -77,162 +119,98 @@ python main.py
 
 ### 单 Agent 调用
 
-在对话中直接 `@agent名` + 任务描述：
-
 ```
-@code-reviewer 审查 src/auth/ 目录的代码安全性，重点关注 SQL 注入和 XSS 风险
-@architect 设计文件上传模块的架构方案，需要考虑分片上传和断点续传
-@debugger 排查 src/api/user.ts 中 POST /login 接口偶发 500 错误的原因
-@tester 为新实现的订单退款功能编写测试用例，覆盖正常退款、重复退款、超时退款场景
+@code-reviewer 审查 src/auth/ 目录的代码安全性
+@architect 设计文件上传模块的架构方案
+@debugger 排查 src/api/user.ts 中 POST /login 接口偶发 500 错误
+@tester 为新实现的订单退款功能编写测试用例
 @frontend-developer 实现用户设置页面的暗色模式切换组件
-@backend-developer 实现订单模块的 RESTful API，包含创建、查询、取消、退款四个接口
-@database-specialist 设计订单表的索引方案，核心查询是按用户 ID + 时间范围分页
-@devops-engineer 配置 GitHub Actions CI 流水线，提交时自动 lint + test + build
-@documentation-writer 为 src/api/ 目录下的所有接口编写 API 文档
+@backend-developer 实现订单模块的 RESTful API
+@database-specialist 设计订单表的索引方案
+@devops-engineer 配置 GitHub Actions CI 流水线
+@documentation-writer 为 src/api/ 目录编写 API 文档
 ```
 
 ### Agent 团队协作
 
-复杂任务用 `@project-coordinator` 组建团队，协同完成：
+复杂任务用 `@project-coordinator` 组建团队：
 
 **代码重构：**
-
 ```
-@project-coordinator 组建团队，重构 src/ 目录下的旧代码。
-
-流程：
-1. @architect 分析 src/ 现有结构，识别耦合过紧的模块和可优化点，输出重构方案
-2. 按照方案分步执行重构，每步保持最小可测试粒度
-3. @code-reviewer 审查所有重构变更，确保不破坏对外接口
-4. @tester 运行全量测试，验证重构后功能不受影响
-5. @documentation-writer 更新受影响的 API 文档
-
-每步完成后暂停确认再继续。
+@project-coordinator 组建团队，重构 src/ 目录。
+流程：@architect 分析 → 分步执行 → @code-reviewer 审查 → @tester 测试 → @documentation-writer 更新文档
 ```
 
 **新功能开发：**
-
 ```
-@project-coordinator 组建团队，开发文件导出功能（支持 PDF / Excel / CSV 三种格式）。
-
-流程：
-1. @architect 设计导出模块的架构，确定文件组织方式和公共接口
-2. @backend-developer 实现后端导出逻辑和 API
-3. @frontend-developer 实现前端导出按钮、格式选择器和下载交互
-4. @code-reviewer 审查完整实现
-5. @tester 编写测试并运行全量测试
-```
-
-**Bug 修复：**
-
-```
-@project-coordinator 组建团队，修复用户反馈的订单列表加载缓慢问题。
-
-流程：
-1. @debugger 定位性能瓶颈（数据库查询 / 前端渲染 / 网络请求）
-2. 根据定位结果修复
-3. @code-reviewer 审查修复代码
-4. @tester 验证性能改善并确保无回归
+@project-coordinator 组建团队，开发文件导出功能。
+流程：@architect 设计 → @backend-developer + @frontend-developer 实现 → @code-reviewer 审查 → @tester 测试
 ```
 
 ### 使用斜杠命令
 
-Agent 团队之外，也可以通过 `/命令` 触发快捷工作流：
-
 | 命令 | 功能 |
 |------|------|
 | `/review` | 审查暂存变更（正确性、安全性、性能、边界情况） |
 | `/test` | 运行测试套件并分析失败原因 |
 | `/deploy` | 构建、部署、冒烟测试、回滚方案 |
-| `/lint` | 运行代码检查并分类报告 |
-| `/migrate` | 数据库迁移执行与验证 |
-
-### 不使用 Agent（直接对话）
-
-不需要 Agent 时，正常对话即可，Claude Code 会自动加载 `CLAUDE.md` 中的项目上下文：
-
-```
-这个项目的目录结构是怎样的？
-帮我写一个 utils/formatDate.ts 工具函数
-为什么这个 API 返回 404，帮我看看路由配置
-```
-
-## 生成内容说明
-
-### CLAUDE.md
-Claude Code 启动时自动加载，包含项目技术栈、目录结构、编码规范、开发命令，以及完整的 Agent Teams 使用指南和项目增强文件引用。
-
-### 子代理 (agents/)
-每个代理定义文件包含角色描述、可用工具和专业工作流程。在对话中通过 `@agent名` 调用，具体 prompt 示例见上方「在 Claude Code 中调用 Agent」章节。
-
-### 快捷命令 (commands/)
-通过 `/命令名` 触发预设工作流：
-
-| 命令 | 功能 |
-|------|------|
-| `/review` | 审查暂存变更（正确性、安全性、性能、边界情况） |
-| `/test` | 运行测试套件并分析失败原因 |
-| `/deploy` | 构建、部署、冒烟测试、回滚方案 |
-| `/lint` | 运行代码检查并分类报告 |
-| `/migrate` | 数据库迁移执行与验证 |
-
-### settings.local.json
-配置权限控制（允许/禁止的工具和命令模式）、钩子（PostToolUse 自动 lint、Stop 记录日志）、环境变量（NODE_ENV、DATABASE_URL 等）。
-
-### 项目增强文件（默认启用）
-
-| 文件 | 用途 |
-|------|------|
-| `decisions.md` | 架构决策记录 — 记录技术选型理由，避免反复推翻 |
-| `project-boundaries.yaml` | 项目边界 — 约束修改范围，防止过度重构 |
-| `safety-rules.md` | 安全规则 — 先读代码再改、不编造 API、优先最小修改 |
-| `quality-profile.yaml` | 质量配置 — prototype / standard / strict 三档可选 |
-| `.claudeignore` | 排除 node_modules、dist、二进制文件等，减少上下文噪声 |
-
-## 构建 exe
-
-```bash
-cd qt-app
-pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name claude-config-generator-qt --clean main.py
-# 输出在 dist/ 目录
-```
 
 ## 开发
 
+### 运行
+
 ```bash
-cd qt-app
 pip install -r requirements.txt
 python main.py
 ```
 
-### 项目结构
+### 测试
 
+```bash
+python -m pytest tests/ -v
 ```
-qt-app/
-├── main.py               # PySide6 桌面端入口
-├── generator.py          # 配置生成引擎
-└── requirements.txt      # Python 依赖
-data/
-└── tech-stacks.json      # 共享数据中心（预设、代理标签）
-templates/                # 模板文件（代理、命令、规则等）
+
+110 条测试覆盖全部预设、边界情况和构建函数。
+
+### 配置同步检查
+
+```bash
+python scripts/check_config_sync.py --dir <项目目录>
+python scripts/check_config_sync.py --dir . --json  # JSON 输出
+```
+
+对比已生成的 `.claude/` 配置与当前项目结构，检测：
+- Required Context 引用的文件是否存在
+- Slash 命令与实际文件是否一致
+- Agent 文件是否为占位/存根
+- settings.json 结构是否完整
+
+### 构建 exe
+
+```bash
+pip install pyinstaller
+python -m PyInstaller --onefile --windowed --name claude-config-generator-qt --clean main.py
 ```
 
 ## 环境要求
 
 - Python >= 3.9
 - PySide6 >= 6.5.0
+- jsonschema >= 4.20.0
 
 ## FAQ
 
 **Q: 已有 `.claude/` 目录，运行会覆盖吗？**
-默认提示确认，强制覆盖时自动备份为 `.bak.<timestamp>`。
+默认提示确认，可设置覆盖策略（询问 / 总是覆盖 / 从不覆盖），覆盖时自动备份为 `.bak.<timestamp>`。
 
-**Q: 子代理和命令有什么区别？**
-子代理（`@name`）是独立 AI 角色，可多轮对话；命令（`/name`）是固定工作流快捷方式。
+**Q: 模板加载失败会怎样？**
+模板缺失时自动生成占位文件并在 UI 中显示警告，不会崩溃。
+
+**Q: tech-stacks.json 手动编辑后如何校验？**
+启动时自动通过 JSON Schema 校验，格式错误会给出明确提示。
 
 **Q: 生成的文件可以手动修改吗？**
-所有文件均为纯文本，可随时编辑。
+所有文件均为纯文本，可随时编辑。修改后可用 `check_config_sync.py` 检查与项目结构的一致性。
 
 ## 许可证
 
