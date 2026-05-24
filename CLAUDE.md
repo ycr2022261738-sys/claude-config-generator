@@ -63,33 +63,28 @@ claude-config-generator 项目
 
 ### 技术栈
 
-Python / PySide6
+自定义技术栈
 
 ### 项目结构
 
 ```
-qt-app/
-├── main.py              # PySide6 桌面端入口
-├── generator.py         # 配置生成引擎
-└── requirements.txt     # Python 依赖
-data/
-└── tech-stacks.json     # 共享数据中心
-templates/               # 模板文件
+根据项目需要组织
 ```
 
 ### 环境
 
-- Python 版本: >=3.9
-- 依赖: PySide6>=6.5.0
-- 安装: `cd qt-app && pip install -r requirements.txt`
+- Node 版本: >=18
+- 包管理器: npm
+- 端口: 3000
 
 ---
 
 ## Development Commands
 
-- 运行: `cd qt-app && python main.py`
-- 构建 exe: `cd qt-app && python -m PyInstaller --onefile --windowed --name claude-config-generator-qt --clean main.py`
-- 安装依赖: `cd qt-app && pip install -r requirements.txt`
+- 构建: `npm run build`
+- 测试: `npm test`
+- 检查: `npm run lint`
+- 运行: `npm start`
 
 ## Slash Commands
 - `/review`
