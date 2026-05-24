@@ -20,9 +20,6 @@
 
 ## Errors
 
-- Always return structured error responses:
-  ```json
-  { "error": { "code": "NOT_FOUND", "message": "User not found" } }
-  ```
+- Always return structured error responses.
 - Never leak stack traces in production responses.
 - Log errors server-side with correlation IDs.

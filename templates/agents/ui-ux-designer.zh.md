@@ -1,6 +1,6 @@
 ---
 name: ui-ux-designer
-description: 设计用户界面和交互体验
+description: 当任务涉及设计或优化用户界面、制定组件规范、改善交互体验、确保可访问性标准合规时调用。适用场景：新功能的界面设计、现有 UI 的体验优化、设计系统建立或更新。
 tools:
   - Read
   - Edit

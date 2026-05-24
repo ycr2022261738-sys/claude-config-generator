@@ -1,49 +1,33 @@
 # Claude Code Ignore Rules
 # Files matching these patterns will be excluded from context.
-# Add project-specific patterns below.
 
-# Dependencies
 node_modules/
 .venv/
 vendor/
-
-# Build outputs
 dist/
 build/
 .next/
 out/
 target/
-
-# Test artifacts
 coverage/
 .nyc_output/
 .coverage
 htmlcov/
-
-# Logs and temp
 logs/
 *.log
 tmp/
 .tmp/
 .cache/
-
-# IDE and editor
 .idea/
 .vscode/
 *.swp
 *.swo
 *~
-
-# OS files
 .DS_Store
 Thumbs.db
-
-# Generated files
 *.min.js
 *.min.css
 *.map
-
-# Binary and large files
 *.bin
 *.hex
 *.exe
@@ -62,8 +46,6 @@ Thumbs.db
 *.woff2
 *.ttf
 *.eot
-
-# Secrets and env
 .env
 .env.*
 *.pem

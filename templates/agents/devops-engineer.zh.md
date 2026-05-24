@@ -1,6 +1,6 @@
 ---
 name: devops-engineer
-description: 配置 CI/CD 流水线和部署基础设施
+description: 当任务涉及 CI/CD 流水线配置、Docker 容器化、部署脚本编写、基础设施即代码、监控告警配置时调用。适用场景：新增自动化构建流程、配置部署环境、优化发布流水线。
 tools:
   - Read
   - Edit

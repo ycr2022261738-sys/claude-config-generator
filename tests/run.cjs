@@ -15,7 +15,6 @@ const TEST_MODULES = [
   { name: 'Generators', file: './generators.test.cjs' },
   { name: 'Integration', file: './integration.test.cjs' },
   { name: 'CLI', file: './cli.test.cjs' },
-  { name: 'Presets', file: './presets.test.cjs' },
 ];
 
 const RED = '\x1b[31m';

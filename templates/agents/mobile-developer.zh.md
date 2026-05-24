@@ -1,6 +1,6 @@
 ---
 name: mobile-developer
-description: 开发跨平台和原生移动应用
+description: 当任务涉及移动端 App 开发、跨平台实现、原生功能集成、触控交互、离线数据同步、推送通知配置时调用。适用场景：iOS/Android 功能实现、React Native 或 Flutter 开发、移动端 bug 修复。
 tools:
   - Read
   - Edit

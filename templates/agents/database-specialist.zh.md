@@ -1,6 +1,6 @@
 ---
 name: database-specialist
-description: 设计和优化数据库 Schema 与查询
+description: 当任务涉及数据库 Schema 设计、迁移脚本编写、查询性能优化、索引策略制定、数据完整性约束配置时调用。适用场景：新增数据模型、慢查询优化、数据库重构、迁移方案设计。
 tools:
   - Read
   - Grep

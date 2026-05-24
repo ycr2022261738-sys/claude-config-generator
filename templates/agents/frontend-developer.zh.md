@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: 实现 UI 组件和前端交互逻辑
+description: 当任务涉及实现 UI 组件、前端交互逻辑、状态管理、响应式布局、无障碍访问优化时调用。适用场景：新增页面或组件、修复前端 bug、优化渲染性能、实现用户交互功能。
 tools:
   - Read
   - Edit

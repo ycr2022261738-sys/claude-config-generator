@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: 审查代码质量、错误和安全问题
+description: 当任务涉及审查代码变更、检查代码质量、发现潜在 bug 或安全漏洞、验证是否符合编码规范时调用。适用场景：功能实现完成后的审查、重构变更的质量验证、PR 合并前的安全检查。
 tools:
   - Read
   - Grep

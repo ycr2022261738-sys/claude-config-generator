@@ -1,6 +1,6 @@
 ---
 name: backend-developer
-description: 实现后端 API 和业务逻辑
+description: 当任务涉及实现或修改后端 API、业务逻辑、数据库交互、认证授权、中间件配置时调用。适用场景：新增接口、修复后端 bug、优化数据库查询、实现服务端功能。
 tools:
   - Read
   - Edit

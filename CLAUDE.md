@@ -1,6 +1,6 @@
-# claude-config-generator
+# claude-config-updated
 
-claude-config-generator 项目
+claude-config-updated 项目
 
 > 以下项目规则由模板自动生成。
 > 如不需要，请删除对应文件或修改配置。

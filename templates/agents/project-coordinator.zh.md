@@ -1,6 +1,6 @@
 ---
 name: project-coordinator
-description: 协调任务分配和项目进度跟踪
+description: 当任务涉及将复杂需求拆解为子任务、协调多个 agent 的执行顺序、跟踪进度、识别依赖关系或阻塞点时调用。适用场景：大型功能的任务规划、多 agent 协作的编排、需求澄清与范围确认。
 tools:
   - Read
   - Grep

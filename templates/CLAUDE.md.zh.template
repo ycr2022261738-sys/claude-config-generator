@@ -94,6 +94,12 @@
 - 检查: `{{LINT_COMMAND}}`
 - 运行: `{{RUN_COMMAND}}`
 
+## Slash Commands
+
+{{#EACH commands}}
+- `/{{.}}`
+{{/EACH}}
+
 ---
 
 ## Git Commit Rules
@@ -103,14 +109,6 @@
 - 不附加 AI Co-Author 信息
 - commit message 需描述：修改内容、修改原因、影响范围
 - 推荐 3–5 行说明
-
----
-
-## Slash Commands
-
-{{#EACH commands}}
-- `/{{.}}`
-{{/EACH}}
 
 ---
 

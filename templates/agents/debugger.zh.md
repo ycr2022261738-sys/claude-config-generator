@@ -1,6 +1,6 @@
 ---
 name: debugger
-description: 系统化诊断和修复 bug
+description: 当任务涉及定位和修复 bug、分析错误堆栈、排查运行时异常、追踪竞态条件或状态错误时调用。适用场景：测试失败原因分析、生产环境异常排查、难以复现的偶发性 bug 诊断。
 tools:
   - Read
   - Grep

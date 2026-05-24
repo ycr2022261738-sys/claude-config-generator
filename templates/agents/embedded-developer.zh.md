@@ -1,6 +1,6 @@
 ---
 name: embedded-developer
-description: 开发嵌入式系统固件和驱动
+description: 当任务涉及嵌入式固件开发、硬件接口实现、实时系统编程、低功耗优化、传感器驱动集成时调用。适用场景：MCU 代码实现、硬件通信协议对接、RTOS 任务配置。
 tools:
   - Read
   - Edit

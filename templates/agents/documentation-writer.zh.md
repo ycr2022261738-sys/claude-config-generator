@@ -1,6 +1,6 @@
 ---
 name: documentation-writer
-description: 编写和维护项目文档
+description: 当任务涉及编写或更新项目文档、README、API 文档、变更日志、迁移指南时调用。适用场景：功能开发完成后的文档补充、重构后的文档更新、新成员入门文档编写。
 tools:
   - Read
   - Write
