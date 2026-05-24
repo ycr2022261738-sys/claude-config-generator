@@ -119,17 +119,21 @@ tests/                     # 单元测试 (110 条)
 
 ### 单 Agent 调用
 
-```
-@code-reviewer 审查 src/auth/ 目录的代码安全性
-@architect 设计文件上传模块的架构方案
-@debugger 排查 src/api/user.ts 中 POST /login 接口偶发 500 错误
-@tester 为新实现的订单退款功能编写测试用例
-@frontend-developer 实现用户设置页面的暗色模式切换组件
-@backend-developer 实现订单模块的 RESTful API
-@database-specialist 设计订单表的索引方案
-@devops-engineer 配置 GitHub Actions CI 流水线
-@documentation-writer 为 src/api/ 目录编写 API 文档
-```
+| Agent | 用途 | 常用提示词 |
+|-------|------|-----------|
+| `@code-reviewer` | 代码审查 | `审查 src/ 目录的代码安全性`<br>`检查本次变更是否有安全漏洞`<br>`验证代码是否符合编码规范` |
+| `@architect` | 架构设计 | `分析 src/ 的模块结构并给出优化建议`<br>`设计用户认证模块的架构方案`<br>`评估当前项目的技术债务` |
+| `@debugger` | 调试排错 | `排查 src/app.py 偶发崩溃的原因`<br>`分析这段错误堆栈的根因`<br>`定位这个竞态条件的触发条件` |
+| `@tester` | 测试 | `为新功能编写测试用例`<br>`运行测试套件并修复失败的用例`<br>`检查 tests/ 的覆盖率缺口` |
+| `@frontend-developer` | 前端开发 | `实现用户设置页面的暗色模式切换`<br>`优化列表组件的渲染性能`<br>`修复表单校验的边界情况` |
+| `@backend-developer` | 后端开发 | `实现订单模块的 RESTful API`<br>`优化 /api/users 接口的数据库查询`<br>`添加 JWT 认证中间件` |
+| `@database-specialist` | 数据库 | `设计订单表的索引方案`<br>`优化这段慢查询`<br>`编写用户表的迁移脚本` |
+| `@devops-engineer` | DevOps | `配置 GitHub Actions CI 流水线`<br>`编写 Dockerfile 和 docker-compose`<br>`设置生产环境的监控告警` |
+| `@ui-ux-designer` | UI/UX 设计 | `优化设置页面的交互体验`<br>`制定组件的设计规范`<br>`检查页面的无障碍访问合规性` |
+| `@documentation-writer` | 文档编写 | `为 src/api/ 目录编写 API 文档`<br>`更新 README 和变更日志`<br>`编写新成员的入门指南` |
+| `@embedded-developer` | 嵌入式开发 | `实现传感器驱动接口`<br>`配置 RTOS 任务调度`<br>`优化固件的低功耗策略` |
+| `@mobile-developer` | 移动端开发 | `实现推送通知功能`<br>`修复 iOS 端导航栏样式问题`<br>`配置离线数据同步策略` |
+| `@cli-tester` | CLI 测试 | `测试命令行参数解析的边界情况`<br>`验证 CLI 工具的错误处理` |
 
 ### Agent 团队协作
 
@@ -145,6 +149,15 @@ tests/                     # 单元测试 (110 条)
 ```
 @project-coordinator 组建团队，开发文件导出功能。
 流程：@architect 设计 → @backend-developer + @frontend-developer 实现 → @code-reviewer 审查 → @tester 测试
+```
+
+**团队管理：**
+```
+@project-coordinator 显示当前团队状态和任务分配
+@project-coordinator 创建任务：审查 src/core/ 的安全性，分配给 @code-reviewer
+@project-coordinator 检查所有任务的进度，解除阻塞项
+@project-coordinator 将任务拆分为子任务并分配给空闲成员
+@project-coordinator 用 @architect + @tester 组建最小团队，分析测试覆盖率缺口
 ```
 
 ### 使用斜杠命令
