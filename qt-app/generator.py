@@ -2,6 +2,8 @@
 
 Port of the Node.js config-generator to Python with pathlib and shutil.
 Generates Chinese-language Claude Code configuration files.
+
+Loads preset configs and agent labels from the shared data/tech-stacks.json.
 """
 
 import json
@@ -10,72 +12,20 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
+# ── Load shared data ────────────────────────────────────────────────────
+_SHARED_DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "tech-stacks.json"
+with open(_SHARED_DATA_PATH, "r", encoding="utf-8") as f:
+    _SD = json.load(f)
+
+# Preset → {agents, commands} from shared data
 PRESET_CONFIGS = {
-    "fullstack": {
-        "name": "Fullstack",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "frontend-developer", "backend-developer", "ui-ux-designer",
-            "devops-engineer", "database-specialist",
-        ],
-        "commands": ["review", "test", "deploy"],
-    },
-    "backend": {
-        "name": "Backend",
-        "agents": [
-            "code-reviewer", "debugger", "architect",
-            "backend-developer", "database-specialist", "devops-engineer",
-        ],
-        "commands": ["review", "test", "deploy"],
-    },
-    "cli": {
-        "name": "CLI Tool",
-        "agents": ["code-reviewer", "debugger", "tester"],
-        "commands": ["review", "test"],
-    },
-    "frontend": {
-        "name": "Frontend",
-        "agents": [
-            "frontend-developer", "ui-ux-designer", "code-reviewer",
-            "debugger", "tester", "project-coordinator", "documentation-writer",
-        ],
-        "commands": ["review", "test", "deploy"],
-    },
-    "embedded": {
-        "name": "Embedded",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "embedded-developer", "devops-engineer", "documentation-writer",
-        ],
-        "commands": ["review", "test"],
-    },
-    "mobile": {
-        "name": "Mobile",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "mobile-developer", "ui-ux-designer", "project-coordinator",
-        ],
-        "commands": ["review", "test", "deploy"],
-    },
-    "refactor": {
-        "name": "Refactor",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "project-coordinator", "documentation-writer",
-        ],
-        "commands": ["review", "test"],
-    },
-    "all": {
-        "name": "All",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "frontend-developer", "backend-developer", "ui-ux-designer",
-            "devops-engineer", "database-specialist",
-            "project-coordinator", "documentation-writer",
-            "embedded-developer", "mobile-developer",
-        ],
-        "commands": ["review", "test", "deploy"],
-    },
+    k: {"name": v["name"], "agents": v["agents"], "commands": v["commands"]}
+    for k, v in _SD["presets"].items()
+}
+
+# Agent key → bilingual label (zh + en) from shared data
+AGENT_LABELS = {
+    k: f"{v['zh']} ({v['en']})" for k, v in _SD["agentLabels"].items()
 }
 
 _PRESET_TECH = {

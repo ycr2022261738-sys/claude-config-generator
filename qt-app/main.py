@@ -42,7 +42,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from generator import PRESET_CONFIGS, generate_config, backup_directory
+from generator import PRESET_CONFIGS, AGENT_LABELS, generate_config, backup_directory
 
 
 STYLE = """
@@ -206,123 +206,90 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
 }
 """
 
-PRESET_DISPLAY = {
+# ── UI metadata overlay for presets ──────────────────────────────────────
+# Preset agents/commands come from shared data/tech-stacks.json via PRESET_CONFIGS.
+# Only UI-specific fields (description, tech_stack, project_type, enable_hooks,
+# tech_stack_keys) are defined here.
+_PRESET_META = {
     "fullstack": {
-        "name": "Fullstack",
         "description": "全栈 Web 应用（9 个代理，3 个命令）",
         "tech_stack": "Next.js 14+, TypeScript, FastAPI, PostgreSQL",
         "project_type": "fullstack",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "frontend-developer", "backend-developer", "ui-ux-designer",
-            "devops-engineer", "database-specialist",
-        ],
-        "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
         "tech_stack_keys": ["nextjs", "python-fastapi"],
     },
     "backend": {
-        "name": "Backend",
         "description": "后端 API 服务（6 个代理，3 个命令）",
         "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy",
         "project_type": "backend",
-        "agents": [
-            "code-reviewer", "debugger", "architect",
-            "backend-developer", "database-specialist", "devops-engineer",
-        ],
-        "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
         "tech_stack_keys": ["python-fastapi"],
     },
     "cli": {
-        "name": "CLI",
         "description": "命令行工具（3 个代理，2 个命令）",
         "tech_stack": "Node.js, Commander, Inquirer",
         "project_type": "cli",
-        "agents": ["code-reviewer", "debugger", "tester"],
-        "commands": ["review", "test"],
         "enable_hooks": False,
         "tech_stack_keys": ["node-express"],
     },
     "frontend": {
-        "name": "Frontend",
         "description": "纯前端开发（7 个代理，3 个命令）",
         "tech_stack": "Next.js 14+, TypeScript, Tailwind CSS",
         "project_type": "frontend",
-        "agents": [
-            "frontend-developer", "ui-ux-designer", "code-reviewer",
-            "debugger", "tester", "project-coordinator", "documentation-writer",
-        ],
-        "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
         "tech_stack_keys": ["nextjs"],
     },
     "embedded": {
-        "name": "Embedded",
         "description": "嵌入式/IoT 开发（7 个代理，2 个命令）",
         "tech_stack": "C, C++, FreeRTOS, GCC, ARM, STM32 HAL",
         "project_type": "embedded",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "embedded-developer", "devops-engineer", "documentation-writer",
-        ],
-        "commands": ["review", "test"],
         "enable_hooks": False,
         "tech_stack_keys": ["c-embedded"],
     },
     "mobile": {
-        "name": "Mobile",
         "description": "移动端 App 开发（7 个代理，3 个命令）",
         "tech_stack": "Expo (React Native), TypeScript",
         "project_type": "mobile",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "mobile-developer", "ui-ux-designer", "project-coordinator",
-        ],
-        "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
         "tech_stack_keys": ["react-native"],
     },
     "refactor": {
-        "name": "Refactor",
         "description": "代码重构（6 个代理，2 个命令）",
         "tech_stack": "使用项目现有技术栈",
         "project_type": "refactor",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "project-coordinator", "documentation-writer",
-        ],
-        "commands": ["review", "test"],
         "enable_hooks": False,
         "tech_stack_keys": ["other"],
     },
     "all": {
-        "name": "All",
         "description": "一键全部代理（13 个代理，3 个命令）",
         "tech_stack": "全代理，自由选择技术栈",
         "project_type": "all",
-        "agents": [
-            "code-reviewer", "debugger", "architect", "tester",
-            "frontend-developer", "backend-developer", "ui-ux-designer",
-            "devops-engineer", "database-specialist",
-            "project-coordinator", "documentation-writer",
-            "embedded-developer", "mobile-developer",
-        ],
-        "commands": ["review", "test", "deploy"],
         "enable_hooks": True,
         "tech_stack_keys": [],
     },
     "custom": {
-        "name": "Custom",
         "description": "自定义逐个选择代理及技术栈",
         "tech_stack": "自由选择所有配置项",
         "project_type": "",
-        "agents": [],
-        "commands": [],
         "enable_hooks": True,
         "tech_stack_keys": [],
     },
 }
+
+# Build PRESET_DISPLAY from shared PRESET_CONFIGS + UI metadata overlay
+PRESET_DISPLAY = {}
+for _pk, _cfg in PRESET_CONFIGS.items():
+    _meta = _PRESET_META.get(_pk, {})
+    PRESET_DISPLAY[_pk] = {
+        "name": _cfg["name"],
+        "agents": _cfg["agents"],
+        "commands": _cfg["commands"],
+        "description": _meta.get("description", ""),
+        "tech_stack": _meta.get("tech_stack", ""),
+        "project_type": _meta.get("project_type", _pk),
+        "enable_hooks": _meta.get("enable_hooks", True),
+        "tech_stack_keys": _meta.get("tech_stack_keys", []),
+    }
 
 LANGUAGE_MAP = {
     "JavaScript": "javascript",
@@ -372,22 +339,6 @@ TECH_STACK_OPTIONS = {
     "electron": {"name": "Electron", "desc": "Electron 桌面应用"},
     "c-embedded": {"name": "C/C++ 嵌入式", "desc": "C, C++, FreeRTOS, GCC, ARM, STM32 HAL"},
     "other": {"name": "其他", "desc": "使用项目现有技术栈或自定义"},
-}
-
-AGENT_LABELS = {
-    "code-reviewer": "代码审查 (Code Reviewer)",
-    "debugger": "调试排错 (Debugger)",
-    "architect": "架构设计 (Architect)",
-    "tester": "测试 (Tester)",
-    "frontend-developer": "前端开发 (Frontend Dev)",
-    "backend-developer": "后端开发 (Backend Dev)",
-    "ui-ux-designer": "UI/UX 设计 (UI/UX Designer)",
-    "devops-engineer": "DevOps 工程师 (DevOps Engineer)",
-    "database-specialist": "数据库专家 (Database Specialist)",
-    "project-coordinator": "项目协调 (Project Coordinator)",
-    "documentation-writer": "文档编写 (Documentation Writer)",
-    "embedded-developer": "嵌入式开发 (Embedded Dev)",
-    "mobile-developer": "移动端开发 (Mobile Dev)",
 }
 
 CMD_LABELS = {
