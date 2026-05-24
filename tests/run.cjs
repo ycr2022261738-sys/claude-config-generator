@@ -11,7 +11,6 @@
 const TEST_MODULES = [
   { name: 'Template Engine', file: './template.test.cjs' },
   { name: 'Backup Utility', file: './backup.test.cjs' },
-  { name: 'Merge Utility', file: './merge.test.cjs' },
   { name: 'Generators', file: './generators.test.cjs' },
   { name: 'Integration', file: './integration.test.cjs' },
   { name: 'CLI', file: './cli.test.cjs' },

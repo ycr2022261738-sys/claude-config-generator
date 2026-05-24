@@ -21,7 +21,7 @@ profile: standard
 #
 # strict:
 #   testing: required
-#   refactoring: forbidden
+#   refactoring: requiresExplicitAuthorization（Except for tasks refactor-workflow.md）
 #   review_depth: high
 #   coverage: yes
 #

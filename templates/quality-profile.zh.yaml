@@ -21,7 +21,7 @@ profile: standard
 #
 # strict（严格）:
 #   测试: 强制
-#   重构: 禁止
+#   重构: 需明确授权（refactor-workflow.md 任务除外）
 #   审查深度: 高
 #   覆盖率: 是
 #
