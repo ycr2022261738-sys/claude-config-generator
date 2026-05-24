@@ -75,43 +75,68 @@ tests/                     # 单元测试 (110 条)
 
 ## 生成的目录结构
 
-```
-.claude/
-├── settings.json              # 项目配置（权限、钩子、模型、环境变量）
-├── settings.local.json        # 本地覆盖配置（gitignore）
-├── decisions.md               # 架构决策记录 (ADR)
-├── project-boundaries.yaml    # 项目修改边界约束
-├── safety-rules.md            # 安全规则
-├── quality-profile.yaml       # 质量配置 (prototype/standard/strict)
-├── team-guidelines.md         # Agent 团队协作指南
-├── agents/
-│   ├── code-reviewer.md       # 代码审查
-│   ├── debugger.md            # 调试排错
-│   ├── architect.md           # 架构设计
-│   ├── tester.md              # 测试
-│   ├── frontend-developer.md  # 前端开发
-│   ├── backend-developer.md   # 后端开发
-│   ├── ui-ux-designer.md      # UI/UX 设计
-│   ├── devops-engineer.md     # DevOps
-│   ├── database-specialist.md # 数据库
-│   ├── project-coordinator.md # 项目协调
-│   ├── documentation-writer.md# 文档编写
-│   ├── embedded-developer.md  # 嵌入式开发
-│   └── mobile-developer.md    # 移动端开发
-├── commands/
-│   ├── review.md              # /review
-│   ├── test.md                # /test
-│   └── deploy.md              # /deploy
-├── rules/
-│   ├── code-style.md
-│   ├── testing.md
-│   └── api-conventions.md
-└── skills/
-    ├── security-review/SKILL.md
-    └── deploy/SKILL.md
-```
+### 根目录文件
 
-项目根目录下还会生成 `CLAUDE.md`、`CLAUDE.local.md` 和 `.claudeignore`。
+| 文件 | 类型 | 概要 |
+|------|------|------|
+| `CLAUDE.md` | 项目记忆 | 每次对话自动注入，包含技术栈、Required Context 引用、Agent Team 使用指南和开发命令。AI 在分析/修改代码前需优先读取其中列出的配置文件 |
+| `CLAUDE.local.md` | 个人覆盖 | 用户私有的偏好设置和快捷方式定义，不提交到 git。可覆盖 CLAUDE.md 中的部分规则 |
+| `.claudeignore` | 上下文排除 | 排除 `node_modules/`、`.venv/`、`dist/`、`*.log`、`.env` 等目录和文件，防止无关内容进入 AI 上下文窗口 |
+
+### .claude/ — 核心配置
+
+| 文件 | 类型 | 概要 |
+|------|------|------|
+| `settings.json` | 项目配置 | 运行时自动加载。定义权限白名单（允许的工具）、Bash 命令黑白名单、PostToolUse/Stop 钩子、默认模型和全局环境变量 |
+| `settings.local.json` | 本地覆盖 | 与 settings.json 合并，用于存放 `JWT_SECRET`、`DATABASE_URL` 等敏感值，应加入 `.gitignore` |
+| `decisions.md` | 架构决策 | 架构决策记录（ADR），记录每次架构变更的决策、理由和备选方案。AI 进行架构相关修改前必须先读取。每次架构变更后需追加新条目 |
+
+### .claude/rules/ — 编码规范
+
+AI 编写或修改代码时自动遵循的规则文件。
+
+| 文件 | 概要 |
+|------|------|
+| `code-style.md` | 命名规范（boolean 加 is/has/should 前缀）、函数不超过 40 行、注释写 WHY 不写 WHAT、行宽 120 字符 |
+| `testing.md` | Arrange/Act/Assert 模式、Mock 外部依赖不 Mock 领域逻辑、bug 修复需补充回归测试、确定性且隔离 |
+| `api-conventions.md` | REST 端点用复数名词、camelCase JSON 属性、kebab-case URL、错误码 UPPER_SNAKE_CASE、`/api/v1/` 版本前缀 |
+| `safety.md` | 修改前检查（读取文件、验证 import）、假设验证（不编造 API）、常见错误检查（空引用、类型不匹配）、变更后验证 |
+
+### .claude/agents/ — 子代理（13 个）
+
+每个 agent 定义独立角色，通过 `@agent名` 调用，受 `tools` 字段限制可用工具。
+
+| Agent | 适用场景 |
+|-------|---------|
+| `architect` | 分析代码库结构、规划重构方案、设计模块边界、评估技术选型、识别架构问题 |
+| `code-reviewer` | 审查代码变更、检查安全漏洞（OWASP Top 10）、验证编码规范、PR 合并前检查 |
+| `debugger` | 定位 bug 根因、分析错误堆栈、排查运行时异常、追踪竞态条件 |
+| `tester` | 编写测试用例、运行测试套件、检查覆盖率、重构后的回归验证 |
+| `frontend-developer` | UI 组件实现、前端交互逻辑、状态管理、响应式布局、无障碍访问 |
+| `backend-developer` | 后端 API、业务逻辑、数据库交互、认证授权、中间件 |
+| `database-specialist` | Schema 设计、迁移脚本、查询优化、索引策略、数据完整性约束 |
+| `devops-engineer` | CI/CD 流水线、Docker 容器化、部署脚本、基础设施即代码、监控告警 |
+| `ui-ux-designer` | 界面设计优化、组件规范制定、交互体验改善、可访问性合规 |
+| `documentation-writer` | API 文档、README、变更日志、迁移指南、新成员入门文档 |
+| `project-coordinator` | 需求拆解、多 agent 任务编排、进度跟踪、阻塞点识别 |
+| `embedded-developer` | MCU 固件开发、硬件接口实现、RTOS 配置、传感器驱动、低功耗优化 |
+| `mobile-developer` | iOS/Android 开发、React Native/Flutter、触控交互、离线同步、推送通知 |
+| `cli-tester` | 命令行界面的行为测试和边界情况验证 |
+
+### .claude/commands/ — 斜杠命令
+
+| 命令 | 概要 |
+|------|------|
+| `/review` | 审查暂存变更：正确性、安全性、性能、边界情况，按严重性分级输出 |
+| `/test` | 运行测试套件，分析失败原因，输出测试报告和覆盖率摘要 |
+| `/deploy` | 构建 → 部署 → 冒烟测试 → 回滚方案，完整的发布工作流 |
+
+### .claude/skills/ — 技能工作流
+
+| 技能 | 概要 |
+|------|------|
+| `security-review` | 安全审查技能：检查 OWASP Top 10、敏感数据暴露、依赖漏洞、认证缺陷 |
+| `deploy` | 部署技能：构建产物、部署到目标环境、冒烟测试验证、失败时自动回滚 |
 
 ## 在 Claude Code 中调用 Agent
 

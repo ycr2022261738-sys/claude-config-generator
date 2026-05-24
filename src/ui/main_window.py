@@ -212,7 +212,6 @@ class MainWindow(QMainWindow):
                 overwrite=overwrite,
                 tech_stack_key=self.state.get("tech_stacks", [None])[0] if self.state.get("tech_stacks") else "",
                 include_claude_md=True,
-                include_refactor_workflow=(self.current_preset == "refactor"),
             )
             if warnings:
                 QMessageBox.warning(

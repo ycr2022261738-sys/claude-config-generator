@@ -9,20 +9,13 @@
 
 ## Required Context
 
-Before analyzing, modifying, or refactoring, read the following configurations first:
+Before making architecture-related changes, read this file for historical decisions:
 
-- `.claude/decisions.md`
-- `.claude/project-boundaries.yaml`
-- `.claude/safety-rules.md`
-- `.claude/quality-profile.yaml`
-{{#IF INCLUDE_TEAM_GUIDELINES}}
-- `.claude/team-guidelines.md`
-{{/IF}}
-- `.claude/commands/`
-- `.claude/agents/`
-{{#IF INCLUDE_REFACTOR_WORKFLOW}}
-- `.claude/refactor-workflow.md`
-{{/IF}}
+- `.claude/decisions.md` — Architecture Decision Record (ADR), append new entries after each architecture change
+
+When analyzing, modifying, or refactoring code, also reference:
+- `.claude/commands/` — Available slash commands
+- `.claude/agents/` — Available sub-agents
 
 If some files do not exist, ignore them — do not report errors or block the process.
 
@@ -39,13 +32,26 @@ If some files do not exist, ignore them — do not report errors or block the pr
 5. Verify tests and quality checks after modifications.
 6. Keep changes focused — do not expand scope.
 
-### Modification Requirements
+### Modification Constraints (Hard Rules)
 
+- **No breaking changes** — unless explicitly requested
+- **No unrequested large refactors** — don't proactively rewrite entire modules
+- **Keep existing directory structure** — no new top-level directories, don't move public files
+- **Avoid new dependencies** — reuse existing libraries, don't introduce new third-party packages
+- **Avoid new patterns** — don't create architectural patterns inconsistent with existing style
 - Keep code style consistent
 - Maintain backward compatibility (unless explicitly requested)
-- Document the reasoning behind non-obvious decisions
+- Document reasoning for non-obvious decisions, write to `.claude/decisions.md` when appropriate
 - Bug fixes should include regression tests
 - Refactoring should maintain minimal verifiable granularity
+
+### Quality Level
+
+Current level: **standard**. Available levels:
+
+- **prototype**: No test requirement, refactoring allowed, light review
+- **standard**: Tests recommended, refactoring with caution, moderate review
+- **strict**: Tests required, refactoring forbidden, coverage required, deep review
 
 ---
 
@@ -53,17 +59,59 @@ If some files do not exist, ignore them — do not report errors or block the pr
 
 Complex tasks may use multi-Agent collaboration.
 
+### Default Roles
+
+- **architect** — System architecture design, component structure, data flow
+- **code-reviewer** — Code quality review and risk assessment
+- **debugger** — Systematic diagnosis and bug fixing
+- **tester** — Testing strategy, regression verification, edge case coverage
+- **project-coordinator** — Task breakdown, progress tracking, multi-Agent orchestration
+
 ### Team Formation Principles
 
 1. Prioritize reusing existing Agents from `.claude/agents/`.
 2. Do not proactively create roles that don't exist.
-3. Keep the Team "minimal but effective".
+3. Keep the Team "minimal but effective" — avoid role duplication.
 4. Prefer single-Agent mode for simple tasks.
 5. For missing capabilities, propose suggestions rather than fabricating roles.
 
-{{#IF INCLUDE_TEAM_GUIDELINES}}
-See `.claude/team-guidelines.md` for detailed collaboration rules.
-{{/IF}}
+### Recommended Collaboration Patterns
+
+**Feature Development:** developer → reviewer → tester
+
+**Bug Fix:** debugger → developer → tester
+
+**Refactoring:** architect → developer → reviewer → tester
+
+**Complex Analysis:** architect → debugger → reviewer
+
+The specific organization should be dynamically determined by the project's existing Agents, not a fixed team structure.
+
+### Refactoring Workflow
+
+1. **Code Analysis** — @architect analyzes existing code structure, identifies optimization points
+2. **Planning** — Define refactoring scope, goals, risks
+3. **Incremental Execution** — Each step must pass tests, maintain minimal verifiable granularity
+4. **Code Review** — @code-reviewer reviews all changes
+5. **Test Verification** — @tester runs full test suite, ensures pass rate does not decrease
+6. **Documentation Update** — @documentation-writer updates ADR and related docs
+7. **Record Decisions** — Write refactoring rationale to `.claude/decisions.md`
+
+### Output Recommendations
+
+When presenting a Team, provide:
+- Team topology
+- Agent role assignments
+- Collaboration workflow
+- Escalation/handoff paths
+- Suggested additional capabilities (if any)
+
+### Communication Protocol
+
+- Team lead initiates communication and delegates work.
+- Members report results via `SendMessage`.
+- Use shared task list (TodoWrite) to prevent duplicate work.
+- If blocked, notify the team lead immediately.
 
 ---
 
@@ -94,6 +142,12 @@ See `.claude/team-guidelines.md` for detailed collaboration rules.
 - Lint: `{{LINT_COMMAND}}`
 - Run: `{{RUN_COMMAND}}`
 
+## Slash Commands
+
+{{#EACH commands}}
+- `/{{.}}`
+{{/EACH}}
+
 ---
 
 ## Git Commit Rules
@@ -103,14 +157,6 @@ When committing:
 - Do not append AI Co-Author information
 - Commit messages should describe: what changed, why, and impact scope
 - Aim for 3–5 lines
-
----
-
-## Slash Commands
-
-{{#EACH commands}}
-- `/{{.}}`
-{{/EACH}}
 
 ---
 

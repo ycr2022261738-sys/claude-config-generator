@@ -1,18 +1,26 @@
 # Architecture Decision Record (ADR)
 
-## 001 - Template
+This file records key architectural decisions for AI and new team members.
 
-Status: Accepted
+## Usage
 
-Decision:
-- Use {{PROJECT_NAME}} as the primary framework
-
-Reason:
-- Project requirements align with this choice
-
-Rejected:
-- None yet
+- Add new entries at the top for each architectural decision
+- AI must read this file before making architecture-related changes
+- Each entry includes: ID, status, date, decision, rationale, alternatives
 
 ---
 
-*Add new decisions above. Each decision should include: Status, Decision, Reason, and Rejected alternatives.*
+## ADR-001 — Project Initialization
+
+- **Status**: Accepted
+- **Date**: Project creation date
+
+**Decision**: Use the current tech stack
+
+**Rationale**: Meets project requirements
+
+**Alternatives**: None
+
+---
+
+*Add new decisions above. Follow ADR-001 format.*

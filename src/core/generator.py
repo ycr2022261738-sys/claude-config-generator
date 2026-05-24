@@ -19,14 +19,9 @@ from .builders import (
     build_command_content,
     build_decision_log,
     build_local_settings,
-    build_project_boundaries,
-    build_quality_profile,
-    build_refactor_workflow,
     build_rule,
-    build_safety_rules,
     build_settings,
     build_skill,
-    build_team_guidelines,
 )
 
 
@@ -58,13 +53,7 @@ def generate_config(
     tech_stack_key: str = "",
     force: bool = False,
     include_decision_log: bool = True,
-    include_project_boundaries: bool = True,
-    include_safety_rules: bool = True,
-    include_quality_profile: bool = True,
-    quality_profile: str = "standard",
     include_ignore_rules: bool = True,
-    include_team_guidelines: bool = True,
-    include_refactor_workflow: bool = False,
 ) -> tuple[list[str], list[str]]:
     """Generate a complete Claude Code configuration tree under *target_dir*.
 
@@ -110,13 +99,7 @@ def generate_config(
         "tech_stack_key": tech_stack_key,
         "TEST_COMMAND": tech.get("test_command", "npm test"),
         "includeDecisionLog": include_decision_log,
-        "includeProjectBoundaries": include_project_boundaries,
-        "includeSafetyRules": include_safety_rules,
-        "includeQualityProfile": include_quality_profile,
-        "qualityProfile": quality_profile,
         "includeIgnoreRules": include_ignore_rules,
-        "includeTeamGuidelines": include_team_guidelines,
-        "includeRefactorWorkflow": include_refactor_workflow,
     }
 
     claude_dir.mkdir(parents=True, exist_ok=True)
@@ -167,29 +150,9 @@ def generate_config(
         (claude_dir / "decisions.md").write_text(build_decision_log(), encoding="utf-8")
         created_files.append(".claude/decisions.md")
 
-    if include_project_boundaries:
-        (claude_dir / "project-boundaries.yaml").write_text(build_project_boundaries(), encoding="utf-8")
-        created_files.append(".claude/project-boundaries.yaml")
-
-    if include_safety_rules:
-        (claude_dir / "safety-rules.md").write_text(build_safety_rules(), encoding="utf-8")
-        created_files.append(".claude/safety-rules.md")
-
-    if include_quality_profile:
-        (claude_dir / "quality-profile.yaml").write_text(build_quality_profile(quality_profile), encoding="utf-8")
-        created_files.append(".claude/quality-profile.yaml")
-
     if include_ignore_rules:
         (target / ".claudeignore").write_text(build_claude_ignore(), encoding="utf-8")
         created_files.append(".claudeignore")
-
-    if include_team_guidelines:
-        (claude_dir / "team-guidelines.md").write_text(build_team_guidelines(), encoding="utf-8")
-        created_files.append(".claude/team-guidelines.md")
-
-    if include_refactor_workflow:
-        (claude_dir / "refactor-workflow.md").write_text(build_refactor_workflow(), encoding="utf-8")
-        created_files.append(".claude/refactor-workflow.md")
 
     # CLAUDE.local.md — personal overrides (gitignored)
     (target / "CLAUDE.local.md").write_text(build_claude_local_md(), encoding="utf-8")
@@ -198,7 +161,7 @@ def generate_config(
     # rules/ — modular instruction files
     rules_dir = claude_dir / "rules"
     rules_dir.mkdir(exist_ok=True)
-    for rule in ["code-style", "testing", "api-conventions"]:
+    for rule in ["code-style", "testing", "api-conventions", "safety"]:
         (rules_dir / f"{rule}.md").write_text(build_rule(rule), encoding="utf-8")
         created_files.append(f".claude/rules/{rule}.md")
 

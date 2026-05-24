@@ -158,13 +158,12 @@ class TestGenerateConfigEdgeCases:
             assert "CLAUDE.md" not in files
             assert not (Path(tmp) / "CLAUDE.md").exists()
 
-    def test_include_refactor_workflow_true_creates_file(self):
+    def test_refactor_preset_includes_workflow_in_claude_md(self):
+        """Refactor workflow is now embedded in CLAUDE.md, not a separate file."""
         with tempfile.TemporaryDirectory() as tmp:
-            files, _ = generate_config(
-                target_dir=tmp, preset="refactor", include_refactor_workflow=True
-            )
-            assert ".claude/refactor-workflow.md" in files
-            assert (Path(tmp) / ".claude" / "refactor-workflow.md").exists()
+            generate_config(target_dir=tmp, preset="refactor")
+            claude_md = (Path(tmp) / "CLAUDE.md").read_text(encoding="utf-8")
+            assert "重构流程" in claude_md
 
     def test_custom_agents_override_preset(self):
         custom_agents = ["code-reviewer", "tester"]
@@ -198,6 +197,7 @@ class TestGenerateConfigEdgeCases:
             assert ".claude/rules/code-style.md" in files
             assert ".claude/rules/testing.md" in files
             assert ".claude/rules/api-conventions.md" in files
+            assert ".claude/rules/safety.md" in files
 
     def test_skills_always_created(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -211,15 +211,7 @@ class TestGenerateConfigEdgeCases:
                 target_dir=tmp,
                 preset="fullstack",
                 include_decision_log=False,
-                include_project_boundaries=False,
-                include_safety_rules=False,
-                include_quality_profile=False,
                 include_ignore_rules=False,
-                include_team_guidelines=False,
             )
             assert ".claude/decisions.md" not in files
-            assert ".claude/project-boundaries.yaml" not in files
-            assert ".claude/safety-rules.md" not in files
-            assert ".claude/quality-profile.yaml" not in files
             assert ".claudeignore" not in files
-            assert ".claude/team-guidelines.md" not in files

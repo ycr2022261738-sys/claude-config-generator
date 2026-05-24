@@ -9,14 +9,9 @@ from src.core.builders import (
     build_command_content,
     build_decision_log,
     build_local_settings,
-    build_project_boundaries,
-    build_quality_profile,
-    build_refactor_workflow,
     build_rule,
-    build_safety_rules,
     build_settings,
     build_skill,
-    build_team_guidelines,
 )
 
 
@@ -73,14 +68,30 @@ class TestBuildClaudeMd:
         assert "/review" in result
         assert "/test" in result
 
-    def test_refactor_preset_adds_refactor_workflow_ref(self):
+    def test_refactor_workflow_in_agent_team_section(self):
         result = build_claude_md({
             "projectName": "p",
             "preset": "refactor",
-            "includeTeamGuidelines": True,
-            "includeRefactorWorkflow": True,
+            "agents": ["architect", "code-reviewer", "tester"],
         })
-        assert ".claude/refactor-workflow.md" in result
+        assert "重构流程" in result
+
+    def test_modification_constraints_present(self):
+        result = build_claude_md({"projectName": "p"})
+        assert "修改约束" in result
+        assert "禁止破坏性变更" in result
+        assert "避免新增依赖" in result
+
+    def test_quality_level_section_present(self):
+        result = build_claude_md({"projectName": "p"})
+        assert "质量等级" in result
+        assert "prototype" in result
+        assert "strict" in result
+
+    def test_decisions_md_referenced_in_required_context(self):
+        result = build_claude_md({"projectName": "p"})
+        assert "decisions.md" in result
+        assert "架构决策记录 (ADR)" in result
 
     def test_generated_by_footer(self):
         result = build_claude_md({"projectName": "p"})
@@ -185,63 +196,8 @@ class TestBuildDecisionLog:
     def test_contains_adr_header(self):
         result = build_decision_log()
         assert "架构决策记录 (ADR)" in result
-        assert "001 - 模板" in result
-
-
-# ── build_project_boundaries ─────────────────────────────────────────────────
-
-
-class TestBuildProjectBoundaries:
-    def test_returns_non_empty_string(self):
-        result = build_project_boundaries()
-        assert isinstance(result, str)
-        assert len(result) > 50
-
-    def test_contains_key_rules(self):
-        result = build_project_boundaries()
-        assert "modification_policy" in result
-        assert "prefer_minimal_change" in result
-        assert "breaking_change: forbidden" in result
-
-
-# ── build_safety_rules ───────────────────────────────────────────────────────
-
-
-class TestBuildSafetyRules:
-    def test_returns_non_empty_string(self):
-        result = build_safety_rules()
-        assert isinstance(result, str)
-        assert len(result) > 50
-
-    def test_contains_rule_categories(self):
-        result = build_safety_rules()
-        assert "先阅读" in result
-        assert "验证假设" in result
-        assert "最小化风险" in result
-        assert "质量检查" in result
-
-
-# ── build_quality_profile ────────────────────────────────────────────────────
-
-
-class TestBuildQualityProfile:
-    def test_default_profile(self):
-        result = build_quality_profile()
-        assert "profile: standard" in result
-
-    def test_prototype_profile(self):
-        result = build_quality_profile("prototype")
-        assert "profile: prototype" in result
-
-    def test_strict_profile(self):
-        result = build_quality_profile("strict")
-        assert "profile: strict" in result
-
-    def test_contains_mode_sections(self):
-        result = build_quality_profile()
-        assert "prototype" in result
-        assert "standard" in result
-        assert "strict" in result
+        assert "ADR-001" in result
+        assert "使用方式" in result
 
 
 # ── build_claude_ignore ──────────────────────────────────────────────────────
@@ -259,44 +215,6 @@ class TestBuildClaudeIgnore:
         assert ".env" in result
         assert "CLAUDE.local.md" in result
         assert ".claude/settings.local.json" in result
-
-
-# ── build_team_guidelines ────────────────────────────────────────────────────
-
-
-class TestBuildTeamGuidelines:
-    def test_returns_non_empty_string(self):
-        result = build_team_guidelines()
-        assert isinstance(result, str)
-        assert len(result) > 50
-
-    def test_contains_roles_and_patterns(self):
-        result = build_team_guidelines()
-        assert "architect" in result
-        assert "debugger" in result
-        assert "tester" in result
-        assert "reviewer" in result
-        assert "功能开发" in result
-        assert "SendMessage" in result
-
-
-# ── build_refactor_workflow ──────────────────────────────────────────────────
-
-
-class TestBuildRefactorWorkflow:
-    def test_returns_non_empty_string(self):
-        result = build_refactor_workflow()
-        assert isinstance(result, str)
-        assert len(result) > 50
-
-    def test_contains_refactor_steps(self):
-        result = build_refactor_workflow()
-        assert "代码分析" in result
-        assert "制定重构计划" in result
-        assert "分步执行" in result
-        assert "代码审查" in result
-        assert "测试验证" in result
-        assert "编写文档" in result
 
 
 # ── build_claude_local_md ────────────────────────────────────────────────────
@@ -334,6 +252,12 @@ class TestBuildRule:
         assert "API Conventions" in result
         assert "REST" in result
         assert "Versioning" in result
+
+    def test_safety_rule(self):
+        result = build_rule("safety")
+        assert "安全编码规则" in result
+        assert "修改前检查" in result
+        assert "常见错误检查" in result
 
     def test_unknown_rule_returns_empty_string(self):
         result = build_rule("nonexistent-rule")
