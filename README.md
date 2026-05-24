@@ -9,7 +9,7 @@
 - **CLAUDE.md** — 项目记忆文件，包含技术栈、编码规范、开发命令和 Agent Teams 使用指南
 - **子代理 (agents/)** — 13 种预定义专业代理，通过 `@agent-name` 调用
 - **快捷命令 (commands/)** — 3 种预设斜杠命令（`/review`、`/test`、`/deploy`）
-- **项目配置 (settings.json + settings.local.json)** — 权限、钩子、模型偏好、环境变量
+- **项目配置 (settings.json + settings.local.json)** — 权限、钩子、模型偏好（支持 DeepSeek V4 Pro/Flash、Claude Opus/Sonnet/Haiku）、每个 Agent 独立模型配置、环境变量
 - **项目增强文件** — 架构决策记录、修改记录池、安全规则、质量配置、上下文排除规则
 - **全中文输出** — 所有生成的配置文件均为简体中文
 
@@ -71,7 +71,7 @@ data/
 templates/                 # 模板文件
 scripts/
 └── check_config_sync.py   # 配置同步检查脚本
-tests/                     # 单元测试 (110 条)
+tests/                     # 单元测试 (109 条)
 ```
 
 ## 生成的目录结构
@@ -88,7 +88,7 @@ tests/                     # 单元测试 (110 条)
 
 | 文件 | 类型 | 概要 |
 |------|------|------|
-| `settings.json` | 项目配置 | 运行时自动加载。定义权限白名单（允许的工具）、Bash 命令黑白名单、PostToolUse/Stop 钩子、默认模型和全局环境变量 |
+| `settings.json` | 项目配置 | 运行时自动加载。定义全局默认模型（DeepSeek V4 Pro/Flash、Claude Opus/Sonnet/Haiku）、每个 Agent 的独立模型覆盖、权限白名单（允许的工具）、Bash 命令黑白名单、PostToolUse/Stop 钩子、全局环境变量 |
 | `settings.local.json` | 本地覆盖 | 与 settings.json 合并，用于存放 `JWT_SECRET`、`DATABASE_URL` 等敏感值，应加入 `.gitignore` |
 | `change-log.md` | 修改记录 | 公共数据池，记录最近 50 次文件修改。所有 Agent 修改前必读，修改后必写，记录格式包含时间戳、修改 Agent、涉及文件、摘要、原因 |
 | `decisions.md` | 架构决策 | 架构决策记录（ADR），记录每次架构变更的决策、理由和备选方案。AI 进行架构相关修改前必须先读取。每次架构变更后需追加新条目 |
@@ -106,7 +106,7 @@ AI 编写或修改代码时自动遵循的规则文件。
 
 ### .claude/agents/ — 子代理（13 个）
 
-每个 agent 定义独立角色，通过 `@agent名` 调用，受 `tools` 字段限制可用工具。
+每个 agent 定义独立角色，通过 `@agent名` 调用，受 `tools` 字段限制可用工具。每个 agent 系统提示包含 v2.0 指纹标识，启动时主动声明身份（`已加载 claude-config-generator 预设 X v2.0`），便于验证自定义预设是否生效。
 
 | Agent | 适用场景 |
 |-------|---------|
@@ -210,7 +210,7 @@ python main.py
 python -m pytest tests/ -v
 ```
 
-110 条测试覆盖全部预设、边界情况和构建函数。
+109 条测试覆盖全部预设、边界情况和构建函数。
 
 ### 配置同步检查
 
