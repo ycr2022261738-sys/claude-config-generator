@@ -100,12 +100,12 @@ _PRESET_TECH = {
     "backend": {
         "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy",
         "project_structure": "app/\n├── main.py\n├── api/\n├── models/\n├── services/",
-        "build_command": "npm run build",
-        "test_command": "npm test",
-        "lint_command": "npm run lint",
-        "run_command": "npm run dev",
-        "node_version": ">=18",
-        "package_manager": "npm",
+        "build_command": "poetry build",
+        "test_command": "pytest",
+        "lint_command": "ruff check .",
+        "run_command": "uvicorn app.main:app --reload",
+        "node_version": "N/A",
+        "package_manager": "pip",
         "dev_port": "8080",
     },
     "cli": {
@@ -252,12 +252,12 @@ _TECH_STACK_MAP = {
     "python-fastapi": {
         "tech_stack": "Python 3.11+, FastAPI, SQLAlchemy, PostgreSQL",
         "project_structure": "app/\n├── main.py\n├── api/\n├── models/\n├── services/",
-        "build_command": "npm run build",
-        "test_command": "npm test",
-        "lint_command": "npm run lint",
-        "run_command": "npm run dev",
-        "node_version": ">=18",
-        "package_manager": "npm",
+        "build_command": "poetry build",
+        "test_command": "pytest",
+        "lint_command": "ruff check .",
+        "run_command": "uvicorn app.main:app --reload",
+        "node_version": "N/A",
+        "package_manager": "pip",
         "dev_port": "8080",
     },
     "python-django": {
@@ -735,6 +735,18 @@ def build_claude_md(variables: dict) -> str:
     pkg_mgr = tech["package_manager"]
     dev_port = tech["dev_port"]
 
+    _VERSION_LABEL = {
+        "npm": "Node 版本",
+        "yarn": "Node 版本",
+        "pnpm": "Node 版本",
+        "pip": "Python 版本",
+        "poetry": "Python 版本",
+        "cargo": "Rust 版本",
+        "go mod": "Go 版本",
+        "make": "构建工具",
+    }
+    ver_label = _VERSION_LABEL.get(pkg_mgr, "版本")
+
     is_refactor = (preset == "refactor")
     include_team_guidelines = variables.get("includeTeamGuidelines", True)
     include_refactor_workflow = variables.get("includeRefactorWorkflow", False)
@@ -835,7 +847,7 @@ def build_claude_md(variables: dict) -> str:
         "",
         "### 环境",
         "",
-        f"- Node 版本: {node_ver}",
+        f"- {ver_label}: {node_ver}",
         f"- 包管理器: {pkg_mgr}",
         f"- 端口: {dev_port}",
         "",

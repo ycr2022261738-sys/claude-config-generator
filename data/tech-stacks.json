@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared tech stack definitions for claude-config-generator. Used by both Node.js CLI and Python Desktop app.",
+  "_comment": "Shared tech stack definitions for claude-config-generator. Used by the Python Desktop app (qt-app/).",
 
   "frontendStacks": {
     "react": {

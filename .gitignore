@@ -1,26 +1,3 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-*.exe
-
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Runtime data
-pids/
-*.pid
-*.seed
-*.pid.lock
-
-# Coverage
-coverage/
-*.lcov
-.nyc_output/
-
 # IDE / Editor
 .vscode/
 .idea/
@@ -32,6 +9,19 @@ coverage/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+*.exe
+*.spec
 
 # Environment
 .env
@@ -45,11 +35,3 @@ Desktop.ini
 # Claude Code runtime
 .claude/scheduled_tasks.lock
 .claude/
-
-__pycache__
-
-build
-dist
-
-
-
